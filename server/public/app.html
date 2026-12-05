@@ -497,10 +497,12 @@ aside{display:flex;flex-direction:column}
     <div class="grid g2" id="wlinks" data-wsec="links"></div>
     <div class="grid g2" id="wsecs">
       <div class="card" style="grid-column:1/-1" data-wsec="lastdon"><h3>💬 Последний донат <span class="lock" data-need="shop">Lite</span></h3>
-        <p class="hint"><b>Доступно с тарифа Lite.</b> Показывает последний донат: имя, сумму, сообщение и сколько времени прошло. Новый донат появляется сразу, с анимацией. Добавьте ссылку в TikTok Live Studio как «Ссылку».</p>
+        <p class="hint"><b>Доступно с тарифа Lite.</b> Показывает последний донат (имя, сумму, сообщение и сколько времени прошло) — или список всех донатов за сегодня с общей суммой. В полночь список обнуляется сам. Новый донат появляется сразу, с анимацией. Добавьте ссылку в TikTok Live Studio как «Ссылку».</p>
         <div class="grid g2" style="gap:16px">
-          <iframe id="ldPrev" style="width:100%;height:160px;border:0;border-radius:12px;background:repeating-conic-gradient(#1a1c26 0 25%,#13151e 0 50%) 0 0/18px 18px"></iframe>
+          <iframe id="ldPrev" style="width:100%;height:160px;transition:height .2s;border:0;border-radius:12px;background:repeating-conic-gradient(#1a1c26 0 25%,#13151e 0 50%) 0 0/18px 18px"></iframe>
           <div>
+            <div class="field"><label>Что показывать</label><div class="shape2" id="ldMode"><button type="button" data-m="" class="on">💬 Последний донат</button><button type="button" data-m="today">📋 Все донаты за сегодня</button></div></div>
+            <div class="field" id="ldNw" hidden><label>Сколько донатов в списке: <b id="ldNv">6</b></label><input type="range" id="ldN" min="3" max="15" value="6"></div>
             <div class="field"><label>Цвет суммы и полоски</label><div class="sw" id="ldCols"></div></div>
             <div class="field"><label>Шрифт</label><div class="fonts" id="ldFonts"></div></div>
             <div class="field"><label>Фон</label><div class="shape2" id="ldTh"><button type="button" data-th="" class="on">🌙 Тёмный</button><button type="button" data-th="light">☀️ Светлый</button></div></div>

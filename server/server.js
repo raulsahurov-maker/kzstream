@@ -1202,6 +1202,16 @@ app.get('/api/w/:token/state', (req, res) => {
   const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Неверный токен' });
   res.json(widgetState(u));
 });
+// все донаты за сегодня (время Казахстана) — для виджета «Последний донат» в режиме «за сегодня»
+app.get('/api/w/:token/today', (req, res) => {
+  const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Неверный токен' });
+  if (!effectivePlan(u).shop) return res.json({ locked: true });
+  const s = getSettings(u), tz = 5 * 3600e3, T = Date.now(), dayStart = Math.floor((T + tz) / 864e5) * 864e5 - tz;
+  const tot = q(`SELECT COALESCE(SUM(amount),0) s, COUNT(*) c FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`).get(u.id, dayStart);
+  const list = q(`SELECT id, name, amount, message, done_at FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=? ORDER BY done_at DESC LIMIT 50`).all(u.id, dayStart)
+    .map(d => ({ id: d.id, name: (s.nicks && s.nicks[d.name]) || d.name, amount: d.amount, message: s.alerts.show_msg ? censor(d.message || '', s) : '', at: d.done_at }));
+  res.json({ total: tot.s, count: tot.c, list, day_end: dayStart + 864e5 });
+});
 app.get('/api/w/:token/stream', (req, res) => {
   const u = userByToken(req.params.token); if (!u) return res.status(404).end();
   res.kzApp = /python-requests|KZStream/i.test(req.get('user-agent') || ''); res.kzRole = String(req.query.role || ''); res.kzEv = String(req.query.ev || ''); res.kzAt = Date.now();

@@ -789,14 +789,17 @@ document.addEventListener('change', e => { if (e.target.id === 't_bgall') window
 
 // ---------- виджет «Последний донат» ----------
 const LD_COLORS = ['ffa01c', 'ff3b5c', '2bd67b', '2f8cff', '7c5cff', 'ff4fa3', 'ffd23f', '25f4ee'];
-let LD = { c: 'ffa01c', th: '', f: '' }; try { LD = { ...LD, ...JSON.parse(localStorage.kzLd || '{}') }; } catch { }
+let LD = { c: 'ffa01c', th: '', f: '', m: '', n: 6 }; try { LD = { ...LD, ...JSON.parse(localStorage.kzLd || '{}') }; } catch { }
 function ldUi() {
   const q = s => document.querySelector(s); const ME = window.KZME; if (!q('#ldCols') || !ME || !ME.urls || !ME.urls.widgets.lastdon) return;
   q('#ldCols').innerHTML = LD_COLORS.map(c => `<button type="button" data-ldc="${c}" class="${LD.c === c ? 'on' : ''}" style="background:#${c}"></button>`).join('');
   document.querySelectorAll('#ldTh [data-th]').forEach(b => b.classList.toggle('on', b.dataset.th === LD.th));
+  document.querySelectorAll('#ldMode [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === (LD.m || '')));
+  q('#ldNw').hidden = LD.m !== 'today'; q('#ldN').value = LD.n || 6; q('#ldNv').textContent = LD.n || 6;
+  q('#ldPrev').style.height = LD.m === 'today' ? Math.min(620, 70 + (LD.n || 6) * 62) + 'px' : '160px';
   const LDF = [['', 'Unbounded', 'Unbounded'], ['montserrat', 'Montserrat', 'Montserrat'], ['oswald', 'Oswald', 'Oswald'], ['rubik', 'Rubik', 'Rubik'], ['inter', 'Inter', 'Inter'], ['russo', 'Russo One', '"Russo One"'], ['comfortaa', 'Comfortaa', 'Comfortaa'], ['pacifico', 'Pacifico', 'Pacifico'], ['pixel', 'Пиксель', '"Press Start 2P"'], ['manrope', 'Manrope', 'Manrope']];
   q('#ldFonts').innerHTML = LDF.map(([k, n, ff]) => `<button type="button" data-ldf="${k}" class="${LD.f === k ? 'on' : ''}" style="font-family:${ff.replace(/"/g, "'")}">${n}</button>`).join('');
-  const extra = (LD.c !== 'ffa01c' ? '&c=' + LD.c : '') + (LD.th ? '&th=' + LD.th : '') + (LD.f ? '&f=' + LD.f : '');
+  const extra = (LD.c !== 'ffa01c' ? '&c=' + LD.c : '') + (LD.th ? '&th=' + LD.th : '') + (LD.f ? '&f=' + LD.f : '') + (LD.m === 'today' ? '&m=today' + ((LD.n || 6) !== 6 ? '&n=' + LD.n : '') : '');
   const inp = q('#ld_w'), sz = (inp.value.match(/&s=\d+/) || [''])[0];
   inp.value = ME.urls.widgets.lastdon + extra + sz;
   // превью — ваш настоящий последний донат (обновляется сам, когда придёт новый)
@@ -807,8 +810,10 @@ document.addEventListener('click', e => {
   const c = e.target.closest('#ldCols [data-ldc]'), t = e.target.closest('#ldTh [data-th]');
   if (c) { LD.c = c.dataset.ldc; ldUi(); } if (t) { LD.th = t.dataset.th; ldUi(); }
   const ff = e.target.closest('#ldFonts [data-ldf]'); if (ff) { LD.f = ff.dataset.ldf; ldUi(); }
+  const md = e.target.closest('#ldMode [data-m]'); if (md) { LD.m = md.dataset.m; ldUi(); }
 });
 setInterval(() => { const i = document.querySelector('#ld_w'); if (i && !i.value) ldUi(); }, 1000);
+document.addEventListener('input', e => { if (e.target.id === 'ldN') { LD.n = +e.target.value; ldUi(); } });
 
 // ---------- реферальная программа (вкладка «Аккаунт») ----------
 function refUi() {
