@@ -9,7 +9,7 @@
   .badge i{width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.22);display:grid;place-items:center;font-style:normal}
   .badge i svg{width:13px;height:13px}
   .lane{position:relative;flex:1;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
-  .track{position:absolute;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;font-weight:800;font-size:22px;will-change:transform}
+  .track{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;font-weight:800;font-size:22px;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
   .it{display:inline-flex;align-items:center}
   .sep{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 26px;background:linear-gradient(120deg,var(--w-a),var(--w-b));box-shadow:0 0 10px var(--w-a)}
   .last b{background:linear-gradient(120deg,var(--w-a),var(--w-b));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
@@ -31,7 +31,8 @@
   .ts-gradient .ln{background:linear-gradient(90deg,var(--w-a),var(--w-b),var(--w-a));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gmv 4s linear infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
   @keyframes gmv{to{background-position:200% 0}}
   .ts-fire .ln{background:linear-gradient(0deg,#ff3d00,#ff9a1f 45%,#ffe66b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,120,20,.8));animation:flk 1.2s ease-in-out infinite alternate}
-  @keyframes flk{from{filter:drop-shadow(0 0 6px rgba(255,120,20,.6))}to{filter:drop-shadow(0 0 14px rgba(255,150,40,1))}}
+  .ts-fire .ln{filter:drop-shadow(0 0 10px rgba(255,130,30,.85))}
+  @keyframes flk{from{opacity:.9}to{opacity:1}}
 </style></head><body>
 <div class="bar" id="bar" style="display:none">
   <div class="badge"><i><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l10.5-6.5z"/></svg></i><span id="label">INFO</span></div>
@@ -46,7 +47,7 @@
   let S = { lines: ['Донаты через Kaspi — ссылка в описании!'], label: 'INFO', speed: 'normal', dir: 'right', show_last: true }, last = null;
   const track = document.getElementById('track'), lane = document.getElementById('lane');
   const SPEED = { slow: 55, normal: 95, fast: 150 }; // пикселей в секунду
-  let x = 0, w = 0, prev = 0, sig = '';
+  let w = 0, sig = '', anim = null, runKey = '';
   // режим «обычный текст»: все строки стоят на месте, оформление по стилю
   function buildStatic() {
     const st = document.getElementById('st');
@@ -67,23 +68,25 @@
     const ns = html + '|' + S.dir; if (ns === sig) return; sig = ns;
     track.innerHTML = html + '<span class="sep"></span>';
     document.getElementById('label').textContent = S.label || 'INFO';
-    w = track.scrollWidth;
-    // текст целиком выходит за край и заново входит с другой стороны
-    x = S.dir === 'left' ? lane.clientWidth : -w;
+    w = track.scrollWidth; runKey = ''; run();
   }
-  function frame(t) {
-    const dt = prev ? Math.min(0.05, (t - prev) / 1000) : 0; prev = t;
-    const v = SPEED[S.speed] || SPEED.normal, L = lane.clientWidth;
-    if (S.dir === 'left') { x -= v * dt; if (x < -w) x = L; }
-    else { x += v * dt; if (x > L) x = -w; }
-    track.style.transform = `translateX(${x}px)`;
-    requestAnimationFrame(frame);
+  // бегущая строка: анимация на видеокарте (Web Animations), без перерисовки каждый кадр — не лагает даже в TikTok Studio/OBS
+  function run() {
+    if (S.mode === 'static') { if (anim) { anim.cancel(); anim = null; } runKey = ''; return; }
+    const L = lane.clientWidth, v = SPEED[S.speed] || SPEED.normal, key = [w, L, v, S.dir].join('|');
+    if (!w || !L || key === runKey) return; runKey = key;
+    const prog = anim && anim.effect ? (anim.effect.getComputedTiming().progress || 0) : 0;
+    if (anim) anim.cancel();
+    const a = Math.round(S.dir === 'left' ? L : -w), b = Math.round(S.dir === 'left' ? -w : L);
+    // текст целиком выходит за край и заново входит с другой стороны
+    anim = track.animate([{ transform: `translate3d(${a}px,0,0)` }, { transform: `translate3d(${b}px,0,0)` }], { duration: (L + w) / v * 1000, iterations: Infinity, easing: 'linear' });
+    anim.currentTime = prog * (L + w) / v * 1000;
   }
   function apply(s) { S = { ...S, ...s.info }; theme(S.theme); build(); }
   if (demo) {
     document.getElementById('bar').style.display = ''; last = { name: 'Әлихан', amount: 5000 };
     addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kzInfo) { S = { ...S, ...e.data.kzInfo }; theme(S.theme); sig = ''; build(); } });
-    theme('default'); build(); requestAnimationFrame(frame); return;
+    theme('default'); build(); return;
   }
   on('state', st => {
     if (!st.plan.info) { document.body.innerHTML = '<p style="font:15px sans-serif;padding:14px;color:#fff">Info-виджет доступен с тарифа Lite</p>'; return; }
@@ -92,7 +95,7 @@
   on('settings', apply);
   on('donation', d => { last = d; build(); });
   addEventListener('resize', () => { sig = ''; build(); });
-  requestAnimationFrame(frame);
+  document.fonts && document.fonts.ready.then(() => { sig = ''; build(); }); // ширина текста меняется, когда догрузится шрифт
   start();
 })();
 </script></body></html>
