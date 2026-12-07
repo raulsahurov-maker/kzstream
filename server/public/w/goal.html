@@ -10,13 +10,18 @@
   .pop{position:absolute;font-family:Unbounded;font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 12px rgba(255,59,92,.9);pointer-events:none;animation:pop 1.6s ease-out forwards;z-index:9}
   @keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
   .done{animation:glow 1.2s ease-in-out infinite alternate}
-  @keyframes glow{to{filter:drop-shadow(0 0 14px rgba(255,200,74,.85))}}
+  @keyframes glow{from{opacity:.88}to{opacity:1}}
+  .done{filter:drop-shadow(0 0 10px rgba(255,200,74,.7))}
 
   /* 1. КЛАССИКА KZSTREAM */
   .s-classic .bar{height:66px;border-radius:16px;background:var(--w-bg);border:2px solid var(--w-a);box-shadow:0 0 0 4px rgba(0,0,0,.25),0 0 24px color-mix(in srgb,var(--w-a) 45%,transparent);position:relative;overflow:hidden}
-  .s-classic .fill{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.14) 0 14px,transparent 14px 28px),linear-gradient(90deg,var(--w-a),var(--w-b));background-size:40px 40px,100% 100%;animation:stripes 1s linear infinite;transition:width 1.4s cubic-bezier(.2,.8,.2,1);border-right:2px solid rgba(255,255,255,.6)}
+  .s-classic .fill{position:absolute;inset:0 auto 0 0;overflow:hidden;background:linear-gradient(90deg,var(--w-a),var(--w-b));transition:width 1.4s cubic-bezier(.2,.8,.2,1);border-right:2px solid rgba(255,255,255,.6)}
   .s-classic .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.4s infinite}
-  @keyframes stripes{to{background-position:40px 0,0 0}}
+  /* полоски двигаются через transform — на видеокарте, без перерисовки */
+  .s-classic .fill::before,.s-gold .fill::before{content:"";position:absolute;top:0;bottom:0;left:-80px;right:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.14) 0 14px,transparent 14px 28px);background-size:40px 40px;will-change:transform;animation:stripes 1s linear infinite;pointer-events:none}
+  .s-gold .fill::before{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 12px,transparent 12px 24px);background-size:34px 34px;animation-duration:1.2s}
+  .s-gold .fill::before{--st:34px}
+  @keyframes stripes{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--st,40px),0,0)}}
   @keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
   .s-classic .in{position:absolute;inset:0;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:0 18px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
   .s-classic .in .num{font-size:19px}.s-classic .in .ttl{font-size:17px;text-align:center}.s-classic .in .t2{text-align:right}
@@ -77,7 +82,7 @@
 
   /* 7. ЗОЛОТО */
   .s-gold .bar{height:66px;border-radius:12px;background:#0b0a08;border:2px solid #d4af37;box-shadow:0 0 0 3px rgba(0,0,0,.4),0 0 20px rgba(212,175,55,.35);position:relative;overflow:hidden}
-  .s-gold .fill{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 12px,transparent 12px 24px),linear-gradient(180deg,#fcf6ba,#d4af37 45%,#aa771c);background-size:34px 34px,100% 100%;animation:stripes 1.2s linear infinite;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+  .s-gold .fill{position:absolute;inset:0 auto 0 0;overflow:hidden;background:linear-gradient(180deg,#fcf6ba,#d4af37 45%,#aa771c);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
   .s-gold .in{position:absolute;inset:0;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:0 18px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.75)}
   .s-gold .in .num{font-size:19px}.s-gold .in .ttl{font-size:17px}.s-gold .in .ttl{text-align:center}.s-gold .in .t2{text-align:right;color:#fcf6ba}
 
@@ -108,7 +113,7 @@
   .s-dream .dream{position:absolute;right:0;bottom:4px;width:92px;text-align:center}
   .s-dream .dream .ic{width:80px;height:80px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle,rgba(255,210,63,.35),rgba(255,210,63,.05) 70%);box-shadow:0 0 24px rgba(255,210,63,.45);animation:dglow 2s ease-in-out infinite}
   .s-dream .dream b{display:block;margin-top:2px;font:800 11px Manrope;color:#ffd23f;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
-  @keyframes dglow{50%{transform:scale(1.08);box-shadow:0 0 40px rgba(255,210,63,.75)}}
+  @keyframes dglow{50%{transform:scale(1.08)}}
   .s-dream .nums{display:flex;justify-content:space-between;font:800 15px Unbounded,Manrope;color:#fff}.s-dream .nums span:last-child{color:#a7abc0}
   .s-dream .g.done .runner svg{animation:win .6s ease-in-out infinite}
   .s-dream .g.done .runner .lg1,.s-dream .g.done .runner .lg2{animation:none}

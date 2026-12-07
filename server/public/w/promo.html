@@ -6,7 +6,7 @@
   body{display:grid;place-items:center;font-family:Manrope,sans-serif}
   .ad{position:relative;display:flex;align-items:center;gap:18px;padding:12px 30px 12px 12px;border-radius:20px;background:rgba(10,8,20,.92);color:#fff;
     box-shadow:0 0 28px rgba(255,59,92,.45),0 12px 34px rgba(0,0,0,.5);overflow:hidden;animation:in .7s cubic-bezier(.2,1.4,.4,1) both}
-  .ad::before{content:"";position:absolute;inset:0;border-radius:20px;padding:2px;background:linear-gradient(120deg,#ff3b5c,#ffb648,#7c4dff,#ff3b5c);background-size:300% 100%;animation:mv 4s linear infinite;
+  .ad::before{content:"";position:absolute;inset:0;border-radius:20px;padding:2px;background:linear-gradient(120deg,#ff3b5c,#ffb648,#7c4dff,#ff3b5c);background-size:100% 100%;
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
   .ad::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.18) 50%,transparent 58%);transform:translate3d(-100%,0,0);will-change:transform;animation:sh 3.5s ease-in-out infinite;pointer-events:none}
   .lg{width:64px;height:64px;border-radius:16px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#ff3b5c,#ff8a3b);font-family:Unbounded;font-weight:800;font-size:22px;box-shadow:0 0 18px rgba(255,59,92,.6)}
