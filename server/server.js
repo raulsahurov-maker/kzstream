@@ -704,7 +704,8 @@ app.put('/api/settings', auth, (req, res) => {
       if (['slow', 'normal', 'fast'].includes(b.info.speed)) s.info.speed = b.info.speed;
       if (['right', 'left'].includes(b.info.dir)) s.info.dir = b.info.dir;
       if (b.info.show_last !== undefined) s.info.show_last = !!b.info.show_last;
-      if (['marquee', 'static'].includes(b.info.mode)) s.info.mode = b.info.mode;
+      if (['marquee', 'static', 'flip'].includes(b.info.mode)) s.info.mode = b.info.mode;
+      if (b.info.hold !== undefined) s.info.hold = Math.max(3, Math.min(15, +b.info.hold || 5));
       if (INFO_STYLES.includes(b.info.tstyle)) s.info.tstyle = b.info.tstyle;
       if (['left', 'center', 'right'].includes(b.info.align)) s.info.align = b.info.align;
       if (TOP_FONTS.includes(b.info.font)) s.info.font = b.info.font; }

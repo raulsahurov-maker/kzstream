@@ -10,6 +10,11 @@
   .badge i svg{width:13px;height:13px}
   .lane{position:relative;flex:1;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
   .track{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;font-weight:800;font-size:22px;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
+  /* режим «смена строк»: текст стоит на месте, строки меняются короткой анимацией — в эфире TikTok всегда чётко и без рывков */
+  .fl{position:absolute;inset:0;display:flex;align-items:center;padding:0 18px;white-space:nowrap;font-weight:800;font-size:22px;transform:translate3d(0,100%,0);opacity:0}
+  .fl.al-c{justify-content:center}.fx{display:inline-block;white-space:nowrap}
+  .fl.in{transform:translate3d(0,0,0);opacity:1;transition:transform .45s cubic-bezier(.2,.9,.3,1.1),opacity .3s}
+  .fl.out{transform:translate3d(0,-100%,0);opacity:0;transition:transform .4s ease-in,opacity .35s}
   .it{display:inline-flex;align-items:center}
   .sep{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 26px;background:linear-gradient(120deg,var(--w-a),var(--w-b));box-shadow:0 0 10px var(--w-a)}
   .last b{background:linear-gradient(120deg,var(--w-a),var(--w-b));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
@@ -58,6 +63,8 @@
   }
   function build() {
     const isStatic = S.mode === 'static';
+    if (S.mode === 'flip') return buildFlip();
+    stopFlip();
     document.getElementById('bar').style.visibility = isStatic ? 'hidden' : '';
     document.getElementById('bar').style.position = isStatic ? 'absolute' : '';
     if (isStatic) { buildStatic(); return; }
@@ -69,6 +76,32 @@
     track.innerHTML = html + '<span class="sep"></span>';
     document.getElementById('label').textContent = S.label || 'INFO';
     w = track.scrollWidth; runKey = ''; run();
+  }
+  // ===== смена строк =====
+  let fItems = [], fIdx = -1, fTmr = 0, fSig = '';
+  function stopFlip() { clearTimeout(fTmr); fTmr = 0; fSig = ''; lane.querySelectorAll('.fl').forEach(x => x.remove()); track.style.display = ''; }
+  function buildFlip() {
+    const bar = document.getElementById('bar'); bar.style.visibility = ''; bar.style.position = '';
+    document.getElementById('st').className = 'st';
+    if (anim) { anim.cancel(); anim = null; } runKey = ''; sig = '';
+    track.style.display = 'none';
+    document.getElementById('label').textContent = S.label || 'INFO';
+    fItems = (S.lines || []).filter(Boolean).map(l => esc(l));
+    if (S.show_last !== false && last) fItems.push(`<span class="last">Последний донат: ${esc(last.name)} — <b>&nbsp;${fmt(last.amount)}</b></span>`);
+    const ns = fItems.join('|'); if (ns === fSig) return; fSig = ns;
+    clearTimeout(fTmr); fIdx = -1; next();
+  }
+  function next() {
+    if (!fItems.length) return;
+    fIdx = (fIdx + 1) % fItems.length;
+    lane.querySelectorAll('.fl:not(.out)').forEach(o => { o.classList.remove('in'); o.classList.add('out'); setTimeout(() => o.remove(), 500); });
+    const el = document.createElement('div'); el.className = 'fl'; el.innerHTML = `<span class="fx">${fItems[fIdx]}</span>`; lane.appendChild(el); const fx = el.firstChild;
+    // длинная строка: уменьшаем шрифт, чтобы влезла целиком
+    const L = lane.clientWidth - 36; let fs = 22; while (fx.scrollWidth > L && fs > 14) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    el.classList.add('al-c'); if (fx.scrollWidth > L) { el.classList.remove('al-c'); fx.style.overflow = 'hidden'; fx.style.textOverflow = 'ellipsis'; fx.style.maxWidth = L + 'px'; }
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    const hold = Math.max(3, Math.min(15, +S.hold || 5)) * 1000;
+    fTmr = fItems.length > 1 ? setTimeout(next, hold) : 0;
   }
   // бегущая строка: анимация на видеокарте (Web Animations), без перерисовки каждый кадр — не лагает даже в TikTok Studio/OBS
   function run() {

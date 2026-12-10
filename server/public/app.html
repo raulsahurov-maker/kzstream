@@ -598,11 +598,12 @@ aside{display:flex;flex-direction:column}
         <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Info-виджет</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин</div></div></div><video controls preload="none" playsinline poster="/video/w_info.jpg" src="/video/w_info.mp4"></video></div>
         <h3>Info-виджет <span class="lock" data-need="info">Lite</span></h3><p class="hint">Бегущая строка или обычный текст со стилями: впишите подробности (правила, ссылки, акции). В режиме «Обычный текст» каждая строка — отдельная строчка на экране.</p>
         <div class="gl-prev" style="margin-bottom:14px"><div class="gl-cap">ПРЕВЬЮ · ТАК В ЭФИРЕ</div><iframe id="infoFrame" title="Превью info" style="height:82px"></iframe></div>
-        <div class="field"><label>Режим</label><div class="shape2" id="i_modeBox"><button type="button" data-im="marquee">➡️ Бегущая строка</button><button type="button" data-im="static">📝 Обычный текст</button></div><input type="hidden" id="i_mode"></div>
+        <div class="field"><label>Режим</label><div class="shape2" id="i_modeBox"><button type="button" data-im="flip">🔄 Смена строк <small style="opacity:.7">(плавно в эфире)</small></button><button type="button" data-im="marquee">➡️ Бегущая строка</button><button type="button" data-im="static">📝 Обычный текст</button></div><input type="hidden" id="i_mode"></div>
         <div class="list-edit" id="infoList"></div>
         <button class="btn btn-ghost btn-sm" id="addInfo" style="margin-bottom:12px">+ Строка</button>
         <div class="row">
           <div class="field"><label>Надпись слева</label><input id="i_label" maxlength="20" placeholder="INFO"></div>
+          <div class="field" id="i_holdF"><label>Каждая строка держится</label><select id="i_hold"><option value="3">3 сек</option><option value="5" selected>5 сек</option><option value="8">8 сек</option><option value="12">12 сек</option></select></div>
           <div class="field"><label>Направление</label><select id="i_dir"><option value="right">Уходит вправо, приходит слева</option><option value="left">Уходит влево, приходит справа</option></select></div>
           <div class="field"><label>Скорость</label><select id="i_speed"><option value="slow">Медленно</option><option value="normal">Обычно</option><option value="fast">Быстро</option></select></div>
         </div>
