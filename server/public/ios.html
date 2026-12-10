@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07080d">
+<title>KZStream — подключение iPhone</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{--bg:#07080d;--card:#12141f;--card2:#171a28;--line:#232739;--text:#eef0f7;--muted:#9097ad;--accent:#ff3b5c;--accent2:#ff7a45;--cyan:#3ee6c4;--grad:linear-gradient(120deg,#ff3b5c,#ff7a45)}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1a1020,var(--bg) 60%);color:var(--text);font:500 15px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+  .wrap{max-width:520px;margin:0 auto}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .logo{width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900}
+  .top b{font-size:18px}.top span{margin-left:auto;color:var(--muted);font-size:13px}
+  .eyebrow{color:var(--accent2);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:26px;line-height:1.15;margin:4px 0 8px}
+  .muted{color:var(--muted)}
+  .copy{margin:18px 0;padding:16px;border-radius:18px;background:var(--card);border:1.5px solid var(--accent2);box-shadow:0 0 0 4px rgba(255,122,69,.12)}
+  .copy .u{font:600 12px ui-monospace,Menlo,monospace;color:var(--muted);word-break:break-all;margin:6px 0 12px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:800 16px inherit;font-family:inherit;color:#fff;background:var(--grad);cursor:pointer}
+  .btn.ok{background:var(--cyan);color:#06120e}
+  .warn{font-size:12.5px;color:#ffcf5a;margin-top:10px}
+  .st{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+  .n{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font-weight:900}
+  .st b{font-size:16px}.st p{margin:6px 0 0;color:#c4c8d8;font-size:14.5px}
+  .ph{margin-top:12px;border-radius:18px;background:#000;border:3px solid #2a2e44;padding:10px;font-size:13px}
+  .ph .t{font-weight:800;font-size:15px;margin-bottom:8px}
+  .row{padding:9px 11px;border-radius:10px;background:#1c1c1e;margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+  .row.on{background:#0a84ff;color:#fff;font-weight:700}
+  .kv{display:flex;gap:8px;align-items:center;margin-top:6px}.kv code{background:var(--card2);color:var(--cyan);padding:2px 8px;border-radius:7px;font-weight:700}
+  .done{text-align:center;padding:20px;border-radius:18px;background:linear-gradient(180deg,rgba(62,230,196,.12),var(--card));border:1px solid rgba(62,230,196,.4)}
+  .done .big{font-size:40px}
+  .err{padding:20px;border-radius:18px;background:var(--card);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">K</div><b>KZStream</b><span id="nick"></span></div>
+  <div class="eyebrow">Инструкция · iPhone</div>
+  <h1>Донаты через «Команды»</h1>
+  <p class="muted">5 минут один раз. Нужен iOS 27 или новее (Настройки → Основные → Об этом устройстве).</p>
+
+  <div class="copy">
+    <b>Ваша ссылка подключения</b>
+    <div class="u" id="url"></div>
+    <button class="btn" id="cp">📋 Скопировать ссылку</button>
+    <div class="warn">⚠️ Никому её не показывайте и не открывайте на стриме.</div>
+  </div>
+
+  <div class="st"><div class="n">1</div><div><b>Новая автоматизация</b><p>Откройте приложение <b>«Команды»</b> → вкладка <b>«Автоматизация»</b> → <b>«+»</b>.</p>
+    <div class="ph"><div class="t">Автоматизация</div><div class="row on">＋ Новая автоматизация</div></div></div></div>
+
+  <div class="st"><div class="n">2</div><div><b>Когда: «Уведомление»</b><p>Выберите <b>«Уведомление»</b> → <b>«Приложение»</b> → <b>Kaspi.kz</b>. Включите <b>«Запускать сразу»</b>, выключите «Уведомлять при запуске». «Далее» → «Новая пустая автоматизация».</p>
+    <div class="ph"><div class="t">Когда</div><div class="row on">🔔 Уведомление</div><div class="row"><span>Приложение</span><b>Kaspi.kz</b></div><div class="row"><span>Запускать сразу</span><b>✓</b></div></div></div></div>
+
+  <div class="st"><div class="n">3</div><div><b>Действие: «Получить содержимое URL»</b><p>В поиске действий введите <b>«URL»</b> → <b>«Получить содержимое URL»</b>. Нажмите на синее поле URL и <b>вставьте скопированную ссылку</b>.</p>
+    <div class="ph"><div class="t">Действие</div><div class="row on">🌐 Получить содержимое URL</div><div class="row"><span>URL</span><b>вставить ссылку</b></div></div></div></div>
+
+  <div class="st"><div class="n">4</div><div><b>POST и два поля</b><p>Нажмите «>» у действия → Метод <b>POST</b> → Тело запроса <b>JSON</b> → «Добавить новое поле» → <b>Текст</b> два раза:</p>
+    <div class="kv"><code>title</code><span>→ переменная <b>«Заголовок»</b></span></div>
+    <div class="kv"><code>text</code><span>→ переменная <b>«Текст»</b></span></div>
+    <p class="muted" style="font-size:13px">Переменные появляются над клавиатурой, когда нажимаете на поле значения. Само «Уведомление» не трогайте.</p></div></div>
+
+  <div class="st"><div class="n">5</div><div><b>Готово → проверка</b><p>Нажмите «Готово». Попросите друга перевести вам <b>1 ₸</b> на Kaspi — донат появится в алертах, а в кабинете шаг «Проверка» станет зелёным.</p>
+    <p class="muted" style="font-size:13px">Совет: Настройки → Уведомления → Kaspi.kz → включите уведомления и «Показ миниатюр: Всегда».</p></div></div>
+
+  <div class="done"><div class="big">🎉</div><b>Вот и всё</b><p class="muted" style="margin:6px 0 0">Держите iPhone с интернетом во время стрима — донаты будут приходить сами.</p></div>
+</div>
+<script>
+(() => {
+  const tok = location.pathname.split('/').filter(Boolean)[1] || '';
+  const url = location.origin + '/api/ingest/' + tok + '?via=ios';
+  document.getElementById('url').textContent = url;
+  fetch('/api/ingest/' + encodeURIComponent(tok) + '?ping=1&via=iospage').then(r => r.json()).then(j => { if (j.nick) document.getElementById('nick').textContent = '@' + j.nick; }).catch(() => { });
+  const b = document.getElementById('cp');
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(url); }
+    catch { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    b.textContent = '✓ Скопировано — вставьте в «Команды»'; b.classList.add('ok');
+    setTimeout(() => { b.textContent = '📋 Скопировать ссылку'; b.classList.remove('ok'); }, 4000);
+  };
+})();
+</script>
+</body>
+</html>

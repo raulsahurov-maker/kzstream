@@ -317,7 +317,7 @@ function render() {
   $('#nickH').textContent = ME.nick;
   $('#adminLink').style.display = ME.is_admin ? '' : 'none';
   $('#pageLinkBtn').href = ME.urls.page;
-  val('ingestUrl', ME.urls.ingest); val('iosUrl', ME.urls.ingest);
+  val('ingestUrl', ME.urls.ingest); val('iosUrl', ME.urls.ingest + '?via=ios'); iwQr();
   $('#stToday').textContent = fmt(ME.stats.today); $('#stMonth').textContent = fmt(ME.stats.month);
   renderStatsTiles();
   const until = ME.is_admin ? 'владелец · без срока' : ME.plan.id !== 'free' ? `до ${new Date(ME.plan_until).toLocaleDateString('ru-RU')}` : 'бесплатно';
@@ -596,7 +596,7 @@ function pushFeed(html) { feed.unshift(html); feed.length = Math.min(feed.length
 function connectEvents() {
   const es = new EventSource('/api/events');
   es.addEventListener('donation', e => { const d = JSON.parse(e.data); pushFeed(`<span>💸 <b>${esc(d.name)}</b> ${esc(d.message || '')}</span><b>${fmt(d.amount)}</b>`); clearTimeout(window._st); window._st = setTimeout(reloadStats, 600); });
-  es.addEventListener('ingest', e => { const d = JSON.parse(e.data); const r = { matched: '✅ донат', new: '✅ донат', ignored: '— пропущено' }[d.result]; pushFeed(`<span class="muted">📲 ${esc(d.text)}</span><span>${r}</span>`); });
+  es.addEventListener('ingest', e => { const d = JSON.parse(e.data); setTimeout(iwLoad, 800); const r = { matched: '✅ донат', new: '✅ донат', ignored: '— пропущено' }[d.result]; pushFeed(`<span class="muted">📲 ${esc(d.text)}</span><span>${r}</span>`); });
   es.addEventListener('stats', e => { const d = JSON.parse(e.data); renderStats(d); });
 }
 function renderStats(d) {
@@ -640,9 +640,43 @@ $('#mHere').onclick = () => { const box = $('#mHereBox'), on = box.style.display
 
 // ---------- подключение ----------
 async function loadIngest() {
+  iwLoad();
   const l = await api('/api/ingest-log');
   $('#ingestLog').innerHTML = l.map(x => `<tr><td class="muted">${time(x.created_at)}</td><td>${esc(x.text)}</td><td>${x.result === 'ignored' ? '<span class="tag">пропущено</span>' : '<span class="tag ok">донат</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Уведомлений ещё не было</td></tr>';
 }
+// ===== мастер подключения iPhone: шаги загораются зелёным сами =====
+let IW = 'sc', IWS = null;
+const iwDone = () => { try { return JSON.parse(localStorage.kzIw || '{}'); } catch { return {}; } };
+function iwQr() {
+  const box = $('#iosQr'); if (!box || box.dataset.ok || typeof qrcode === 'undefined') return;
+  try {
+    const url = location.origin + '/ios/' + ME.token, qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0 }); box.dataset.ok = 1;
+  } catch { }
+}
+function iwAgo(t) { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : m < 1440 ? Math.round(m / 60) + ' ч назад' : new Date(t).toLocaleDateString('ru-RU'); }
+function iwRender() {
+  const d = iwDone(), S = IWS || { seen: {}, app: {}, bt: {} }, seen = S.seen || {}, app = S.app || {};
+  const vOk = app.v && app.v.split('.').map(Number).reduce((a, x, i) => a + x * [1e6, 1e3, 1][i], 0) >= 2003006;
+  const ok = {
+    sc1: d.sc1 || !!seen.ios_sc, sc2: !!seen.ios_page || !!seen.ios_sc, sc3: d.sc3 || !!seen.ios_sc, sc4: !!seen.ios_sc,
+    bt1: (app.alive && vOk) || !!seen.bt, bt2: (d.bt2 && !S.bt.noAdapter) || !!seen.bt, bt3: d.bt3 || !!seen.bt, bt4: !!seen.bt,
+    pl1: app.alive || !!seen.win, pl2: d.pl2 || !!seen.win, pl3: d.pl3 || !!seen.win, pl4: !!seen.win,
+  };
+  ['sc', 'bt', 'pl'].forEach(m => { const b = document.querySelector(`.iw-badge[data-ok="${m}"]`); if (b) b.classList.toggle('on', ok[m + '4']); });
+  let cnt = 0, cur = null;
+  [1, 2, 3, 4].forEach(n => { const id = IW + n, el = document.querySelector(`.iw-st[data-s="${id}"]`); if (!el) return; el.classList.toggle('ok', !!ok[id]); if (ok[id]) cnt++; else if (!cur) cur = el; });
+  $$('.iw-st').forEach(x => x.classList.toggle('cur', x === cur));
+  $('#iwBar').style.width = cnt * 25 + '%'; $('#iwProgT').textContent = cnt === 4 ? '✓ Всё работает' : `${cnt} из 4`;
+  $$('[data-last]').forEach(x => { const t = seen[x.dataset.last]; x.textContent = t ? '✓ Последнее уведомление: ' + iwAgo(t) : ''; });
+  $$('[data-app]').forEach(x => x.textContent = app.alive ? `✓ Программа запущена${app.v ? ' · версия ' + app.v : ''}` : '');
+  $('#iwNoBt').hidden = !S.bt.noAdapter;
+}
+async function iwLoad() { try { IWS = await api('/api/my/devstatus'); } catch { } iwRender(); }
+$('#iwMethods').onclick = e => { const b = e.target.closest('[data-iw]'); if (!b) return; IW = b.dataset.iw; $$('#iwMethods [data-iw]').forEach(x => x.classList.toggle('on', x === b)); $$('[data-iwp]').forEach(p => p.hidden = p.dataset.iwp !== IW); try { localStorage.kzIwM = IW; } catch { } iwRender(); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-iwdone]'); if (!b) return; const d = iwDone(); d[b.dataset.iwdone] = 1; try { localStorage.kzIw = JSON.stringify(d); } catch { } iwRender(); });
+try { const m = localStorage.kzIwM; if (m && m !== 'sc') setTimeout(() => document.querySelector(`#iwMethods [data-iw="${m}"]`)?.click(), 0); } catch { }
+setInterval(() => { if ($('#p-devices')?.classList.contains('on') || document.querySelector('#p-devices:not([hidden])')?.offsetParent) iwLoad(); }, 8000);
 $('#devTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#devTabs button').forEach(x => x.classList.toggle('on', x === b)); $$('[data-dp]').forEach(p => p.style.display = p.dataset.dp === b.dataset.d ? '' : 'none'); };
 $('#resetToken').onclick = async () => { if (!confirmBox()) return; await api('/api/token/reset', { method: 'POST' }); await load(); toast('Ссылка изменена. Обновите её в приложении и в TikTok Live Studio'); };
 function confirmBox() { const b = $('#resetToken'); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Сменить'; return true; } b.dataset.sure = 1; b.textContent = 'Точно? Нажмите ещё раз'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Сменить'; }, 4000); return false; }

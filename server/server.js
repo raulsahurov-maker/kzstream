@@ -1079,6 +1079,13 @@ app.post('/api/app/diag/:token', (req, res) => {
   res.json({ ok: true });
 });
 // журнал подключения iPhone — стример видит свой, админ видит всех (переживает перезапуск сайта)
+app.get('/api/my/devstatus', auth, (req, res) => {
+  const s = getSettings(req.user), seen = APP_SEEN.get(req.user.id), alive = !!(seen && now() - seen.t < 50e3);
+  const bt = q("SELECT m FROM bt_diag WHERE user_id=? ORDER BY id DESC LIMIT 60").all(req.user.id).map(r => r.m).join('\n');
+  res.json({ seen: s.dev_seen || {}, app: { alive, running: alive && seen.running, v: seen ? seen.v : '' }, latest_win: WIN_APP_VERSION,
+    bt: { log: !!bt, noAdapter: /нет Bluetooth|адаптер не найден|no adapter/i.test(bt) } });
+});
+app.get('/ios/:token', (req, res) => { if (!userByToken(req.params.token)) return res.status(404).send('Ссылка устарела — откройте QR-код в кабинете заново'); res.sendFile(path.join(PUB, 'ios.html')); });
 app.get('/api/my/btlog', auth, (req, res) => res.json({ lines: q('SELECT t, m, v FROM bt_diag WHERE user_id=? ORDER BY id DESC LIMIT 150').all(req.user.id).reverse() }));
 // ежедневная резервная копия базы: шифруется открытым ключом (server/backup-public.pem) —
 // открыть копию можно только закрытым ключом, который хранится у владельца. Забирает GitHub Actions.
@@ -1169,11 +1176,27 @@ app.get('/api/app/version', (req, res) => res.json({ windows: WIN_APP_VERSION, u
   notes: 'Окно «iPhone по Bluetooth» теперь прокручивается и помещается на любом экране' }));
 
 // --- приём уведомлений от приложений (Android / Windows / iPhone) ---
+// откуда пришло уведомление: «Команды» iPhone, iPhone по Bluetooth, «Связь с телефоном» Windows, Android — для зелёных галочек в инструкции
+function devVia(req, src) {
+  const k = String(src.key || ''), ua = req.get('user-agent') || '';
+  if (/^w?test-/.test(k)) return '';
+  if (src.via === 'ios' || /Shortcut|Workflow|BackgroundShortcutRunner/i.test(ua)) return 'ios_sc';
+  if (k.startsWith('ios-')) return 'bt';
+  if (k.startsWith('win-')) return 'win';
+  return /okhttp|Android|Dalvik/i.test(ua) || src.package ? 'android' : '';
+}
+function markDev(u, via) {
+  const fresh = q('SELECT * FROM users WHERE id=?').get(u.id) || u, s = getSettings(fresh); s.dev_seen = s.dev_seen || {};
+  if (now() - (s.dev_seen[via] || 0) < 30e3) return;
+  s.dev_seen[via] = now(); saveSettings(fresh, s);
+}
 function ingest(req, res) {
   const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Неверная ссылка подключения' });
   const src = { ...req.query, ...(typeof req.body === 'object' ? req.body : {}) };
   const title = clampStr(src.title, 300), text = clampStr(src.text ?? src.body ?? src.message, 1000);
-  if (src.ping) return res.json({ ok: true, nick: u.nick, message: 'Подключено' });
+  const via = devVia(req, src);
+  if (src.ping) { if (src.via === 'iospage') markDev(u, 'ios_page'); return res.json({ ok: true, nick: u.nick, message: 'Подключено' }); }
+  if (via) markDev(u, via);
   if (!title && !text) return res.status(400).json({ error: 'Пустое уведомление' });
   // защита от повторов (одно уведомление может прийти дважды)
   const hash = crypto.createHash('sha1').update(`${src.key || ''}|${title}|${text}`).digest('hex');

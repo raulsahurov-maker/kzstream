@@ -156,6 +156,30 @@
   .wb.free{background:rgba(62,230,196,.12);color:var(--cyan);border:1px solid rgba(62,230,196,.3)}.wb.lite{background:rgba(139,108,255,.14);color:#b7a6ff;border:1px solid rgba(139,108,255,.3)}
   .wlink.locked{opacity:.6}
   .ios-head{display:flex;gap:14px;align-items:center;margin-bottom:18px}.ios-ic{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#5b7cff,#c86bff);display:grid;place-items:center;font-size:24px}
+  /* ===== мастер подключения iPhone ===== */
+  .iw-hd{margin-bottom:12px}
+  .iw-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .iw-m{position:relative;text-align:left;display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);color:var(--text);cursor:pointer;font:inherit;transition:.15s}
+  .iw-m:hover{border-color:#3a3f58}.iw-m.on{border-color:var(--accent2);background:linear-gradient(180deg,rgba(255,122,69,.12),var(--bg2));box-shadow:0 0 0 3px rgba(255,122,69,.12)}
+  .iw-mi{font-size:22px}.iw-m b{font-size:15px}.iw-m small{color:var(--muted);font-size:12px;line-height:1.35}
+  .iw-badge{display:none;position:absolute;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:800;color:#06120e;background:var(--cyan);padding:3px 8px;border-radius:99px}.iw-badge.on{display:block}
+  .iw-prog{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font-size:12.5px;color:var(--muted);font-weight:700}
+  .iw-bar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.iw-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--cyan));transition:width .4s}
+  .iw-pane{display:flex;flex-direction:column;gap:10px}.iw-pane[hidden]{display:none}
+  .iw-st{display:grid;grid-template-columns:38px 1fr auto;gap:14px;align-items:start;padding:14px 16px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);transition:.2s}
+  .iw-st.cur{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(255,122,69,.13)}
+  .iw-st.ok{border-color:rgba(62,230,196,.45);background:linear-gradient(180deg,rgba(62,230,196,.07),var(--bg2))}
+  .iw-n{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:900;background:var(--card2);border:1px solid var(--line)}
+  .iw-st.cur .iw-n{background:var(--grad);border:0;color:#fff}.iw-st.ok .iw-n{background:var(--cyan);border:0;color:#06120e;font-size:0}.iw-st.ok .iw-n::after{content:"✓";font-size:17px}
+  .iw-b b{font-size:15px}.iw-b p{margin:5px 0 0;color:#c4c8d8;font-size:13.5px;line-height:1.5}.iw-b code{background:var(--card2);padding:1px 6px;border-radius:6px;color:var(--cyan)}
+  .iw-a{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:120px}
+  .iw-ok{display:none;font-size:12.5px;font-weight:800;color:var(--cyan);white-space:nowrap}.iw-st.ok .iw-ok{display:block}.iw-st.ok .iw-a .btn,.iw-st.ok .iw-wait{display:none}
+  .iw-wait{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .iw-last{font-size:12.5px !important;color:var(--cyan) !important}.iw-last:empty{display:none}
+  .iw-warn{color:#ffcf5a !important;font-weight:700}
+  .iw-qr{width:132px;height:132px;background:#fff;border-radius:12px;padding:8px;display:grid;place-items:center}.iw-qr img,.iw-qr svg{width:100%;height:100%}
+  .iw-more{margin-top:10px}.iw-more summary{cursor:pointer;color:var(--accent2);font-weight:800;font-size:13.5px}.iw-more .ios-steps{margin-top:12px}
+  @media(max-width:700px){.iw-methods{grid-template-columns:1fr}.iw-st{grid-template-columns:34px 1fr}.iw-a{grid-column:2;align-items:flex-start}}
   .ios-steps{display:flex;flex-direction:column;gap:14px}
   .ios-st{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);align-items:start}
   .ios-st p{color:#cfd3e3;font-size:14px;margin-top:4px}
@@ -387,17 +411,22 @@ aside{display:flex;flex-direction:column}
         </ol>
       </div>
       <div data-dp="ios" style="display:none">
-        <div class="ios-head"><div class="ios-ic">📱</div><div><b>iPhone по Bluetooth — напрямую <span style="font-size:11px;color:var(--cyan)">НОВОЕ</span></b><div class="muted" style="font-size:13.5px">Программа KZStream для Windows 2.3 · без «Связи с телефоном»</div></div></div>
-        <ol class="steps" style="margin-bottom:16px">
-          <li>Скачайте или обновите программу KZStream для Windows (версия 2.3) и войдите.</li>
-          <li>На компьютере: Параметры → Bluetooth → «Добавить устройство» → Bluetooth → выберите iPhone (на iPhone откройте Настройки → Bluetooth) и подтвердите код.</li>
-          <li>В программе: «Подключение» → «iPhone по Bluetooth» → «Подключить iPhone» → выберите iPhone → «Подключить».</li>
-          <li>На iPhone нажмите «Разрешить» в запросе об уведомлениях. Заряд iPhone появится в программе.</li>
-          <li>Kaspi.kz: уведомления включены, «Показ миниатюр» — «Всегда». Нет Bluetooth на ПК — подойдёт USB-адаптер Bluetooth 5.0.</li>
-        </ol>
-        <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: iPhone через Bluetooth</b><div class="muted" style="font-size:13px">Старый способ — через «Связь с телефоном» · 2,5 мин</div></div></div><video controls preload="none" playsinline poster="/video/iphone.jpg" src="/video/iphone.mp4"></video></div>
-        <div class="muted" style="margin:4px 0 14px;font-size:13.5px">Без компьютера можно через «Команды» — пошаговая инструкция ниже.</div>
-        <div class="ios-head"><div class="ios-ic">⚡</div><div><b>iPhone через «Команды»</b><div class="muted" style="font-size:13.5px">Без установки приложений · iOS 27+ · 5 минут один раз</div></div></div>
+        <div class="iw-hd"><div><b style="font-size:18px">Как подключить iPhone</b><div class="muted" style="font-size:13.5px">Выберите удобный способ — шаги загорятся зелёным сами, когда всё заработает</div></div></div>
+        <div class="iw-methods" id="iwMethods">
+          <button type="button" class="iw-m on" data-iw="sc"><span class="iw-mi">⚡</span><b>«Команды»</b><small>Только iPhone · iOS 27+<br>компьютер не нужен</small><i class="iw-badge" data-ok="sc">✓ Работает</i></button>
+          <button type="button" class="iw-m" data-iw="bt"><span class="iw-mi">🔵</span><b>По Bluetooth</b><small>Программа для Windows<br>+ Bluetooth на ПК</small><i class="iw-badge" data-ok="bt">✓ Работает</i></button>
+          <button type="button" class="iw-m" data-iw="pl"><span class="iw-mi">🪟</span><b>«Связь с телефоном»</b><small>Программа для Windows<br>+ приложение Microsoft</small><i class="iw-badge" data-ok="pl">✓ Работает</i></button>
+        </div>
+        <div class="iw-prog"><div class="iw-bar"><i id="iwBar"></i></div><span id="iwProgT">0 из 4</span></div>
+
+        <!-- ===== «Команды» ===== -->
+        <div class="iw-pane" data-iwp="sc">
+          <div class="iw-st" data-s="sc1"><div class="iw-n">1</div><div class="iw-b"><b>Версия iOS</b><p>Нужен <b>iOS 27 или новее</b>. Проверить: Настройки → Основные → Об этом устройстве → «Версия iOS». На iOS 26 и старше «Команды» не умеют реагировать на уведомления Kaspi — выберите способ «По Bluetooth» или «Связь с телефоном».</p></div><div class="iw-a"><button type="button" class="btn btn-ghost btn-sm" data-iwdone="sc1">У меня iOS 27+</button><span class="iw-ok">✓ Готово</span></div></div>
+          <div class="iw-st" data-s="sc2"><div class="iw-n">2</div><div class="iw-b"><b>Откройте инструкцию на iPhone</b><p>Наведите камеру iPhone на QR-код — откроется страница, где <b>ваша ссылка копируется одним нажатием</b>, а шаги показаны с картинками. Или скопируйте ссылку здесь и отправьте себе на iPhone.</p>
+            <div class="copy-row" style="margin-top:8px"><input readonly id="iosUrl"><button class="btn btn-ghost btn-sm" data-copy="iosUrl">Копировать</button></div>
+            <p class="muted" style="font-size:12.5px;margin-top:6px">⚠️ Эту ссылку никому не показывайте и не открывайте на стриме.</p></div><div class="iw-a"><div class="iw-qr" id="iosQr"></div><span class="iw-ok">✓ Открыто на iPhone</span></div></div>
+          <div class="iw-st" data-s="sc3"><div class="iw-n">3</div><div class="iw-b"><b>Создайте автоматизацию</b><p>«Команды» → «Автоматизация» → «+» → <b>«Уведомление»</b> → приложение <b>Kaspi.kz</b> → «Запускать сразу» → действие <b>«Получить содержимое URL»</b> с вашей ссылкой, метод <b>POST</b>, тело <b>JSON</b>: <code>title</code> = «Заголовок», <code>text</code> = «Текст». Поле «Уведомление» больше не трогайте.</p>
+            <details class="iw-more"><summary>Как это выглядит — по шагам с картинками</summary>
         <div class="ios-steps">
           <div class="ios-st"><div class="ph"><div class="ph-top">Команды</div><div class="ph-tabs"><span>Мои команды</span><span class="on">Автоматизация</span></div><div class="ph-plus">+</div></div>
             <div><b>1. Новая автоматизация</b><p>Откройте приложение <b>«Команды»</b> → вкладка <b>«Автоматизация»</b> → <b>«+»</b> (Новая автоматизация).</p></div></div>
@@ -416,6 +445,26 @@ aside{display:flex;flex-direction:column}
             <div><b>5. Сохраните и проверьте</b><p>Нажмите «Готово». Попросите друга перевести 100 ₸ с сообщением — алерт появится в эфире, а запись — в журнале ниже.</p>
               <p class="muted" style="font-size:12.5px">Совет: в Настройках → Уведомления → Kaspi.kz включите «Допуск уведомлений» и «Показ миниатюр: Всегда».</p></div></div>
         </div>
+            </details></div><div class="iw-a"><button type="button" class="btn btn-ghost btn-sm" data-iwdone="sc3">Сделал</button><span class="iw-ok">✓ Готово</span></div></div>
+          <div class="iw-st" data-s="sc4"><div class="iw-n">4</div><div class="iw-b"><b>Проверка</b><p>Попросите друга перевести вам <b>1 ₸</b> на Kaspi. Как только уведомление дойдёт через «Команды» — шаг станет зелёным, а донат появится в ленте и алертах.</p><p class="iw-last" data-last="ios_sc"></p></div><div class="iw-a"><span class="iw-wait">⏳ Ждём перевод…</span><span class="iw-ok">✓ Работает</span></div></div>
+        </div>
+
+        <!-- ===== Bluetooth ===== -->
+        <div class="iw-pane" data-iwp="bt" hidden>
+          <div class="iw-st" data-s="bt1"><div class="iw-n">1</div><div class="iw-b"><b>Программа KZStream для Windows</b><p>Скачайте и запустите программу, войдите своим email и паролем. Нужна версия <b class="iw-ver">2.3.7</b> или новее — старые версии обновятся сами.</p><p class="iw-last" data-app></p></div><div class="iw-a"><a class="btn btn-ghost btn-sm" href="/download">Скачать</a><span class="iw-ok">✓ Запущена</span></div></div>
+          <div class="iw-st" data-s="bt2"><div class="iw-n">2</div><div class="iw-b"><b>Bluetooth на компьютере</b><p>Параметры Windows → «Bluetooth и устройства» → переключатель Bluetooth <b>включён</b>. Если такого переключателя нет — в компьютере нет Bluetooth: подойдёт любой <b>USB-адаптер Bluetooth 5.0</b> (3–5 тыс. ₸).</p><p class="iw-warn" id="iwNoBt" hidden>⚠️ Программа сообщила: на этом компьютере нет Bluetooth. Нужен USB-адаптер — или выберите способ «Команды».</p></div><div class="iw-a"><button type="button" class="btn btn-ghost btn-sm" data-iwdone="bt2">Bluetooth есть</button><span class="iw-ok">✓ Готово</span></div></div>
+          <div class="iw-st" data-s="bt3"><div class="iw-n">3</div><div class="iw-b"><b>Подключите iPhone</b><p>На iPhone включите Bluetooth и разблокируйте экран. В программе: «Подключение» → <b>«iPhone по Bluetooth»</b> → <b>«Найти iPhone рядом»</b>. На iPhone нажмите <b>«Создать пару»</b>, затем <b>«Разрешить»</b> получать уведомления.</p><p class="muted" style="font-size:12.5px">Не появился запрос? iPhone: Настройки → Bluetooth → (i) у компьютера → включите «Показывать уведомления». Kaspi: Настройки → Уведомления → Kaspi.kz → «Показ миниатюр: Всегда».</p></div><div class="iw-a"><button type="button" class="btn btn-ghost btn-sm" data-iwdone="bt3">Подключил</button><span class="iw-ok">✓ Готово</span></div></div>
+          <div class="iw-st" data-s="bt4"><div class="iw-n">4</div><div class="iw-b"><b>Проверка</b><p>Попросите друга перевести <b>1 ₸</b> — шаг станет зелёным, когда уведомление придёт с iPhone по Bluetooth. Не работает — журнал подключения внизу страницы.</p><p class="iw-last" data-last="bt"></p></div><div class="iw-a"><span class="iw-wait">⏳ Ждём перевод…</span><span class="iw-ok">✓ Работает</span></div></div>
+        </div>
+
+        <!-- ===== Связь с телефоном ===== -->
+        <div class="iw-pane" data-iwp="pl" hidden>
+          <div class="iw-st" data-s="pl1"><div class="iw-n">1</div><div class="iw-b"><b>Программа KZStream для Windows</b><p>Скачайте и запустите программу, войдите своим email и паролем.</p><p class="iw-last" data-app></p></div><div class="iw-a"><a class="btn btn-ghost btn-sm" href="/download">Скачать</a><span class="iw-ok">✓ Запущена</span></div></div>
+          <div class="iw-st" data-s="pl2"><div class="iw-n">2</div><div class="iw-b"><b>«Связь с телефоном» + iPhone</b><p>На компьютере откройте приложение Microsoft <b>«Связь с телефоном»</b> (Phone Link) → <b>iPhone</b> → наведите камеру iPhone на QR-код и подтвердите пару по Bluetooth. На iPhone: Настройки → Bluetooth → (i) у компьютера → включите <b>«Показывать уведомления»</b> и «Синхронизировать контакты».</p></div><div class="iw-a"><button type="button" class="btn btn-ghost btn-sm" data-iwdone="pl2">Подключил</button><span class="iw-ok">✓ Готово</span></div></div>
+          <div class="iw-st" data-s="pl3"><div class="iw-n">3</div><div class="iw-b"><b>Разрешите уведомления</b><p>В «Связи с телефоном»: ⚙ Настройки → Уведомления → включите <b>Kaspi.kz</b>. В программе KZStream: «Подключение» → способ <b>«Связь с телефоном»</b>. Windows один раз спросит доступ к уведомлениям — нажмите «Да».</p></div><div class="iw-a"><button type="button" class="btn btn-ghost btn-sm" data-iwdone="pl3">Сделал</button><span class="iw-ok">✓ Готово</span></div></div>
+          <div class="iw-st" data-s="pl4"><div class="iw-n">4</div><div class="iw-b"><b>Проверка</b><p>Попросите друга перевести <b>1 ₸</b> — шаг станет зелёным, когда уведомление дойдёт через «Связь с телефоном».</p><p class="iw-last" data-last="win"></p></div><div class="iw-a"><span class="iw-wait">⏳ Ждём перевод…</span><span class="iw-ok">✓ Работает</span></div></div>
+        </div>
+        <div class="vtut" style="margin-top:16px"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: iPhone через компьютер</b><div class="muted" style="font-size:13px">«Связь с телефоном» · 2,5 мин</div></div></div><video controls preload="none" playsinline poster="/video/iphone.jpg" src="/video/iphone.mp4"></video></div>
       </div>
       <div data-dp="win" style="display:none">
         <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Windows</b><div class="muted" style="font-size:13px">Компьютер + Android через «Связь с телефоном» · 2,5 мин</div></div></div><video controls preload="none" playsinline poster="/video/windows.jpg" src="/video/windows.mp4"></video></div>
