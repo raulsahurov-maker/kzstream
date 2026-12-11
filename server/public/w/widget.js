@@ -55,6 +55,9 @@ window.KZ = (() => {
     } catch { document.body.innerHTML = '<p style="color:#fff;font:16px sans-serif;padding:20px">Неверная ссылка виджета. Скопируйте новую из кабинета KZStream.</p>'; return; }
     const es = new EventSource('/api/w/' + token + '/stream' + (window.KZ_STREAM_Q || ''));
     ['donation', 'roulette', 'stats', 'settings', 'skip', 'media_skip', 'faceit', 'tt', 'tt_likes', 'tt_likes_cfg', 'tt_chat'].forEach(ev => es.addEventListener(ev, e => fire(ev, JSON.parse(e.data))));
+    // сайт обновился → виджет сам перезагружается (не посреди показа алерта)
+    let VER = null;
+    es.addEventListener('ver', e => { const v = JSON.parse(e.data); if (VER === null) { VER = v; return; } if (v !== VER) { const go = () => (window.KZ_BUSY && window.KZ_BUSY()) ? setTimeout(go, 3000) : location.reload(); setTimeout(go, 1500 + Math.random() * 4000); } });
     es.onerror = () => {}; // EventSource переподключается сам
     // раз в 5 минут — полная синхронизация
     setInterval(() => fetch('/api/w/' + token + '/state').then(r => r.json()).then(st => fire('state', st)).catch(() => {}), 300000);

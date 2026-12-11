@@ -27,4 +27,13 @@ document.onclick=async e=>{const b=e.target.closest('button');if(!b)return;try{
   if(b.dataset.user){const id=b.dataset.user;await api('/api/admin/users/'+id,{method:'POST',body:{plan:$('#pl'+id).value,days:+$('#dy'+id).value}});toast('Тариф выдан');load()}
 }catch(er){toast(er.message,true)}};
 load().catch(e=>toast(e.message,true));
+</script><script>
+(async()=>{try{const r=await fetch('/api/admin/earn');if(!r.ok)return;const j=await r.json();
+const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const st={new:'🕓 проверка',approved:'✅ одобрена',paid:'💸 выплачено',rejected:'❌ отказ'};
+const d=document.createElement('div');d.style.cssText='max-width:1200px;margin:30px auto;padding:20px;border-radius:16px;background:#12141f;border:1px solid #232739;color:#eef0f7;font-family:Onest,sans-serif';
+d.innerHTML=`<h2 style="margin:0 0 10px">💰 Заработок на просмотрах · Telegram-бот</h2>
+<p>${j.on?`Бот: <b>@${j.bot||'…'}</b>`:'⚠️ Бот выключен — добавьте TELEGRAM_BOT_TOKEN в Render → Environment'} · ${j.admin_linked?'✅ админ привязан':`Привяжите себя: отправьте боту <code>/admin ${j.admin_code}</code>`}</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px">${j.claims.map(c=>`<tr style="border-top:1px solid #232739"><td>#${c.id}</td><td>${E(c.tg_user)}</td><td><a style="color:#3ee6c4" href="${/^https:\/\/[\w.-]*tiktok\.com\//.test(c.url)?E(c.url):'#'}" target="_blank" rel="noopener">ролик</a></td><td>от ${c.tier.toLocaleString('ru')}</td><td><b>${c.payout.toLocaleString('ru')} ₸</b></td><td>${E(c.kaspi)}</td><td>${st[c.status]||E(c.status)}${c.reason?' — '+E(c.reason):''}</td><td>${new Date(c.created_at).toLocaleString('ru')}</td></tr>`).join('')||'<tr><td>Заявок пока нет</td></tr>'}</table>
+<p style="color:#9097ad;font-size:13px">Одобрять, отклонять и отмечать выплату — кнопками в боте.</p>`;
+document.body.appendChild(d);}catch{}})();
 </script></body></html>

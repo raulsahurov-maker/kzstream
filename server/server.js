@@ -55,6 +55,9 @@ CREATE TABLE IF NOT EXISTS page_files(file TEXT PRIMARY KEY, user_id INTEGER, ki
 CREATE TABLE IF NOT EXISTS bt_diag(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, t INTEGER, m TEXT, v TEXT);
 CREATE TABLE IF NOT EXISTS ingest_log(id INTEGER PRIMARY KEY, user_id INTEGER, hash TEXT, text TEXT, result TEXT, created_at INTEGER);
 CREATE INDEX IF NOT EXISTS il_user ON ingest_log(user_id, hash);
+CREATE TABLE IF NOT EXISTS earn_claims(id INTEGER PRIMARY KEY, tg_id INTEGER, tg_user TEXT, url TEXT, url_key TEXT, tier INTEGER,
+  payout INTEGER, kaspi TEXT, video_msg INTEGER, status TEXT DEFAULT 'new', reason TEXT DEFAULT '', created_at INTEGER, decided_at INTEGER);
+CREATE TABLE IF NOT EXISTS bot_kv(k TEXT PRIMARY KEY, v TEXT);
 `;
 db.exec(SCHEMA);
 
@@ -97,7 +100,7 @@ async function pushLoop() {
 const q = (sql) => { const st = db.prepare(sql); return {
   get: (...a) => clean(st.get(...a)), all: (...a) => st.all(...a).map(clean),
   run: (...a) => { const r = st.run(...a); if (remote) { outbox.push({ sql, args: a }); pushLoop(); } return r; } }; };
-const TABLES = ['users', 'sessions', 'donations', 'payments', 'files', 'file_data', 'ingest_log', 'faceit_track', 'page_files', 'bt_diag'];
+const TABLES = ['users', 'sessions', 'donations', 'payments', 'files', 'file_data', 'ingest_log', 'faceit_track', 'page_files', 'bt_diag', 'earn_claims', 'bot_kv'];
 async function initStorage() {
   if (!USE_TURSO) { console.log('Локальная база: ' + LOCAL_DB); return; }
   const { createClient } = require('@libsql/client');
@@ -216,6 +219,8 @@ const userById = (id) => q('SELECT * FROM users WHERE id=?').get(id);
 const userByToken = (t) => t ? q('SELECT * FROM users WHERE token=?').get(String(t)) : null;
 const userByNick = (n) => q('SELECT * FROM users WHERE nick=?').get(String(n));
 // основной адрес сайта для Google (canonical, sitemap)
+// версия сайта: после обновления виджеты сами перезагружаются и получают новый код
+const BUILD_ID = String(process.env.RENDER_GIT_COMMIT || Date.now()).slice(0, 12);
 const SITE_URL = (process.env.SITE_URL || 'https://kzstream.online').replace(/\/$/, '');
 const baseUrl = (req) => process.env.PUBLIC_URL?.replace(/\/$/, '') || `${req.protocol}://${req.get('host')}`;
 const storageUsed = (uid) => q('SELECT COALESCE(SUM(size),0) s FROM files WHERE user_id=?').get(uid).s;
@@ -1329,6 +1334,7 @@ app.get('/api/w/:token/stream', (req, res) => {
   const u = userByToken(req.params.token); if (!u) return res.status(404).end();
   res.kzApp = /python-requests|KZStream/i.test(req.get('user-agent') || ''); res.kzRole = String(req.query.role || ''); res.kzEv = String(req.query.ev || ''); res.kzAt = Date.now();
   sse(res); subscribe(u.id, res);
+  try { res.write(`event: ver\ndata: ${JSON.stringify(BUILD_ID)}\n\n`); } catch { }
 });
 app.get('/api/events', auth, (req, res) => { sse(res); subscribe(req.user.id, res); });
 app.post('/api/w/:token/media/playing', (req, res) => {
@@ -1426,7 +1432,7 @@ app.get('/api/tts/sample', auth, async (req, res) => {
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /admin\nDisallow: /api/\nDisallow: /w/\nSitemap: ${SITE_URL}/sitemap.xml\n`));
 app.get('/sitemap.xml', (req, res) => {
   const b = SITE_URL, d = new Date().toISOString().slice(0, 10);
-  const pages = ['/', '/download', '/rules', '/policy', ...q('SELECT * FROM users ORDER BY id DESC LIMIT 5000').all().filter(u => { try { return !!getSettings(u).page.kaspi; } catch { return false; } }).map(u => '/d/' + encodeURIComponent(u.nick))];
+  const pages = ['/', '/earn', '/download', '/rules', '/policy', ...q('SELECT * FROM users ORDER BY id DESC LIMIT 5000').all().filter(u => { try { return !!getSettings(u).page.kaspi; } catch { return false; } }).map(u => '/d/' + encodeURIComponent(u.nick))];
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(p => `<url><loc>${b}${p}</loc><lastmod>${d}</lastmod></url>`).join('')}</urlset>`);
 });
 app.get('/healthz', (req, res) => res.send('ok'));
@@ -1482,6 +1488,7 @@ for (const prefix of ['/update', '/downloads']) {
 // страницы и виджеты всегда проверяют свежую версию — после обновления сайта виджет в TikTok Studio/OBS сразу получает новое
 app.use(express.static(PUB, { extensions: ['html'], setHeaders: (res, f) => { if (/\.(html|js|css)$/.test(f)) res.setHeader('Cache-Control', 'no-cache'); } }));
 // TikTok LIVE: подписки, подарки, репосты → звуки (вкладка «TikTok» в кабинете)
+require('./tgbot')(app, { q, admin, siteUrl: () => SITE_URL });
 require('./tiktok')(app, { auth, q, getSettings, saveSettings, userById, userByToken, emit, emitSpeaker, baseUrl, censor, canTts: u => !!effectivePlan(u).tts, isLite: u => !!effectivePlan(u).shop, ttHours: u => effectivePlan(u).ttHours ?? 1, watched: uid => [...(channels.get(uid) || [])].length > 0, onWatch: f => { watchHooks.push(f); }, admin});
 app.use((req, res) => res.status(404).sendFile(path.join(PUB, '404.html')));
 
