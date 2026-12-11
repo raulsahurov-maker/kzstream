@@ -18,6 +18,7 @@
   main{padding:30px 36px 80px;max-width:1150px;width:100%}
   .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:12px;flex-wrap:wrap}
   .top h1{font-size:24px}
+  .savebar{position:sticky;top:0;z-index:30;margin:-10px -12px 20px;padding:10px 12px;background:linear-gradient(180deg,var(--bg) 70%,transparent);backdrop-filter:blur(6px)}
   .grid{display:grid;gap:18px}
   .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
   .stat b{font-family:Montserrat Alternates;font-size:22px;display:block}.stat span{color:var(--muted);font-size:13px}
@@ -379,7 +380,7 @@ aside{display:flex;flex-direction:column}
           <div class="row"><label class="sw-row" style="flex:1"><input type="checkbox" id="cc_grad"> Градиент из двух цветов</label>
             <div class="field" style="flex:1"><label>Скругление углов</label><input type="range" id="cc_radius" min="0" max="60"></div>
             <div class="field" style="flex:1"><label>Где на экране</label><select id="cc_pos"><option value="center">По центру</option><option value="top">Сверху</option><option value="bottom">Снизу</option></select></div></div>
-          <button class="btn btn-primary" id="cc_save" type="button">Сохранить карточку</button>
+          
         </div>
       </div>
       <div class="card" style="grid-column:1/-1">
@@ -491,11 +492,11 @@ aside{display:flex;flex-direction:column}
 
   <!-- АЛЕРТЫ -->
   <section class="page" id="p-alerts">
-    <div class="top"><h1>Алерты и озвучка</h1><button class="btn btn-primary" data-save="alerts">Сохранить</button></div>
+    <div class="top savebar"><h1>Алерты и озвучка</h1><button class="btn btn-primary" data-save="alerts">💾 Сохранить всё</button></div>
     <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Алерты и озвучка</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин 10 сек</div></div></div><video controls preload="none" playsinline poster="/video/w_alerts.jpg" src="/video/w_alerts.mp4"></video></div>
     <div id="asSlotAlerts" style="margin-bottom:18px"></div>
     <div class="card" style="margin-bottom:18px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>🎬 Видео-алерты по сумме</h3><button class="btn btn-primary btn-sm" id="vaSave">Сохранить видео-алерты</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>🎬 Видео-алерты по сумме</h3></div>
       <p class="hint">Включите видео и укажите, <b>от скольки тенге</b> оно показывается. При донате выбирается видео с самой большой подходящей суммой: например «Дождь из денег» от 100 ₸, «Чемпион» от 1 000 ₸, «Психопат» от 5 000 ₸. Если у нескольких видео одинаковая сумма — выпадет случайное. Снизу видео — имя донатера и его текст, голос читает только текст.</p>
       <div class="va-list" id="vaList"></div>
     </div>
@@ -535,7 +536,7 @@ aside{display:flex;flex-direction:column}
       <div class="card" style="grid-column:1/-1">
         <h3>Мем-алерты <span class="lock" data-need="memes">Pro</span></h3><p class="hint">Отдельная гифка и звук на точную сумму (например, 666 ₸ или 1 337 ₸).</p>
         <div class="list-edit" id="varList"></div>
-        <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" id="addVar">+ Добавить мем-алерт</button><button class="btn btn-ghost btn-sm" data-save="alerts">Сохранить</button></div>
+        <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" id="addVar">+ Добавить мем-алерт</button></div>
       </div>
     </div>
   </section>

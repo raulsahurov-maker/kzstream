@@ -84,6 +84,23 @@ const ALERT_STYLES = [
   { id: 'money', name: 'Денежный дождь', desc: 'Сыплются купюры тенге', free: false, pv: `<div style="position:absolute;inset:0">${[[8, 6, -20, '#2f8fd6'], [40, 30, 15, '#c79a2d'], [70, 4, 30, '#3a9c6a'], [20, 40, 50, '#c06a3a'], [86, 38, -10, '#2f8fd6'], [56, 50, -35, '#3a9c6a']].map(([x, y, r, c]) => `<i style="position:absolute;left:${x}%;top:${y}%;width:30px;height:15px;border-radius:2px;background:${c};transform:rotate(${r}deg);font:800 8px Montserrat Alternates;color:#fff;display:grid;place-items:center;font-style:normal">₸</i>`).join('')}</div><b style="position:relative;font:800 15px Montserrat Alternates;color:#ffc84a;text-shadow:0 2px 0 #7a4a00">+1 000 ₸</b>` },
   { id: 'coin', name: 'Монетка — Орёл!', desc: 'Монета летит и падает орлом', free: false, pv: `<div style="width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffc84a 40%,#d48a00 75%,#9a5c00);display:grid;place-items:center;font:800 9px Montserrat Alternates;color:#7a4300;box-shadow:inset 0 0 0 4px rgba(154,92,0,.5)">ОРЁЛ</div>` },
 ];
+// «Сохранить» сверху сохраняет всё на странице алертов: настройки, видео-алерты по сумме и карточку с фото
+function alertsExtra() {
+  const x = {};
+  const rows = [...document.querySelectorAll('#vaList .va')];
+  if (rows.length) {
+    const pool = rows.filter(r => r.querySelector('[type=checkbox]').checked).map(r => ({ url: r.dataset.va, min: +r.querySelector('[type=number]').value || 0 }));
+    const same = JSON.stringify(pool) === JSON.stringify(poolObjs());
+    if (!same) {
+      x.pool = ME.plan.shop ? pool : pool.slice(0, 1);
+      const L = ME.settings.alerts.layout;
+      if (pool.length && L !== 'meme' && !poolObjs().length) x.layout = 'meme';
+      if (!pool.length && L === 'meme') x.layout = 'classic';
+    }
+  }
+  try { if (typeof acardRead === 'function' && document.getElementById('cc_font')) { if (ACARD) { acardRead(); x.card = ACARD; } } } catch { }
+  return x;
+}
 const poolObjs = () => (ME.settings.alerts.pool || []).map(x => typeof x === 'string' ? { url: x, min: 0 } : x);
 const poolUrls = () => poolObjs().map(x => x.url);
 const ALERT_LIB = [
@@ -124,7 +141,7 @@ function acardUi() {
     $('#cc_presets').onclick = e => { const b = e.target.closest('[data-cp]'); if (!b) return; Object.assign(ACARD, { op: ACARD.op || .75 }, ACARD_PRESETS[+b.dataset.cp][1]); acardFill(); acardPv(); };
     box.addEventListener('input', () => { acardRead(); acardPv(); });
     box.addEventListener('change', () => { acardRead(); acardPv(); });
-    $('#cc_save').onclick = () => { acardRead(); saveAlerts({ card: ACARD, layout: 'card' }, 'Карточка сохранена ✓ — отправьте тестовый донат'); };
+    if (document.getElementById('cc_save')) $('#cc_save').onclick = () => { acardRead(); saveAlerts({ card: ACARD, layout: 'card' }, 'Карточка сохранена ✓ — отправьте тестовый донат'); };
     $('#cc_imgClear').onclick = () => { ACARD.img = ''; acardFill(); acardPv(); };
   }
   const imgs = FILES.filter(f => /^image\//.test(f.mime));
@@ -418,7 +435,7 @@ const readList = sel => [...$(sel).children].map(r => Object.fromEntries([...r.q
 const collectors = {
   alerts: () => ({ alerts: { duration: val('a_duration'), gif: val('a_gif'), sound: val('a_sound'), volume: +val('a_volume'), min_alert: val('a_min_alert'), theme: val('a_theme'),
     show_msg: val('a_show_msg'), typing: val('a_typing'), tts: val('a_tts'), min_tts: val('a_min_tts'), tts_voice: VOICESEL, tts_rate: +val('a_tts_rate'),
-    variations: readList('#varList') } }),
+    variations: readList('#varList'), ...alertsExtra() } }),
   censor: () => ({ censor: { words: val('c_words'), strip_links: val('c_strip_links') } }),
   nicks: () => ({ nicks: Object.fromEntries(readList('#nicksList').map(r => [r.k, r.v])) }),
   top: () => ({ top: { period: val('t_period'), count: val('t_count'), theme: val('t_theme'), style: TOPSEL.style, font: TOPSEL.font, title: val('t_title'), size: val('t_size'), radius: +val('t_radius'), opacity: +val('t_opacity'), bg: val('t_bg'), bgall: val('t_bgall'), row: TROW.row, rowtx: TROW.tx } }),
@@ -500,7 +517,7 @@ $('#fcSave').onclick = async () => { try { const r = await api('/api/settings', 
 $('#vaList').addEventListener('mouseover', e => { const v = e.target.closest('.va')?.querySelector('video'); if (v) v.play().catch(() => {}); });
 $('#vaList').addEventListener('mouseout', e => { const v = e.target.closest('.va')?.querySelector('video'); if (v) { v.pause(); } });
 $('#vaList').addEventListener('change', e => { const r = e.target.closest('.va'); if (!r) return; if (e.target.type === 'number' && e.target.value !== '') r.querySelector('[type=checkbox]').checked = true; r.classList.toggle('on', r.querySelector('[type=checkbox]').checked); });
-$('#vaSave').onclick = () => {
+if (document.getElementById('vaSave')) $('#vaSave').onclick = () => {
   const pool = [...document.querySelectorAll('#vaList .va')].filter(r => r.querySelector('[type=checkbox]').checked).map(r => ({ url: r.dataset.va, min: +r.querySelector('[type=number]').value || 0 }));
   if (!ME.plan.shop && pool.length > 1) return toast('На Free можно включить 1 видео-алерт. На Lite — сколько угодно, каждое со своей суммой', true);
   saveAlerts({ pool, layout: pool.length ? 'meme' : (ME.settings.alerts.layout === 'meme' ? 'classic' : ME.settings.alerts.layout) }, pool.length ? `Видео-алерты сохранены: ${pool.length} шт.` : 'Видео-алерты выключены');
