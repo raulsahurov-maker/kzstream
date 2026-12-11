@@ -212,6 +212,8 @@ const now = () => Date.now();
 const userById = (id) => q('SELECT * FROM users WHERE id=?').get(id);
 const userByToken = (t) => t ? q('SELECT * FROM users WHERE token=?').get(String(t)) : null;
 const userByNick = (n) => q('SELECT * FROM users WHERE nick=?').get(String(n));
+// основной адрес сайта для Google (canonical, sitemap)
+const SITE_URL = (process.env.SITE_URL || 'https://kzstream.online').replace(/\/$/, '');
 const baseUrl = (req) => process.env.PUBLIC_URL?.replace(/\/$/, '') || `${req.protocol}://${req.get('host')}`;
 const storageUsed = (uid) => q('SELECT COALESCE(SUM(size),0) s FROM files WHERE user_id=?').get(uid).s;
 
@@ -1356,9 +1358,9 @@ app.get('/api/tts/sample', auth, async (req, res) => {
 });
 
 // --- SEO: robots.txt и карта сайта для Google ---
-app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /admin\nDisallow: /api/\nDisallow: /w/\nSitemap: ${baseUrl(req)}/sitemap.xml\n`));
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /admin\nDisallow: /api/\nDisallow: /w/\nSitemap: ${SITE_URL}/sitemap.xml\n`));
 app.get('/sitemap.xml', (req, res) => {
-  const b = baseUrl(req), d = new Date().toISOString().slice(0, 10);
+  const b = SITE_URL, d = new Date().toISOString().slice(0, 10);
   const pages = ['/', '/download', '/rules', '/policy', ...q('SELECT * FROM users ORDER BY id DESC LIMIT 5000').all().filter(u => { try { return !!getSettings(u).page.kaspi; } catch { return false; } }).map(u => '/d/' + encodeURIComponent(u.nick))];
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(p => `<url><loc>${b}${p}</loc><lastmod>${d}</lastmod></url>`).join('')}</urlset>`);
 });
@@ -1374,7 +1376,7 @@ app.get('/d/:nick', (req, res) => {
   const u = q('SELECT * FROM users WHERE lower(nick)=lower(?)').get(String(req.params.nick || '').slice(0, 40));
   let seo = '<meta name="robots" content="noindex">';
   if (u) {
-    const pg = getSettings(u).page, name = pg.title || u.nick, b = baseUrl(req), url = `${b}/d/${encodeURIComponent(u.nick)}`;
+    const pg = getSettings(u).page, name = pg.title || u.nick, b = SITE_URL, url = `${b}/d/${encodeURIComponent(u.nick)}`;
     const desc = (pg.description ? pg.description.slice(0, 120) + ' · ' : '') + `Задонатить ${name} через Kaspi — сообщение появится в эфире TikTok Live.`;
     seo = `<title>Донат для ${escH(name)} — Kaspi · KZStream</title><meta name="description" content="${escH(desc)}"><link rel="canonical" href="${url}">`
       + `<meta property="og:title" content="Донат для ${escH(name)}"><meta property="og:description" content="${escH(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${pg.avatar ? b + escH(pg.avatar) : b + '/og.jpg'}">`
