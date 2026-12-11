@@ -3,7 +3,8 @@
 // Администратор привязывается командой /admin <код> — код показан в админке сайта.
 const crypto = require('crypto');
 
-module.exports = function tgbot(app, { q, admin, siteUrl }) {
+module.exports = function tgbot(app, { q, admin, siteUrl, owner }) {
+  const OWNER = String(owner || '').replace(/^@/, '').toLowerCase();
   const TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
   const kv = { get: k => (q('SELECT v FROM bot_kv WHERE k=?').get(k) || {}).v, set: (k, v) => q('INSERT INTO bot_kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, String(v)) };
   if (!kv.get('admin_code')) kv.set('admin_code', crypto.randomBytes(4).toString('hex'));
@@ -78,6 +79,8 @@ ${REASONS.slice(0, 8).map(r => '• ' + r).join('\n')}
   async function onMessage(m) {
     const chat = m.chat.id, uid = m.from.id, text = (m.text || '').trim(), uname = m.from.username ? '@' + m.from.username : (m.from.first_name || 'user') + ` (id ${uid})`;
     if (m.chat.type !== 'private') return;
+    // владелец сервиса (Telegram из PAY_TELEGRAM) становится администратором бота автоматически
+    if (!adminId() && OWNER && String(m.from.username || '').toLowerCase() === OWNER) { kv.set('admin_id', uid); await send(chat, '✅ Вы администратор бота KZStream. Сюда будут приходить заявки на выплату с кнопками «Одобрить / Отклонить / Выплачено».\n/claims — заявки на проверке'); }
     const ad = text.match(/^\/admin\s+(\S+)/);
     if (ad) { if (ad[1] === kv.get('admin_code')) { kv.set('admin_id', uid); return send(chat, '✅ Вы администратор бота. Сюда будут приходить заявки на выплату.\n/claims — заявки на проверке'); } return send(chat, 'Неверный код.'); }
     if (text === '/claims' && uid === adminId()) {
