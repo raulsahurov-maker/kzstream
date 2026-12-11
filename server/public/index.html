@@ -702,10 +702,29 @@
       <form id="loginForm">
         <div class="field"><label>Email или ник</label><input name="email" required placeholder="you@mail.kz"></div>
         <div class="field"><label>Пароль</label><input name="password" type="password" required placeholder="••••••"></div>
+        <div style="text-align:right;margin:-6px 0 12px"><a data-view="forgot" style="font-size:13.5px;font-weight:700;color:var(--accent2);cursor:pointer">Забыли пароль?</a></div>
         <button class="btn btn-primary" style="width:100%" type="submit">Войти</button>
         <div class="m-err" id="loginErr"></div>
       </form>
       <div class="m-switch">Нет аккаунта? <a data-view="register">Зарегистрироваться</a></div>
+    </div>
+    <div id="forgotView" style="display:none">
+      <h3>Восстановление пароля</h3>
+      <p class="m-sub" id="fSub">Укажите email или ник — пришлём код на почту</p>
+      <form id="forgotForm">
+        <div class="field"><label>Email или ник</label><input name="email" id="fLogin" required placeholder="you@gmail.com"></div>
+        <button class="btn btn-primary" style="width:100%" type="submit">Получить код на почту</button>
+        <div class="m-err" id="fErr"></div>
+      </form>
+      <form id="resetForm" style="display:none">
+        <div class="field"><label>Код из письма</label><input id="fCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="font-size:24px;letter-spacing:10px;text-align:center;font-weight:800"></div>
+        <div class="field"><label>Новый пароль</label><input id="fPass" type="password" minlength="6" required placeholder="Минимум 6 символов" autocomplete="new-password"></div>
+        <button class="btn btn-primary" style="width:100%" type="submit">Сменить пароль и войти</button>
+        <div class="m-err" id="rErr"></div><div class="m-note" id="rNote"></div>
+        <div class="v-links" style="display:flex;justify-content:center;gap:18px;margin-top:12px;font-size:13.5px"><a id="fResend" style="cursor:pointer">Отправить код ещё раз</a></div>
+        <p class="muted" style="font-size:12.5px;text-align:center;margin-top:10px;color:var(--dim)">Не пришло? Проверьте «Спам» и «Промоакции» в Gmail.</p>
+      </form>
+      <div class="m-switch">Вспомнили пароль? <a data-view="login">Войти</a></div>
     </div>
   </div>
 </div>
@@ -778,7 +797,7 @@
 
   // modal
   const modal=$('#modal');
-  function view(v){$('#regView').style.display=v==='register'?'block':'none';$('#loginView').style.display=v==='login'?'block':'none';$('#verifyView').style.display=v==='verify'?'block':'none';$$('.m-err,.m-note').forEach(n=>n.style.display='none')}
+  function view(v){$('#regView').style.display=v==='register'?'block':'none';$('#loginView').style.display=v==='login'?'block':'none';$('#verifyView').style.display=v==='verify'?'block':'none';$('#forgotView').style.display=v==='forgot'?'block':'none';if(v==='forgot'){$('#forgotForm').style.display='';$('#resetForm').style.display='none';$('#fSub').textContent='Укажите email или ник — пришлём код на почту';const l=document.querySelector('#loginForm [name=email]').value;if(l)$('#fLogin').value=l;}$$('.m-err,.m-note').forEach(n=>n.style.display='none')}
   $$('[data-open]').forEach(el=>el.addEventListener('click',e=>{
     if(!el.dataset.open) return; e.preventDefault(); view(el.dataset.open); $('#planName').textContent=el.dataset.plan||'Free'; modal.classList.add('open'); mm.classList.remove('open');
   }));
@@ -814,6 +833,17 @@
   $('#vChange').onclick=async()=>{ const em=prompt('Новый email', $('#vEmail').textContent); if(!em) return; $('#vErr').style.display='none';
     try{ const j=await post('/api/verify/change-email',{email:em}); $('#vEmail').textContent=j.email; note($('#vNote'),'Код отправлен на '+j.email); }
     catch(er){ note($('#vErr'),er.message); } };
+  // забыли пароль
+  async function askCode(){ const b=$('#forgotForm button'); b.disabled=true; $('#fErr').style.display='none';
+    try{ const j=await post('/api/password/forgot',{email:$('#fLogin').value.trim()}); $('#forgotForm').style.display='none'; $('#resetForm').style.display='';
+      $('#fSub').textContent='Код отправлен'+(j.email?' на '+j.email:' на почту аккаунта')+'. Он действует 30 минут.'; $('#fCode').value=''; setTimeout(()=>$('#fCode').focus(),50); }
+    catch(er){ note($('#fErr'),er.message); } b.disabled=false; }
+  $('#forgotForm').onsubmit=e=>{e.preventDefault();askCode()};
+  $('#fCode').oninput=e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,6); if(e.target.value.length===6) $('#fPass').focus(); };
+  $('#resetForm').onsubmit=async e=>{ e.preventDefault(); $('#rErr').style.display='none';
+    try{ await post('/api/password/reset',{email:$('#fLogin').value.trim(),code:$('#fCode').value,password:$('#fPass').value}); note($('#rNote'),'Пароль изменён ✓ Входим…'); setTimeout(()=>location.href='/app',600); }
+    catch(er){ note($('#rErr'),er.message); } };
+  $('#fResend').onclick=async()=>{ $('#rErr').style.display='none'; try{ const j=await post('/api/password/forgot',{email:$('#fLogin').value.trim()}); note($('#rNote'),'Новый код отправлен'+(j.email?' на '+j.email:'')); }catch(er){ note($('#rErr'),er.message); } };
   $('#regForm').onsubmit=e=>{e.preventDefault();send(e.target,'/api/register',$('#regErr'))};
   $('#loginForm').onsubmit=e=>{e.preventDefault();send(e.target,'/api/login',$('#loginErr'))};
   // если уже вошли — показываем кнопку кабинета

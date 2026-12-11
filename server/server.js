@@ -70,6 +70,9 @@ const MIGRATIONS = [
   ['ALTER TABLE payments ADD COLUMN kind TEXT DEFAULT \'plan\'', null],
   ['ALTER TABLE payments ADD COLUMN promo TEXT DEFAULT \'\'', null],
   ['ALTER TABLE payments ADD COLUMN receipt TEXT DEFAULT \'\'', null],
+  ['ALTER TABLE users ADD COLUMN reset_code TEXT', null],
+  ['ALTER TABLE users ADD COLUMN reset_sent_at INTEGER DEFAULT 0', null],
+  ['ALTER TABLE users ADD COLUMN reset_tries INTEGER DEFAULT 0', null],
   ['ALTER TABLE users ADD COLUMN badges TEXT DEFAULT \'\'', null],
   ['ALTER TABLE users ADD COLUMN ref_by INTEGER DEFAULT 0', null],
   ['ALTER TABLE donations ADD COLUMN orig_name TEXT DEFAULT \'\'', null],
@@ -541,6 +544,40 @@ app.post('/api/login', (req, res) => {
   if (!u || hashPass(String(req.body.password || ''), u.salt) !== u.pass) return res.status(401).json({ error: 'Неверный email или пароль' });
   startSession(res, u.id);
   res.json({ ok: true, verify: needsVerify(u), email: u.email });
+});
+// ===== забыли пароль: код на почту =====
+function resetMail(code, nick) {
+  return codeMail(code, nick).replace('Ваш код подтверждения email:', 'Код для восстановления пароля:').replace('Если вы не регистрировались на KZStream — просто проигнорируйте это письмо.', 'Если вы не просили сменить пароль — просто проигнорируйте это письмо, пароль останется прежним.');
+}
+app.post('/api/password/forgot', async (req, res) => {
+  if (!VERIFY_ON) return res.status(503).json({ error: 'Восстановление по почте временно недоступно — напишите в поддержку' });
+  if (limited('fgt:' + req.ip, 8, 3600e3)) return res.status(429).json({ error: 'Слишком много попыток, попробуйте через час' });
+  const login = clampStr(req.body.email, 120);
+  const u = q('SELECT * FROM users WHERE email=? OR lower(nick)=lower(?)').get(login.toLowerCase(), login);
+  const mask = e => e.replace(/^(.{2})[^@]*(@.*)$/, (m, a, b) => a + '•••' + b);
+  if (!u) return res.json({ ok: true, email: /@/.test(login) ? login.toLowerCase() : '' }); // не раскрываем, есть ли такой аккаунт
+  const wait = 60e3 - (now() - (u.reset_sent_at || 0));
+  if (wait > 0) return res.status(429).json({ error: `Код уже отправлен. Повторно — через ${Math.ceil(wait / 1000)} сек.` });
+  if (limited('fgtu:' + u.id, 5, 3600e3)) return res.status(429).json({ error: 'Слишком много писем, попробуйте через час' });
+  const code = String(crypto.randomInt(100000, 1000000));
+  q('UPDATE users SET reset_code=?, reset_sent_at=?, reset_tries=0 WHERE id=?').run(code, now(), u.id);
+  try { await sendMail(u.email, `Восстановление пароля KZStream: ${code}`, resetMail(code, u.nick)); res.json({ ok: true, email: mask(u.email) }); }
+  catch (e) { console.error('Почта:', e.message); res.status(502).json({ error: 'Не удалось отправить письмо, попробуйте позже' }); }
+});
+app.post('/api/password/reset', (req, res) => {
+  if (limited('rst:' + req.ip, 20, 3600e3)) return res.status(429).json({ error: 'Слишком много попыток, попробуйте позже' });
+  const login = clampStr(req.body.email, 120);
+  const u = q('SELECT * FROM users WHERE email=? OR lower(nick)=lower(?)').get(login.toLowerCase(), login);
+  const code = String(req.body.code || '').replace(/\D/g, ''), pass = String(req.body.password || '');
+  if (!u || !u.reset_code || now() - (u.reset_sent_at || 0) > 30 * 60e3) return res.status(400).json({ error: 'Код устарел — запросите новый' });
+  if ((u.reset_tries || 0) >= 8) return res.status(429).json({ error: 'Слишком много попыток. Запросите новый код' });
+  if (code !== u.reset_code) { q('UPDATE users SET reset_tries=reset_tries+1 WHERE id=?').run(u.id); return res.status(400).json({ error: 'Неверный код' }); }
+  if (pass.length < 6) return res.status(400).json({ error: 'Новый пароль минимум 6 символов' });
+  const salt = rnd(16);
+  q('UPDATE users SET pass=?, salt=?, reset_code=NULL, reset_tries=0, email_verified=1 WHERE id=?').run(hashPass(pass, salt), salt, u.id);
+  q('DELETE FROM sessions WHERE user_id=?').run(u.id); // выходим со всех устройств — вдруг пароль знал кто-то чужой
+  startSession(res, u.id);
+  res.json({ ok: true });
 });
 app.post('/api/logout', (req, res) => {
   const sid = readCookie(req, 'sid'); if (sid) q('DELETE FROM sessions WHERE id=?').run(sid);
