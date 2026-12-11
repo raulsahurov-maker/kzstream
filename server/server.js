@@ -424,6 +424,32 @@ app.set('trust proxy', true);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
 
+// ===== переезд на kzstream.online =====
+// Старый адрес *.onrender.com: страницы для людей переадресуются на новый домен (вход сохраняется),
+// а виджеты, API, приём уведомлений и обновления программ продолжают работать по старым ссылкам.
+const XFER = new Map(); // одноразовые коды переноса входа: code -> { sid, t }
+const OLD_HOST_KEEP = /^\/(api|w|update|healthz|pf|u|alerts-lib|media|video|js|css|img|fonts|google[\w]+\.html)(\/|$)|\.(js|css|png|jpe?g|gif|webp|svg|ico|mp4|mp3|wav|webm|woff2?|ttf|json|txt|xml|exe|apk|zip)$/i;
+app.use((req, res, next) => {
+  const host = String(req.get('host') || '').toLowerCase();
+  if (!host.endsWith('.onrender.com') || !/^https:\/\/[^/]+$/.test(SITE_URL) || SITE_URL.includes('onrender.com')) return next();
+  if (req.method !== 'GET' || OLD_HOST_KEEP.test(req.path)) return next();
+  let to = SITE_URL + req.originalUrl;
+  const sid = readCookie(req, 'sid');
+  if (sid && q('SELECT 1 FROM sessions WHERE id=?').get(sid)) { // переносим вход, чтобы не логиниться заново
+    const code = crypto.randomBytes(18).toString('base64url'); XFER.set(code, { sid, t: Date.now() });
+    return res.redirect(302, SITE_URL + '/_xfer?c=' + code + '&next=' + encodeURIComponent(req.originalUrl));
+  }
+  res.redirect(301, to);
+});
+app.get('/_xfer', (req, res) => {
+  const x = XFER.get(String(req.query.c || '')); XFER.delete(String(req.query.c || ''));
+  let next = String(req.query.next || '/'); if (!/^\/(?!\/)/.test(next)) next = '/';
+  if (x && Date.now() - x.t < 120e3 && q('SELECT 1 FROM sessions WHERE id=?').get(x.sid))
+    res.setHeader('Set-Cookie', `sid=${x.sid}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${60 * 60 * 24 * 60}`);
+  res.redirect(302, next);
+});
+setInterval(() => { const t = Date.now(); for (const [k, v] of XFER) if (t - v.t > 120e3) XFER.delete(k); }, 60e3).unref();
+
 function readCookie(req, name) {
   const m = (req.headers.cookie || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
   return m ? decodeURIComponent(m[1]) : null;
@@ -1195,7 +1221,7 @@ app.get('/api/w/:token/faceit', async (req, res) => {
 app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.getPlayer(req.query.nick || 'donk', true); res.json({ ok: true, key: faceit.hasKey(), ...d, id: undefined, avatar: undefined, debug: faceit.debug() }); } catch (e) { res.json({ ok: false, key: faceit.hasKey(), error: e.message }); } });
 
 // версия программы для Windows — по ней программа предлагает обновиться
-const WIN_APP_VERSION = '2.3.7';
+const WIN_APP_VERSION = '2.3.8';
 app.get('/api/app/version', (req, res) => res.json({ windows: WIN_APP_VERSION, url: `${baseUrl(req)}/update/KZStream-Setup.exe`, setup: `${baseUrl(req)}/update/KZStream-Setup.exe`,
   notes: 'Окно «iPhone по Bluetooth» теперь прокручивается и помещается на любом экране' }));
 

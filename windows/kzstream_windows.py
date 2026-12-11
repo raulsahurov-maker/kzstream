@@ -32,8 +32,8 @@ import webbrowser
 import requests
 
 APP_NAME = 'KZStream'
-VERSION = '2.3.7'
-DEFAULT_SERVER = 'https://kzstream.onrender.com'
+VERSION = '2.3.8'
+DEFAULT_SERVER = 'https://kzstream.online'
 APP_DIR = os.path.join(os.environ.get('APPDATA', os.path.expanduser('~')), APP_NAME)
 CFG_PATH = os.path.join(APP_DIR, 'config.json')
 IS_WIN = sys.platform == 'win32'

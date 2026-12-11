@@ -27,7 +27,7 @@ public final class Sender {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    public static final String DEFAULT_SERVER = "https://kzstream.onrender.com";
+    public static final String DEFAULT_SERVER = "https://kzstream.online";
 
     public static String link(Context c) {
         return prefs(c).getString("link", "").trim();
