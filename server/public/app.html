@@ -180,6 +180,10 @@
   .iw-qr{width:132px;height:132px;background:#fff;border-radius:12px;padding:8px;display:grid;place-items:center}.iw-qr img,.iw-qr svg{width:100%;height:100%}
   .iw-more{margin-top:10px}.iw-more summary{cursor:pointer;color:var(--accent2);font-weight:800;font-size:13.5px}.iw-more .ios-steps{margin-top:12px}
   @media(max-width:700px){.iw-methods{grid-template-columns:1fr}.iw-st{grid-template-columns:34px 1fr}.iw-a{grid-column:2;align-items:flex-start}}
+  .rcpt{margin:4px 0 14px;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1.5px dashed #3a3f58}.rcpt.ok{border-style:solid;border-color:rgba(62,230,196,.5)}
+  .rcpt>label{display:block;font-weight:800;font-size:14px;margin-bottom:8px}
+  .rc-row{display:flex;gap:8px}.rc-row input{flex:1;min-width:0}.rc-pick{white-space:nowrap;cursor:pointer}
+  .rc-file{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--cyan)}.rc-file img{width:44px;height:44px;object-fit:cover;border-radius:8px}.rc-file button{margin-left:auto}
   .ios-steps{display:flex;flex-direction:column;gap:14px}
   .ios-st{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);align-items:start}
   .ios-st p{color:#cfd3e3;font-size:14px;margin-top:4px}
@@ -915,9 +919,10 @@ aside{display:flex;flex-direction:column}
     <div class="grid g2" style="margin-bottom:18px">
       <div class="card" id="balBox"><h3>💰 Баланс</h3>
         <div style="font-family:Unbounded;font-size:30px;margin:4px 0 12px" id="balNow">0 ₸</div>
-        <p class="hint">Пополните баланс так же, как тариф: переведите сумму на карту Kaspi ниже, отправьте чек в Telegram и нажмите «Отправить заявку». После проверки деньги появятся на балансе — тариф можно оплатить с него в один клик.</p>
+        <p class="hint">Пополните баланс так же, как тариф: переведите сумму на карту Kaspi ниже, прикрепите чек здесь и нажмите «Отправить заявку». После проверки деньги появятся на балансе — тариф можно оплатить с него в один клик.</p>
         <div class="row"><div class="field"><label>Сумма пополнения, ₸</label><input type="number" id="balAmount" value="2000" min="500" step="500"></div></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-ghost" id="balTg" target="_blank">✈️ Отправить чек в Telegram</a><button class="btn btn-primary" id="balSend">Отправить заявку на пополнение</button></div>
+        <div class="rcpt" id="balRc"><label>📎 Чек перевода</label><div class="rc-row"><input type="url" class="rc-url" placeholder="Вставьте ссылку на чек Kaspi"><label class="btn btn-ghost btn-sm rc-pick">🖼 Из галереи<input type="file" accept="image/*,application/pdf" hidden></label></div><div class="rc-file" hidden></div><div class="muted" style="font-size:12.5px;margin-top:4px">В Kaspi: история → перевод → «Поделиться чеком» → скопируйте ссылку. Или прикрепите скриншот/PDF.</div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" id="balSend">Отправить заявку на пополнение</button></div>
       </div>
       <div class="card" id="promoBox"><h3>🎟 Промокоды −20%</h3>
         <p class="hint">Ваш личный промокод — ваш ник. Тот, кто его активирует, получит <b>скидку 20%</b> на оплату тарифа.</p>
@@ -929,14 +934,15 @@ aside{display:flex;flex-direction:column}
     <div class="plans" id="plansBox"></div>
     <div class="card" style="margin-top:18px" id="payBox">
       <h3>Оплата через Kaspi</h3>
-      <ol class="steps-ol" style="margin-bottom:18px"><li>Выберите тариф и срок — сумма посчитается сама.</li><li>Переведите эту сумму через Kaspi на карту ниже.</li><li>Отправьте чек перевода и свой ник в Telegram <a id="payTg" target="_blank" style="color:var(--accent);font-weight:700"></a>.</li><li>Нажмите «Я оплатил». Тариф включится после проверки.</li></ol>
+      <ol class="steps-ol" style="margin-bottom:18px"><li>Выберите тариф и срок — сумма посчитается сама.</li><li>Переведите эту сумму через Kaspi на карту ниже.</li><li>Прикрепите чек ниже — ссылкой или фото из галереи.</li><li>Нажмите «Я оплатил». Тариф включится после проверки.</li></ol>
       <div class="row">
         <div class="field"><label>Тариф</label><select id="payPlan"><option value="lite">Lite</option><option value="pro">Pro</option></select></div>
         <div class="field"><label>Месяцев</label><select id="payMonths"><option>1</option><option>2</option><option>3</option><option>6</option><option>12</option></select></div>
       </div>
       <div class="card" style="background:var(--bg2);margin-bottom:14px"><div class="muted" style="font-size:13px">Переведите</div><div style="font-family:Unbounded;font-size:26px" id="payAmount"></div><div id="payPromo" style="font-size:13px;color:#4ade80;font-weight:700"></div><div class="muted" style="font-size:14px">на карту Kaspi <b id="payPhone" style="color:var(--text);letter-spacing:.04em"></b> · <span id="payName"></span></div></div>
       <div class="field"><label>Комментарий (имя отправителя в Kaspi)</label><input id="payComment" placeholder="Например: Аружан А."></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" id="copyPayPhone">Скопировать номер карты</button><a class="btn btn-ghost" id="payTgBtn" target="_blank">✈️ Отправить чек в Telegram</a><button class="btn btn-primary" id="paySend">Я оплатил — отправить заявку</button><button class="btn btn-ghost" id="payBal">💰 Оплатить с баланса</button></div>
+      <div class="rcpt" id="payRc"><label>📎 Чек перевода</label><div class="rc-row"><input type="url" class="rc-url" placeholder="Вставьте ссылку на чек Kaspi"><label class="btn btn-ghost btn-sm rc-pick">🖼 Из галереи<input type="file" accept="image/*,application/pdf" hidden></label></div><div class="rc-file" hidden></div><div class="muted" style="font-size:12.5px;margin-top:4px">В Kaspi: история → перевод → «Поделиться чеком» → скопируйте ссылку. Или прикрепите скриншот/PDF.</div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" id="copyPayPhone">Скопировать номер карты</button><button class="btn btn-primary" id="paySend">Я оплатил — отправить заявку</button><button class="btn btn-ghost" id="payBal">💰 Оплатить с баланса</button></div>
       <h3 style="margin-top:24px">История заявок</h3>
       <table><tbody id="payHist"></tbody></table>
     </div>

@@ -69,6 +69,7 @@ const MIGRATIONS = [
   ['ALTER TABLE users ADD COLUMN promo_spent INTEGER DEFAULT 0', null],
   ['ALTER TABLE payments ADD COLUMN kind TEXT DEFAULT \'plan\'', null],
   ['ALTER TABLE payments ADD COLUMN promo TEXT DEFAULT \'\'', null],
+  ['ALTER TABLE payments ADD COLUMN receipt TEXT DEFAULT \'\'', null],
   ['ALTER TABLE users ADD COLUMN badges TEXT DEFAULT \'\'', null],
   ['ALTER TABLE users ADD COLUMN ref_by INTEGER DEFAULT 0', null],
   ['ALTER TABLE donations ADD COLUMN orig_name TEXT DEFAULT \'\'', null],
@@ -911,18 +912,39 @@ app.get('/api/stats/public', (req, res) => {
   }
   res.set('Cache-Control', 'public, max-age=60').json(PUB_STATS);
 });
+// чек оплаты: фото/скрин из галереи или PDF — хранится в базе, видит только админ
+app.post('/api/pay/receipt', auth, express.raw({ type: '*/*', limit: '12mb' }), (req, res) => {
+  const u = req.user, mime = String(req.headers['content-type'] || '').split(';')[0];
+  if (!/^(image\/(gif|png|jpeg|webp|heic|heif)|application\/pdf)$/.test(mime)) return res.status(400).json({ error: 'Чек: фото, скриншот или PDF' });
+  const size = req.body?.length || 0; if (!size) return res.status(400).json({ error: 'Пустой файл' });
+  if (size > 10 * 1048576) return res.status(413).json({ error: 'Файл больше 10 МБ' });
+  const n = q(`SELECT COUNT(*) c FROM page_files WHERE user_id=? AND kind='receipt' AND created_at>?`).get(u.id, now() - 864e5).c;
+  if (n >= 20) return res.status(429).json({ error: 'Слишком много чеков за сутки' });
+  const ext = mime === 'application/pdf' ? 'pdf' : mime.split('/')[1].replace('jpeg', 'jpg');
+  const file = `${u.id}/receipt-${rnd(12)}.${ext}`;
+  q('INSERT INTO file_data(file,data) VALUES(?,?)').run('pf:' + file, req.body);
+  q('INSERT INTO page_files(file,user_id,kind,mime,created_at) VALUES(?,?,?,?,?)').run(file, u.id, 'receipt', mime, now());
+  res.json({ ok: true, url: '/pf/' + file });
+});
+const cleanReceipt = (v, uid) => {
+  v = String(v || '').trim().slice(0, 500); if (!v) return '';
+  if (new RegExp('^/pf/' + uid + '/receipt-[\\w-]+\\.(jpg|png|gif|webp|heic|heif|pdf)$').test(v)) return v;
+  return /^https?:\/\/\S+$/i.test(v) ? v : '';
+};
 app.post('/api/pay', auth, (req, res) => {
   const pending = q(`SELECT id FROM payments WHERE user_id=? AND status='pending'`).get(req.user.id);
   if (pending) return res.status(409).json({ error: 'У вас уже есть заявка на проверке' });
   if (req.body.kind === 'balance') { // пополнение баланса
     const amount = int(req.body.amount, 500, 1000000, 0); if (!amount) return res.status(400).json({ error: 'Сумма от 500 до 1 000 000 ₸' });
-    q(`INSERT INTO payments(user_id,plan,months,amount,created_at,comment,kind) VALUES(?,?,?,?,?,?,?)`).run(req.user.id, 'balance', 0, amount, now(), clampStr(req.body.comment, 200), 'balance');
+    const rc = cleanReceipt(req.body.receipt, req.user.id); if (!rc) return res.status(400).json({ error: 'Прикрепите чек: ссылку или фото из галереи' });
+    q(`INSERT INTO payments(user_id,plan,months,amount,created_at,comment,kind,receipt) VALUES(?,?,?,?,?,?,?,?)`).run(req.user.id, 'balance', 0, amount, now(), clampStr(req.body.comment, 200), 'balance', rc);
     return res.json({ ok: true });
   }
   const plan = PLANS[req.body.plan]; const months = int(req.body.months, 1, 12, 1);
   if (!plan || plan.id === 'free') return res.status(400).json({ error: 'Выберите тариф' });
   const pr = planPrice(req.user, plan, months);
-  q('INSERT INTO payments(user_id,plan,months,amount,created_at,comment,kind,promo) VALUES(?,?,?,?,?,?,?,?)').run(req.user.id, plan.id, months, pr.sum, now(), clampStr(req.body.comment, 200), 'plan', pr.promo);
+  const rc = cleanReceipt(req.body.receipt, req.user.id); if (!rc) return res.status(400).json({ error: 'Прикрепите чек: ссылку или фото из галереи' });
+  q('INSERT INTO payments(user_id,plan,months,amount,created_at,comment,kind,promo,receipt) VALUES(?,?,?,?,?,?,?,?,?)').run(req.user.id, plan.id, months, pr.sum, now(), clampStr(req.body.comment, 200), 'plan', pr.promo, rc);
   res.json({ ok: true });
 });
 // оплата тарифа с баланса — сразу, без проверки

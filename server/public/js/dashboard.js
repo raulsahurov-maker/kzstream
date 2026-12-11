@@ -715,7 +715,7 @@ function renderBilling() {
   $('#plansBox').innerHTML = ME.plans.map(pl => `<div class="plan ${pl.id === p.id ? 'cur' : ''}"><div class="muted">${pl.name}${pl.id === p.id ? ' · текущий' : ''}</div><b>${pl.price ? fmt(pl.price) + '<span class="muted" style="font-size:14px;font-family:Manrope"> /мес</span>' : '0 ₸'}</b><ul style="list-style:none;color:#cfd3e3;font-size:14px;display:flex;flex-direction:column;gap:6px">${feat[pl.id].map(f => `<li>✓ ${f}</li>`).join('')}</ul>${pl.price ? `<button class="btn ${pl.id === 'lite' ? 'btn-primary' : 'btn-ghost'}" style="width:100%;margin-top:16px" data-pick="${pl.id}">Выбрать ${pl.name}</button>` : ''}</div>`).join('');
   $$('[data-pick]').forEach(b => b.onclick = () => { val('payPlan', b.dataset.pick); calcPay(); $('#payBox').scrollIntoView({ behavior: 'smooth' }); });
   $('#payPhone').textContent = ME.pay.kaspi; $('#payName').textContent = 'получатель ' + ME.pay.name;
-  $('#payTg').textContent = '@' + ME.pay.telegram; calcPay();
+  calcPay();
   // баланс и промокоды
   $('#balNow').textContent = fmt(ME.balance); calcBal();
   val('promoMine', ME.promo.mine); $('#promoCount').textContent = ME.promo.activations;
@@ -725,13 +725,32 @@ function renderBilling() {
   const pg = $('#promoGo'); if (pg) pg.onclick = async () => { try { const r = await api('/api/promo', { method: 'POST', body: { code: val('promoIn') } }); toast(`Промокод ${r.code} активирован: −${r.discount}%`); load(); } catch (e) { toast(e.message, true); } };
   $('#copyPayPhone').onclick = () => navigator.clipboard?.writeText(ME.pay.kaspi.replace(/\s/g, '')).then(() => toast('Номер карты скопирован'));
 }
-function calcBal() {
-  const a = +val('balAmount') || 0;
-  const msg = `Здравствуйте! Пополняю баланс KZStream на ${fmt(a)}. Мой ник: ${ME.nick}. Чек прикладываю.`;
-  $('#balTg').href = `https://t.me/${ME.pay.telegram}?text=${encodeURIComponent(msg)}`;
+function calcBal() { }
+// чек: ссылка или файл из галереи
+const RC = {};
+function rcInit(id) {
+  const box = $('#' + id), url = box.querySelector('.rc-url'), fi = box.querySelector('input[type=file]'), fl = box.querySelector('.rc-file');
+  const mark = () => box.classList.toggle('ok', !!rcVal(id));
+  url.oninput = mark;
+  fi.onchange = async () => {
+    const f = fi.files[0]; fi.value = ''; if (!f) return;
+    if (f.size > 10 * 1048576) return toast('Файл больше 10 МБ', true);
+    fl.hidden = false; fl.innerHTML = '⏳ Загружаем…';
+    try {
+      const r = await fetch('/api/pay/receipt', { method: 'POST', headers: { 'Content-Type': f.type || 'image/jpeg' }, body: f }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Ошибка'); return j; });
+      RC[id] = r.url;
+      fl.innerHTML = `${/^image\//.test(f.type) ? `<img src="${r.url}">` : '📄'}<span>✓ ${esc(f.name).slice(0, 40)}</span><button type="button" class="btn btn-ghost btn-sm">✕</button>`;
+      fl.querySelector('button').onclick = () => { RC[id] = ''; fl.hidden = true; mark(); };
+    } catch (e) { fl.hidden = true; toast(e.message, true); }
+    mark();
+  };
 }
+const rcVal = id => RC[id] || ($('#' + id).querySelector('.rc-url').value || '').trim();
+function rcReset(id) { RC[id] = ''; const b = $('#' + id); b.querySelector('.rc-url').value = ''; b.querySelector('.rc-file').hidden = true; b.classList.remove('ok'); }
+function rcNeed(id) { const v = rcVal(id); if (!v) { toast('Прикрепите чек: ссылку или фото из галереи', true); $('#' + id).scrollIntoView({ behavior: 'smooth', block: 'center' }); return null; } if (!RC[id] && !/^https?:\/\//i.test(v)) { toast('Ссылка на чек должна начинаться с https://', true); return null; } return v; }
+rcInit('balRc'); rcInit('payRc');
 $('#balAmount').oninput = calcBal;
-$('#balSend').onclick = async () => { try { await api('/api/pay', { method: 'POST', body: { kind: 'balance', amount: +val('balAmount') } }); toast('Заявка на пополнение отправлена. Ожидайте подтверждения'); loadPayments(); } catch (e) { toast(e.message, true); } };
+$('#balSend').onclick = async () => { const receipt = rcNeed('balRc'); if (!receipt) return; try { await api('/api/pay', { method: 'POST', body: { kind: 'balance', amount: +val('balAmount'), receipt } }); toast('Заявка на пополнение отправлена. Ожидайте подтверждения'); rcReset('balRc'); loadPayments(); } catch (e) { toast(e.message, true); } };
 $('#payBal').onclick = async () => { try { const r = await api('/api/pay/balance', { method: 'POST', body: { plan: val('payPlan'), months: +val('payMonths') } }); toast('Тариф оплачен с баланса! Остаток: ' + fmt(r.balance)); load(); } catch (e) { toast(e.message, true); } };
 function calcPay() {
   const pl = ME.plans.find(x => x.id === val('payPlan')), full = pl.price * +val('payMonths');
@@ -739,12 +758,9 @@ function calcPay() {
   $('#payAmount').innerHTML = ME.promo.active ? `${fmt(sum)} <s class="muted" style="font-size:16px">${fmt(full)}</s>` : fmt(sum);
   $('#payPromo').textContent = ME.promo.active ? `🎟 Промокод ${ME.promo.used}: −${ME.promo.discount}%` : '';
   $('#payBal').textContent = `💰 Оплатить с баланса (${fmt(ME.balance)})`;
-  const msg = `Здравствуйте! Оплатил KZStream ${pl.name} на ${val('payMonths')} мес — ${fmt(sum)}. Мой ник: ${ME.nick}. Чек прикладываю.`;
-  const tg = `https://t.me/${ME.pay.telegram}?text=${encodeURIComponent(msg)}`;
-  $('#payTg').href = tg; $('#payTgBtn').href = tg;
 }
 $('#payPlan').onchange = calcPay; $('#payMonths').onchange = calcPay;
-$('#paySend').onclick = async () => { try { await api('/api/pay', { method: 'POST', body: { plan: val('payPlan'), months: +val('payMonths'), comment: val('payComment') } }); toast('Заявка отправлена. Ожидайте подтверждения'); loadPayments(); } catch (e) { toast(e.message, true); } };
+$('#paySend').onclick = async () => { const receipt = rcNeed('payRc'); if (!receipt) return; try { await api('/api/pay', { method: 'POST', body: { plan: val('payPlan'), months: +val('payMonths'), comment: val('payComment'), receipt } }); toast('Заявка отправлена. Ожидайте подтверждения'); rcReset('payRc'); loadPayments(); } catch (e) { toast(e.message, true); } };
 async function loadPayments() {
   const l = await api('/api/payments');
   $('#payHist').innerHTML = l.map(x => `<tr><td class="muted">${time(x.created_at)}</td><td>${x.kind === 'balance' ? '💰 Пополнение баланса' : x.plan.toUpperCase() + ' × ' + x.months + ' мес' + (x.promo ? ' · −20% ' + esc(x.promo) : '')}</td><td>${fmt(x.amount)}</td><td>${{ pending: '<span class="tag wait">на проверке</span>', approved: '<span class="tag ok">подтверждена</span>', rejected: '<span class="tag no">отклонена</span>' }[x.status]}</td></tr>`).join('') || '<tr><td class="muted">Заявок нет</td></tr>';
