@@ -50,6 +50,8 @@
   .kc .nm{font-size:44px;font-weight:800;line-height:1.15;text-shadow:0 2px 12px rgba(0,0,0,.35)}
   .kc .nm b{margin-left:14px}
   .kc .tx{margin-top:10px;font-size:30px;font-weight:700;line-height:1.3;word-wrap:break-word;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .tcur{display:inline-block;margin-left:1px;opacity:1;animation:tblink .7s steps(1) infinite;font-weight:400}
+  @keyframes tblink{50%{opacity:0}}
 </style></head>
 <body>
 <canvas id="rain"></canvas><div id="stage"></div>
@@ -179,6 +181,19 @@
       <div class="ph" style="${C.img ? `background-image:url('${esc(C.img)}')` : `background:linear-gradient(135deg,${C.sum},${C.bg2})`}">${C.img ? '' : esc((d.name || '?')[0].toUpperCase())}</div>
       <div style="min-width:0"><div class="nm" style="color:${C.name};font-weight:${f[1]}">${esc(d.name)}<b style="color:${C.sum};font-weight:${f[1]}">${fmt(d.amount)}</b></div>${msg && S.show_msg !== false ? `<div class="tx" style="color:${C.text}">${esc(msg)}</div>` : ''}</div></div>`;
   }
+  // печатающийся текст сообщения: буква за буквой с мигающим курсором
+  function typeIn(root) {
+    if (!root || S.typing === false) return;
+    root.querySelectorAll('.msg,.tx').forEach(m => {
+      const full = m.textContent; if (!full) return;
+      const chars = [...full], step = Math.max(18, Math.min(55, 2600 / chars.length));
+      m.style.minHeight = m.offsetHeight + 'px'; m.style.minWidth = m.offsetWidth + 'px'; m.textContent = '';
+      const t = document.createElement('span'), c = document.createElement('span'); c.className = 'tcur'; c.textContent = '▍';
+      m.append(t, c); let i = 0;
+      const tick = () => { if (!m.isConnected) return; t.textContent += chars[i++]; if (i < chars.length) setTimeout(tick, chars[i - 1] === ' ' ? step * .6 : step); else setTimeout(() => c.remove(), 1200); };
+      setTimeout(tick, 350);
+    });
+  }
   async function next() {
     if (busy || !queue.length || !S) return; busy = true; aborted = false;
     const d = queue.shift(), v = d.variation, stage = document.getElementById('stage');
@@ -189,21 +204,21 @@
 
     if (L === 'card') {
       stage.innerHTML = cardHtml(d, S.card); stage.style.alignItems = { top: 'flex-start', bottom: 'flex-end' }[(S.card || {}).pos] || 'center';
-      el = stage.firstElementChild; await new Promise(r => setTimeout(r, 60)); requestAnimationFrame(() => el.classList.add('show'));
+      el = stage.firstElementChild; typeIn(el); await new Promise(r => setTimeout(r, 60)); requestAnimationFrame(() => el.classList.add('show'));
       await playAudio(v?.sound || S.sound || DEF_SOUND); await say();
     } else if (L === 'meme' && mediaSrc) {
       stage.innerHTML = `<div class="meme">${isVid(mediaSrc) ? `<video class="mv" src="${esc(mediaSrc)}" playsinline preload="auto"></video>` : `<img class="mv" src="${esc(mediaSrc)}">`}<div class="cap">${capHtml(d)}</div></div>`;
-      el = stage.firstElementChild; requestAnimationFrame(() => el.classList.add('show'));
+      el = stage.firstElementChild; typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
       const vid = el.querySelector('video');
       if (vid) { await playVideo(vid); await say(); }
       else { await playAudio(v?.sound || S.sound || DEF_SOUND); await say(); }
     } else if (L === 'money') {
       stage.innerHTML = `<div class="alert money-card"><div class="big">+${fmt(d.amount)}</div><div class="box" style="margin-top:18px">${capHtml(d).replace('class="nm"', 'class="title"').replace('class="tx"', 'class="msg"')}</div></div>`;
-      el = stage.firstElementChild; requestAnimationFrame(() => el.classList.add('show'));
+      el = stage.firstElementChild; typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
       rain(Math.max(4000, S.duration * 1000 - 1500)); cashSound(); await wait(900); await say();
     } else if (L === 'coin') {
       stage.innerHTML = `<div class="alert" style="opacity:1;transform:none"><div class="coin-wrap"><div class="coin"><div class="face front"><b>₸</b></div><div class="face back">${EAGLE}<b>ОРЁЛ</b></div></div></div><div class="verdict" id="vd">ОРЁЛ!</div><div class="box" id="cb" style="opacity:0;transform:translateY(20px);transition:.5s">${capHtml(d).replace('class="nm"', 'class="title"').replace('class="tx"', 'class="msg"')}</div></div>`;
-      el = stage.firstElementChild; coinSound();
+      el = stage.firstElementChild; typeIn(el); coinSound();
       await wait(2400); document.getElementById('vd').classList.add('on');
       await wait(450); const cb = document.getElementById('cb'); cb.style.opacity = 1; cb.style.transform = 'none'; sparks(cb);
       await say();
@@ -212,7 +227,7 @@
         <div class="title">${esc(d.name)} — <span class="sum">${fmt(d.amount)}</span></div>
         ${v?.text ? `<div class="vtext">${esc(v.text)}</div>` : ''}
         ${d.message ? `<div class="msg">${esc(prettyMsg(d.message))}</div>` : ''}</div></div>`;
-      el = stage.firstElementChild; requestAnimationFrame(() => el.classList.add('show'));
+      el = stage.firstElementChild; typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
       sparks(el.querySelector('.box'));
       await playAudio(v?.sound || S.sound || DEF_SOUND); await say();
     }

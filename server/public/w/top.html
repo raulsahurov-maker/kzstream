@@ -51,7 +51,11 @@
   .scene{display:none}
   .st-vice{--glow:rgba(255,62,165,.55)}
   .st-vice .box{position:relative;overflow:hidden;border-radius:var(--r);padding:14px 14px 16px;border:2px solid rgba(255,120,200,.55);box-shadow:0 0 26px rgba(255,62,165,.35),0 14px 40px rgba(0,0,0,.5)}
-  .st-vice .scene{display:block;position:absolute;inset:0;z-index:0}
+  .st-vice .scene{display:none !important}
+  /* Vice City: фон — закат с пальмами, сверху — баннер с героями */
+  .st-vice .box{position:relative;overflow:hidden;border-radius:var(--r);background:linear-gradient(180deg,rgba(20,6,40,.25),rgba(20,6,40,.55)),url(/w/ny/vice_bg.jpg) center/cover !important}
+  .st-vice .box::after{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:2.6;background:url(/w/ny/vice_hd.jpg) center top/cover;z-index:0;-webkit-mask:linear-gradient(180deg,#000 70%,transparent);mask:linear-gradient(180deg,#000 70%,transparent);pointer-events:none}
+  .st-vice .hd{padding-top:calc(100% / 2.6 - 1.4em) !important}
   .st-vice .scene svg{width:100%;height:100%;display:block}
   .st-vice .hd,.st-vice .list{position:relative;z-index:1}
   .st-vice .hd{font-family:Oswald,Montserrat Alternates,sans-serif;font-style:italic;font-weight:700;font-size:calc(var(--fs)*2.7);line-height:1.05;letter-spacing:.02em;padding:.05em 0 .2em;margin-bottom:10px;

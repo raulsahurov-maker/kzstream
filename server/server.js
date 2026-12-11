@@ -168,7 +168,7 @@ function defaults(nick) {
       socials: { twitch: '', youtube: '', tiktok: '', instagram: '', telegram: '', discord: '', donationalerts: '' },
       tiktok: '', extra: '', wall: false, wall_count: 10, wall_msg: true, bg: '', design: 'classic', effect: 'none', effect_layer: 'over',
       devices: { type: 'pc', items: {}, custom: [] }, schedule: { days: [], start: '', end: '' }, cards2: [], blocks: { texts: [], links: [] } },
-    alerts: { duration: 6, gif: '', sound: '', volume: 0.8, min_alert: 0, show_msg: true, theme: 'default',
+    alerts: { duration: 6, gif: '', sound: '', volume: 0.8, min_alert: 0, show_msg: true, typing: true, theme: 'default',
       tts: true, min_tts: 0, tts_lang: 'ru', tts_voice: 'dmitry', tts_rate: 1, tts_read_name: false, variations: [], layout: 'classic', pool: [], pool_min: 0,
       card: { img: '', bg: '#0f3b3a', bg2: '#4b2a7a', op: 0.75, grad: true, border: '#ffffff', name: '#ffffff', sum: '#5ef2e6', text: '#ffffff', font: 'unbounded', radius: 28, pos: 'center' } },
     censor: { words: '', strip_links: true },
@@ -684,6 +684,7 @@ app.put('/api/settings', auth, (req, res) => {
     if (a.volume !== undefined) A.volume = Math.min(1, Math.max(0, +a.volume || 0));
     for (const k of ['min_alert', 'min_tts']) if (a[k] !== undefined) A[k] = int(a[k], 0, 1e7, 0);
     if (a.show_msg !== undefined) A.show_msg = !!a.show_msg;
+    if (a.typing !== undefined) A.typing = !!a.typing;
     if (a.theme !== undefined) { if (!p.shop && a.theme !== 'default') errors.push('Магазин тем доступен с тарифа Lite'); else if (THEMES.includes(a.theme)) A.theme = a.theme; }
     if (a.tts !== undefined) A.tts = !!a.tts;
     if (a.tts_voice !== undefined) { if (!VOICES[a.tts_voice]) errors.push('Неизвестный голос'); else if (!p.tts && a.tts_voice !== 'dmitry') errors.push('Выбор голоса — с тарифа Lite'); else { A.tts_voice = a.tts_voice; A.tts_lang = VOICES[a.tts_voice][4]; } }

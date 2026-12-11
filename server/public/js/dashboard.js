@@ -333,7 +333,7 @@ function render() {
   $('#durMax').textContent = `(до ${p.maxDuration})`; $('#a_duration').max = p.maxDuration;
   ['duration', 'volume', 'min_alert', 'min_tts', 'tts_rate', 'theme'].forEach(k => val('a_' + k, a[k]));
   val('a_gif', a.gif); val('a_sound', a.sound);
-  ['show_msg', 'tts'].forEach(k => val('a_' + k, a[k]));
+  ['show_msg', 'tts'].forEach(k => val('a_' + k, a[k])); val('a_typing', a.typing !== false);
   VOICESEL = a.tts_voice || 'dmitry'; voicePicker(); vidAmounts(); fcInit(); cardsInit();
   if (!$('#tVoice').options.length) $('#tVoice').innerHTML = VOICE_LIST.map(([id, nm, ds]) => `<option value="${id}">${nm} — ${ds}</option>`).join('');
   val('tVoice', VOICESEL); alertStyles();
@@ -417,7 +417,7 @@ const readList = sel => [...$(sel).children].map(r => Object.fromEntries([...r.q
 // ---------- сохранение ----------
 const collectors = {
   alerts: () => ({ alerts: { duration: val('a_duration'), gif: val('a_gif'), sound: val('a_sound'), volume: +val('a_volume'), min_alert: val('a_min_alert'), theme: val('a_theme'),
-    show_msg: val('a_show_msg'), tts: val('a_tts'), min_tts: val('a_min_tts'), tts_voice: VOICESEL, tts_rate: +val('a_tts_rate'),
+    show_msg: val('a_show_msg'), typing: val('a_typing'), tts: val('a_tts'), min_tts: val('a_min_tts'), tts_voice: VOICESEL, tts_rate: +val('a_tts_rate'),
     variations: readList('#varList') } }),
   censor: () => ({ censor: { words: val('c_words'), strip_links: val('c_strip_links') } }),
   nicks: () => ({ nicks: Object.fromEntries(readList('#nicksList').map(r => [r.k, r.v])) }),
