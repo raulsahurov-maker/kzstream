@@ -358,16 +358,16 @@ function finalizeDonation(u, d, opts = {}) {
     roulette = { index: idx, task: s.roulette.tasks[idx], tasks: s.roulette.tasks, style: s.roulette.style };
   }
   // случайная мем-гифка из своего набора (Lite) — если нет мем-алерта на точную сумму
-  let meme = '';
+  let meme = '', memeItem = null;
   // видео-алерты по сумме: подходят те, у кого «от N ₸» ≤ суммы; берём самый «дорогой» уровень, среди равных — случайное
   const pool = (s.alerts.pool || []).filter(x => x && !String(x.url || x).startsWith('/alerts-lib/meme-')).map(x => typeof x === 'string' ? { url: x, min: 0 } : x).slice(0, p.shop ? 30 : 1);
   const fit = pool.filter(x => d.amount >= (+x.min || 0));
   if (!variation && s.alerts.layout === 'meme' && fit.length && d.amount >= (s.alerts.pool_min || 0)) {
     const top = Math.max(...fit.map(x => +x.min || 0)), best = fit.filter(x => (+x.min || 0) === top);
-    meme = best[crypto.randomInt(best.length)].url;
+    memeItem = best[crypto.randomInt(best.length)]; meme = memeItem.url;
   }
   const event = {
-    id: d.id, name, amount: d.amount, message: s.alerts.show_msg ? message : '', meme, tts_voice: VOICES[opts.voice] ? opts.voice : '',
+    id: d.id, name, amount: d.amount, message: s.alerts.show_msg ? message : '', meme, meme_mute: !!(memeItem && memeItem.mute), meme_sound: (memeItem && memeItem.sound) || '', tts_voice: VOICES[opts.voice] ? opts.voice : '',
     voice_url: p.voice ? d.voice_url : '', variation, roulette,
     tts: p.tts && s.alerts.tts && d.amount >= (s.alerts.min_tts || 0),
     show: d.amount >= (s.alerts.min_alert || 0), at: now(),
@@ -705,7 +705,8 @@ app.put('/api/settings', auth, (req, res) => {
     if (Array.isArray(a.pool)) {
       // каждое видео: { url, min } — «от скольки тенге» показывать
       const okUrl = x => /^\/u\/\d+\//.test(x) || /^\/alerts-lib\/[\w-]+\.mp4$/.test(x) || /^https?:\/\//.test(x);
-      const pool = a.pool.map(x => typeof x === 'string' ? { url: x, min: 0 } : { url: clampStr(x && x.url, 300), min: int(x && x.min, 0, 1e7, 0) })
+      const okSnd = v => /^\/sfx\/s\d+\.mp3$/.test(v) || /^\/u\/\d+\//.test(v) ? v : '';
+      const pool = a.pool.map(x => typeof x === 'string' ? { url: x, min: 0 } : { url: clampStr(x && x.url, 300), min: int(x && x.min, 0, 1e7, 0), mute: !!(x && x.mute), sound: okSnd(clampStr(x && x.sound, 300)) })
         .map(x => ({ ...x, url: clampStr(x.url, 300) })).filter(x => okUrl(x.url));
       if (!p.shop && pool.length > 1) errors.push('На Free — 1 видео-алерт, на Lite — до 30. Оставлен первый');
       A.pool = pool.slice(0, p.shop ? 30 : 1);

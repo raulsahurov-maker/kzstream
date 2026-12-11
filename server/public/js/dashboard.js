@@ -89,7 +89,7 @@ function alertsExtra() {
   const x = {};
   const rows = [...document.querySelectorAll('#vaList .va')];
   if (rows.length) {
-    const pool = rows.filter(r => r.querySelector('[type=checkbox]').checked).map(r => ({ url: r.dataset.va, min: +r.querySelector('[type=number]').value || 0 }));
+    const pool = rows.filter(r => r.querySelector('[type=checkbox]').checked).map(vaRow);
     const same = JSON.stringify(pool) === JSON.stringify(poolObjs());
     if (!same) {
       x.pool = ME.plan.shop ? pool : pool.slice(0, 1);
@@ -101,6 +101,7 @@ function alertsExtra() {
   try { if (typeof acardRead === 'function' && document.getElementById('cc_font')) { if (ACARD) { acardRead(); x.card = ACARD; } } } catch { }
   return x;
 }
+const vaRow = r => ({ url: r.dataset.va, min: +r.querySelector('[type=number]').value || 0, mute: !!r.querySelector('.vmute.off'), sound: r.querySelector('.vsel').value });
 const poolObjs = () => (ME.settings.alerts.pool || []).map(x => typeof x === 'string' ? { url: x, min: 0 } : x);
 const poolUrls = () => poolObjs().map(x => x.url);
 const ALERT_LIB = [
@@ -115,6 +116,10 @@ function alertStyles() {
   acardUi();
   $('#asGrid').innerHTML = ALERT_STYLES.map(st => `<div class="as ${L === st.id ? 'on' : ''}" data-as="${st.id}"><div class="ap">${st.pv}</div>${!st.free && !ME.plan.shop ? '<span class="tg">🔒 Lite</span>' : ''}<b>${st.name}</b><span>${st.desc}</span></div>`).join('');
 }
+function sndOpts(cur) {
+  const o = (v, n) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(n)}</option>`;
+  return `<optgroup label="Звуки KZStream">${SFX.map((n, i) => o(`/sfx/s${i + 1}.mp3`, n)).join('')}</optgroup>` + (FILES.some(f => f.mime.startsWith('audio')) ? `<optgroup label="Мои звуки">${FILES.filter(f => f.mime.startsWith('audio')).map(f => o(f.url, f.name)).join('')}</optgroup>` : '');
+}
 function vidAmounts() {
   const P = poolObjs(), byUrl = Object.fromEntries(P.map(x => [x.url, x]));
   const items = [...ALERT_LIB.map(([id, nm]) => ({ url: `/alerts-lib/${id}.mp4`, poster: `/alerts-lib/${id}.jpg`, nm, lib: true })),
@@ -123,7 +128,10 @@ function vidAmounts() {
     return `<div class="va ${on ? 'on' : ''}" data-va="${esc(it.url)}"><div class="vth">${it.img ? `<img src="${esc(it.url)}">` : `<video src="${esc(it.url)}" ${it.poster ? `poster="${it.poster}"` : ''} muted loop playsinline preload="${it.poster ? 'none' : 'metadata'}"></video>`}</div>
       <div class="vnm"><b>${esc(it.nm)}</b><span>${it.lib ? 'Готовый алерт KZStream' : 'Ваш файл'}</span></div>
       <label class="vmin">от <input type="number" min="0" step="100" value="${min}" placeholder="0"> ₸</label>
-      <label class="sw2"><input type="checkbox" ${on ? 'checked' : ''}><i></i></label></div>`; }).join('');
+      <label class="sw2"><input type="checkbox" ${on ? 'checked' : ''}><i></i></label>
+      <div class="vsnd">${it.img ? '' : `<button type="button" class="vmute ${on && byUrl[it.url].mute ? 'off' : ''}" title="Звук самого видео">${on && byUrl[it.url].mute ? '🔇 Звук видео выкл' : '🔊 Звук видео вкл'}</button>`}
+        <select class="vsel" title="Свой звук при показе"><option value="">${it.img ? '🔈 Без своего звука' : '🎵 Свой звук: нет'}</option>${sndOpts(on ? byUrl[it.url].sound : '')}</select>
+        <button type="button" class="vplay" title="Прослушать свой звук">▶</button></div></div>`; }).join('');
 }
 // ---------- «Карточка с фото»: настройки ----------
 const ACARD_DEF = { img: '', bg: '#0f3b3a', bg2: '#4b2a7a', op: 0.75, grad: true, border: '#ffffff', name: '#ffffff', sum: '#5ef2e6', text: '#ffffff', font: 'unbounded', radius: 28, pos: 'center' };
@@ -514,11 +522,17 @@ $('#fcOpts').addEventListener('change', fcPost);
 $('#cardsGrid').addEventListener('input', e => { const r = e.target.closest('[data-ck]'); if (r) cardPost(r.dataset.ck); });
 $('#cardsSave').onclick = async () => { const cards = Object.fromEntries(CARD_DEF.map(([k]) => [k, cardVal(k)])); try { const r = await api('/api/settings', { method: 'PUT', body: { cards } }); ME.settings = r.settings; toast('Карточки сохранены — виджеты обновятся сами ✓'); } catch (e) { toast(e.message, true); } };
 $('#fcSave').onclick = async () => { try { const r = await api('/api/settings', { method: 'PUT', body: { faceit: { show: fcShow() } } }); ME.settings = r.settings; toast('Сохранено — виджет обновится сам ✓'); } catch (e) { toast(e.message, true); } };
+let VA_AU = null;
+$('#vaList').addEventListener('click', e => {
+  const m = e.target.closest('.vmute'); if (m) { m.classList.toggle('off'); m.textContent = m.classList.contains('off') ? '🔇 Звук видео выкл' : '🔊 Звук видео вкл'; const r = m.closest('.va'); r.querySelector('[type=checkbox]').checked = true; r.classList.add('on'); return; }
+  const p = e.target.closest('.vplay'); if (p) { const v = p.closest('.va').querySelector('.vsel').value; if (VA_AU) { VA_AU.pause(); VA_AU = null; } if (!v) return toast('Выберите свой звук в списке'); VA_AU = new Audio(v); VA_AU.volume = .8; VA_AU.play().catch(() => { }); }
+});
+$('#vaList').addEventListener('change', e => { if (e.target.classList.contains('vsel') && e.target.value) { const r = e.target.closest('.va'); r.querySelector('[type=checkbox]').checked = true; r.classList.add('on'); } });
 $('#vaList').addEventListener('mouseover', e => { const v = e.target.closest('.va')?.querySelector('video'); if (v) v.play().catch(() => {}); });
 $('#vaList').addEventListener('mouseout', e => { const v = e.target.closest('.va')?.querySelector('video'); if (v) { v.pause(); } });
 $('#vaList').addEventListener('change', e => { const r = e.target.closest('.va'); if (!r) return; if (e.target.type === 'number' && e.target.value !== '') r.querySelector('[type=checkbox]').checked = true; r.classList.toggle('on', r.querySelector('[type=checkbox]').checked); });
 if (document.getElementById('vaSave')) $('#vaSave').onclick = () => {
-  const pool = [...document.querySelectorAll('#vaList .va')].filter(r => r.querySelector('[type=checkbox]').checked).map(r => ({ url: r.dataset.va, min: +r.querySelector('[type=number]').value || 0 }));
+  const pool = [...document.querySelectorAll('#vaList .va')].filter(r => r.querySelector('[type=checkbox]').checked).map(vaRow);
   if (!ME.plan.shop && pool.length > 1) return toast('На Free можно включить 1 видео-алерт. На Lite — сколько угодно, каждое со своей суммой', true);
   saveAlerts({ pool, layout: pool.length ? 'meme' : (ME.settings.alerts.layout === 'meme' ? 'classic' : ME.settings.alerts.layout) }, pool.length ? `Видео-алерты сохранены: ${pool.length} шт.` : 'Видео-алерты выключены');
 };

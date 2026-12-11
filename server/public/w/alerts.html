@@ -131,7 +131,7 @@
     return new Promise(res => {
       const cap = setTimeout(done, 20000);
       function done() { clearTimeout(cap); skipFn = null; res(); }
-      el.volume = S.volume; el.muted = MUTE; el.onended = done; el.onerror = done;
+      el.volume = S.volume; el.muted = MUTE || el.dataset.mute === '1'; el.onended = done; el.onerror = done;
       skipFn = () => { el.pause(); done(); };
       el.play().catch(() => { el.muted = true; el.play().catch(() => {}); document.getElementById('unmute').style.display = 'block'; setTimeout(done, 6000); });
     });
@@ -210,7 +210,13 @@
       stage.innerHTML = `<div class="meme">${isVid(mediaSrc) ? `<video class="mv" src="${esc(mediaSrc)}" playsinline preload="auto"></video>` : `<img class="mv" src="${esc(mediaSrc)}">`}<div class="cap">${capHtml(d)}</div></div>`;
       el = stage.firstElementChild; typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
       const vid = el.querySelector('video');
-      if (vid) { await playVideo(vid); await say(); }
+      if (vid) {
+        // звук видео-алерта: можно выключить звук самого видео и/или включить свой звук
+        if (d.meme_mute) vid.dataset.mute = '1';
+        const own = d.meme_sound ? playAudio(d.meme_sound) : null;
+        await playVideo(vid); if (own) await own; await say();
+      }
+      else if (d.meme_sound) { await playAudio(d.meme_sound); await say(); }
       else { await playAudio(v?.sound || S.sound || DEF_SOUND); await say(); }
     } else if (L === 'money') {
       stage.innerHTML = `<div class="alert money-card"><div class="big">+${fmt(d.amount)}</div><div class="box" style="margin-top:18px">${capHtml(d).replace('class="nm"', 'class="title"').replace('class="tx"', 'class="msg"')}</div></div>`;

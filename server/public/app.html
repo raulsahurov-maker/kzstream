@@ -90,11 +90,15 @@
   .up-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .hide{display:none!important}
   #pvSound.on{border-color:rgba(62,230,196,.5);color:#3ee6c4}
-  .va-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
-  .va{display:grid;grid-template-columns:92px 1fr auto auto;gap:12px;align-items:center;padding:9px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);transition:.15s}
+  .va-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px}
+  .va{display:grid;grid-template-columns:92px 1fr auto auto;gap:8px 12px;align-items:center;padding:9px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);transition:.15s}
   .va.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,59,92,.14)}
   .va .vth{width:92px;height:58px;border-radius:10px;overflow:hidden;background:#000}.va .vth video,.va .vth img{width:100%;height:100%;object-fit:cover;display:block}
   .va .vnm{min-width:0}.va .vnm b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.va .vnm span{font-size:11.5px;color:var(--muted)}
+  .va .vsnd{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+  .vmute{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:9px;padding:6px 10px;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}.vmute.off{color:#ff8a9e;border-color:rgba(255,59,92,.45)}
+  .vsel{flex:1;min-width:0;padding:6px 8px;font-size:12.5px;border-radius:9px}
+  .vplay{flex:none;width:32px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}
   .vmin{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}.vmin input{width:84px;padding:7px 8px;font-size:13px}
   .sw2{position:relative;width:42px;height:24px;flex:none;cursor:pointer}.sw2 input{position:absolute;opacity:0}.sw2 i{position:absolute;inset:0;border-radius:12px;background:#2a2e44;transition:.2s}
   .sw2 i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
