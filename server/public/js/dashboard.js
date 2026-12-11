@@ -381,11 +381,14 @@ function render() {
   if (!pg.kaspi && !sessionStorage.kaspiHint) { sessionStorage.kaspiHint = 1; toast('Укажите номер Kaspi: «Личная страница» → «Карты»'); }
 }
 
+const SFX = ['Звук доната 1', 'Звук доната 2', 'Звук доната 3', 'Звук доната 4', 'Звук доната 5', 'Звук доната 6'];
 function fillFileSelects() {
   $$('[data-files]').forEach(sel => {
     const types = sel.dataset.files.split(',');
     const cur = sel.value;
-    sel.innerHTML = `<option value="">— стандартный —</option>` + FILES.filter(f => types.some(t => f.mime.startsWith(t))).map(f => `<option value="${f.url}">${esc(f.name)}</option>`).join('');
+    const own = FILES.filter(f => types.some(t => f.mime.startsWith(t))).map(f => `<option value="${f.url}">${esc(f.name)}</option>`).join('');
+    const sfx = types.includes('audio') ? `<optgroup label="🔊 Звуки KZStream">${SFX.map((n, i) => `<option value="/sfx/s${i + 1}.mp3">${n}</option>`).join('')}</optgroup>` : '';
+    sel.innerHTML = `<option value="">— стандартный —</option>` + sfx + (own ? `<optgroup label="📁 Мои файлы">${own}</optgroup>` : '');
     sel.value = cur;
   });
 }
@@ -877,3 +880,13 @@ function refUi() {
   q('#refList').innerHTML = R.list.length ? R.list.map(x => `<span class="${x.paid ? 'p' : ''}">${x.paid ? '✅' : '👤'} ${String(x.nick).replace(/</g, '')}</span>`).join('') : '<span class="muted" style="background:none">Пока никого — отправьте ссылку друзьям-стримерам</span>';
 }
 setInterval(refUi, 1500);
+
+// прослушать выбранный звук алерта
+(() => {
+  const sel = document.getElementById('a_sound'); if (!sel) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost btn-sm'; b.textContent = '▶ Прослушать'; b.style.marginTop = '6px';
+  let au = null;
+  b.onclick = () => { if (au) { au.pause(); au = null; b.textContent = '▶ Прослушать'; return; } if (!sel.value) return (window.kzToast || alert)('Выбран стандартный звук — включите «Тест алерта», чтобы услышать'); au = new Audio(sel.value); au.volume = 0.8; au.play().catch(() => { }); b.textContent = '⏹ Стоп'; au.onended = () => { au = null; b.textContent = '▶ Прослушать'; }; };
+  sel.addEventListener('change', () => { if (au) { au.pause(); au = null; b.textContent = '▶ Прослушать'; } });
+  sel.parentElement.appendChild(b);
+})();
