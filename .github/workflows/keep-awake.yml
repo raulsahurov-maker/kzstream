@@ -1,36 +1,53 @@
 name: Не давать сайту засыпать
 
+# GitHub запускает расписание редко (раз в несколько часов), поэтому одна задача
+# работает почти 6 часов подряд и стучится на сайт каждые 4 минуты,
+# а в конце сама запускает следующую — так сайт не засыпает круглосуточно.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '7 * * * *'
   workflow_dispatch:
 
 permissions:
   issues: write
+  actions: write
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: false
 
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 358
     steps:
-      - name: Проверить сайт и сообщить, если он упал
+      - name: Держать сайт проснувшимся
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          ok=0
-          for i in 1 2 3; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 https://kzstream.onrender.com/healthz || echo 000)
-            echo "Попытка $i: $code"
-            if [ "$code" = "200" ]; then ok=1; break; fi
-            sleep 40
-          done
-          open=$(gh issue list -R "$REPO" --label site-down --state open --json number --jq '.[0].number' || true)
-          if [ "$ok" = "1" ]; then
-            if [ -n "$open" ]; then gh issue close "$open" -R "$REPO" -c "✅ Сайт снова работает ($(date -u '+%Y-%m-%d %H:%M') UTC)"; fi
-          else
-            if [ -z "$open" ]; then
-              gh label create site-down -R "$REPO" --color d73a4a --description "Сайт не отвечает" 2>/dev/null || true
-              gh issue create -R "$REPO" --label site-down --title "🔴 Сайт KZStream не отвечает" --body "kzstream.onrender.com не ответил 3 раза подряд (последний код: $code). Проверьте Render: https://dashboard.render.com"
+          URL=https://kzstream.onrender.com/healthz
+          end=$(( $(date +%s) + 345*60 ))
+          fails=0
+          while [ "$(date +%s)" -lt "$end" ]; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 "$URL" || echo 000)
+            echo "$(date -u '+%H:%M') $code"
+            open=$(gh issue list -R "$REPO" --label site-down --state open --json number --jq '.[0].number' 2>/dev/null || true)
+            if [ "$code" = "200" ]; then
+              fails=0
+              if [ -n "$open" ]; then gh issue close "$open" -R "$REPO" -c "✅ Сайт снова работает ($(date -u '+%Y-%m-%d %H:%M') UTC)" || true; fi
+              sleep 240
+            else
+              fails=$((fails+1))
+              if [ "$fails" -ge 3 ] && [ -z "$open" ]; then
+                gh label create site-down -R "$REPO" --color d73a4a --description "Сайт не отвечает" 2>/dev/null || true
+                gh issue create -R "$REPO" --label site-down --title "🔴 Сайт KZStream не отвечает" --body "kzstream.onrender.com не ответил 3 раза подряд (последний код: $code). Проверьте Render: https://dashboard.render.com" || true
+              fi
+              sleep 40
             fi
-          fi
+          done
+      - name: Запустить следующую смену
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run keep-awake.yml -R "${{ github.repository }}" --ref "${{ github.ref_name }}" || true
