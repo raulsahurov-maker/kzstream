@@ -1479,7 +1479,8 @@ for (const prefix of ['/update', '/downloads']) {
     res.download(f, req.params.file);
   });
 }
-app.use(express.static(PUB, { extensions: ['html'] }));
+// страницы и виджеты всегда проверяют свежую версию — после обновления сайта виджет в TikTok Studio/OBS сразу получает новое
+app.use(express.static(PUB, { extensions: ['html'], setHeaders: (res, f) => { if (/\.(html|js|css)$/.test(f)) res.setHeader('Cache-Control', 'no-cache'); } }));
 // TikTok LIVE: подписки, подарки, репосты → звуки (вкладка «TikTok» в кабинете)
 require('./tiktok')(app, { auth, q, getSettings, saveSettings, userById, userByToken, emit, emitSpeaker, baseUrl, censor, canTts: u => !!effectivePlan(u).tts, isLite: u => !!effectivePlan(u).shop, ttHours: u => effectivePlan(u).ttHours ?? 1, watched: uid => [...(channels.get(uid) || [])].length > 0, onWatch: f => { watchHooks.push(f); }, admin});
 app.use((req, res) => res.status(404).sendFile(path.join(PUB, '404.html')));
