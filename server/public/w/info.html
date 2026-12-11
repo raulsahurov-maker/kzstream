@@ -5,7 +5,7 @@
   body{padding:10px}
   .bar{position:relative;display:flex;align-items:stretch;width:calc(100vw - 20px);height:58px;border-radius:16px;background:var(--w-bg);box-shadow:0 10px 34px rgba(0,0,0,.4),0 0 26px color-mix(in srgb,var(--w-a) 30%,transparent);overflow:hidden}
   .bar::before{content:"";position:absolute;inset:0;border-radius:16px;padding:2px;background:linear-gradient(120deg,var(--w-a),var(--w-b));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:3;pointer-events:none}
-  .badge{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:9px;padding:0 18px 0 14px;background:linear-gradient(120deg,var(--w-a),var(--w-b));color:#fff;font-family:Unbounded;font-weight:800;font-size:15px;letter-spacing:.04em;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+  .badge{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:9px;padding:0 18px 0 14px;background:linear-gradient(120deg,var(--w-a),var(--w-b));color:#fff;font-family:Montserrat Alternates;font-weight:800;font-size:15px;letter-spacing:.04em;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
   .badge i{width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.22);display:grid;place-items:center;font-style:normal}
   .badge i svg{width:13px;height:13px}
   .lane{position:relative;flex:1;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
@@ -24,7 +24,7 @@
   .st .ln{white-space:pre-wrap;word-break:break-word}
   .st .ln.last{font-size:.8em;opacity:.95}
   .al-left{text-align:left;margin-left:0}.al-right{text-align:right;margin-right:0}.al-center{text-align:center}
-  .f-manrope{font-family:Manrope,sans-serif}.f-montserrat{font-family:Montserrat,sans-serif}.f-unbounded{font-family:Unbounded,sans-serif}.f-oswald{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em}.f-rubik{font-family:Rubik,sans-serif}.f-inter{font-family:Inter,sans-serif}
+  .f-manrope{font-family:Onest,sans-serif}.f-montserrat{font-family:Montserrat,sans-serif}.f-unbounded{font-family:Montserrat Alternates,sans-serif}.f-oswald{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em}.f-rubik{font-family:Rubik,sans-serif}.f-inter{font-family:Inter,sans-serif}
   .ts-plate{padding:14px 24px;border-radius:16px;background:var(--w-bg);box-shadow:0 10px 30px rgba(0,0,0,.45);border:2px solid color-mix(in srgb,var(--w-a) 70%,transparent)}
   .ts-plain .ln{text-shadow:0 2px 0 #000,0 0 3px #000,0 3px 12px rgba(0,0,0,.8)}
   .ts-neon .ln{color:#fff;text-shadow:0 0 6px var(--w-a),0 0 14px var(--w-a),0 0 28px var(--w-a);animation:neon 2.4s ease-in-out infinite}

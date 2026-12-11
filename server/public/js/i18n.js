@@ -60,7 +60,7 @@
   function init() {
     const side = document.querySelector('aside .menu');
     if (side && !document.getElementById('langSw')) {
-      side.insertAdjacentHTML('afterend', '<div id="langSw" style="display:flex;gap:4px;margin:8px 0;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)"><button data-l="ru" style="flex:1;padding:7px;border:0;border-radius:9px;background:none;color:#9aa0b8;font:800 12.5px Manrope;cursor:pointer">RU</button><button data-l="kz" style="flex:1;padding:7px;border:0;border-radius:9px;background:none;color:#9aa0b8;font:800 12.5px Manrope;cursor:pointer">ҚАЗ</button></div><style>#langSw button.on{background:#ff3b5c!important;color:#fff!important}</style>');
+      side.insertAdjacentHTML('afterend', '<div id="langSw" style="display:flex;gap:4px;margin:8px 0;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)"><button data-l="ru" style="flex:1;padding:7px;border:0;border-radius:9px;background:none;color:#9aa0b8;font:800 12.5px Onest;cursor:pointer">RU</button><button data-l="kz" style="flex:1;padding:7px;border:0;border-radius:9px;background:none;color:#9aa0b8;font:800 12.5px Onest;cursor:pointer">ҚАЗ</button></div><style>#langSw button.on{background:#ff3b5c!important;color:#fff!important}</style>');
       document.querySelectorAll('#langSw button').forEach(b => b.onclick = () => { if (L === b.dataset.l) return; const was = L; L = b.dataset.l; try { localStorage.kzLangCab = L; } catch { } if (was === 'kz' && L === 'ru') { busy = true; try { tr(document.body); } finally { busy = false; } } apply(); });
     }
     apply();

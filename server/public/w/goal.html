@@ -5,9 +5,9 @@
   body{padding:30px 6px 6px}
   .g{width:620px;position:relative}
   .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-  .ttl{font-family:Unbounded;font-weight:800;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .num{font-family:Unbounded;font-weight:800;white-space:nowrap}
-  .pop{position:absolute;font-family:Unbounded;font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 12px rgba(255,59,92,.9);pointer-events:none;animation:pop 1.6s ease-out forwards;z-index:9}
+  .ttl{font-family:Montserrat Alternates;font-weight:800;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .num{font-family:Montserrat Alternates;font-weight:800;white-space:nowrap}
+  .pop{position:absolute;font-family:Montserrat Alternates;font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 12px rgba(255,59,92,.9);pointer-events:none;animation:pop 1.6s ease-out forwards;z-index:9}
   @keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
   .done{animation:glow 1.2s ease-in-out infinite alternate}
   @keyframes glow{from{opacity:.88}to{opacity:1}}
@@ -28,14 +28,14 @@
 
   /* 2. НЕОН-ТРУБКА */
   .s-neon .ttl{font-size:17px;color:#e9e6ff;text-shadow:0 0 10px #8b6cff}
-  .s-neon .pc{font-family:Unbounded;font-weight:800;font-size:22px;color:#ff4fd8;text-shadow:0 0 12px #ff4fd8}
+  .s-neon .pc{font-family:Montserrat Alternates;font-weight:800;font-size:22px;color:#ff4fd8;text-shadow:0 0 12px #ff4fd8}
   .s-neon .tube{margin:10px 0 8px;height:18px;border-radius:20px;background:rgba(10,8,30,.85);border:2px solid rgba(62,230,196,.55);box-shadow:0 0 14px rgba(62,230,196,.45),inset 0 0 10px rgba(0,0,0,.8);position:relative}
   .s-neon .fill{position:absolute;left:2px;top:2px;bottom:2px;border-radius:20px;background:linear-gradient(90deg,#3ee6c4,#8b6cff,#ff4fd8);box-shadow:0 0 16px #8b6cff,0 0 30px rgba(255,79,216,.6);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
   .s-neon .fill::after{content:"";position:absolute;right:-9px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff,0 0 24px #ff4fd8}
   .s-neon .nums{font-weight:800;color:#bfe9ff;font-size:15px}
 
   /* 3. БАТАРЕЙКА */
-  .s-battery .ttl{font-size:17px}.s-battery .pc{font-family:Unbounded;font-weight:800;font-size:20px}
+  .s-battery .ttl{font-size:17px}.s-battery .pc{font-family:Montserrat Alternates;font-weight:800;font-size:20px}
   .s-battery .bat{display:flex;align-items:center;gap:0;margin:10px 0 8px}
   .s-battery .body{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:5px;padding:6px;border:3px solid rgba(255,255,255,.85);border-radius:12px;background:rgba(10,11,20,.85);height:60px}
   .s-battery .cell{border-radius:5px;background:rgba(255,255,255,.07);transition:background .4s,box-shadow .4s}
@@ -57,16 +57,16 @@
   @keyframes wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   .s-water .bub{position:absolute;bottom:-12px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);animation:bub linear infinite}
   @keyframes bub{0%{transform:translateY(0);opacity:0}10%{opacity:1}90%{opacity:.8}100%{transform:translateY(-300px);opacity:0}}
-  .s-water .pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Unbounded;font-weight:800;font-size:34px;z-index:5;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-  .s-water .nums{font-family:Unbounded;font-weight:800;font-size:15px;text-align:center;background:var(--w-bg);padding:7px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
-  .s-water .nums small{display:block;font-family:Manrope;font-size:12px;opacity:.7}
+  .s-water .pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Montserrat Alternates;font-weight:800;font-size:34px;z-index:5;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+  .s-water .nums{font-family:Montserrat Alternates;font-weight:800;font-size:15px;text-align:center;background:var(--w-bg);padding:7px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
+  .s-water .nums small{display:block;font-family:Onest;font-size:12px;opacity:.7}
 
   /* 5. КОЛЬЦО */
   .s-ring .wrap{display:flex;align-items:center;gap:18px;background:var(--w-bg);border-radius:22px;padding:14px 22px 14px 14px;border:1px solid rgba(255,255,255,.1);width:max-content;max-width:100%}
   .s-ring .rc{position:relative;width:130px;height:130px;flex:none}
   .s-ring svg{width:130px;height:130px;transform:rotate(-90deg)}
   .s-ring .arc{transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px var(--w-a))}
-  .s-ring .pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Unbounded;font-weight:800;font-size:26px}
+  .s-ring .pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Montserrat Alternates;font-weight:800;font-size:26px}
   .s-ring .ttl{font-size:18px;max-width:300px}.s-ring .nums{font-weight:800;margin-top:6px;font-size:16px}.s-ring .nums b{color:var(--w-b)}
 
   /* 6. ГРАДУСНИК */
@@ -74,7 +74,7 @@
   .s-thermo .th{position:relative;width:56px;height:330px;display:flex;flex-direction:column;align-items:center}
   .s-thermo .tube{position:relative;width:30px;flex:1;border-radius:20px 20px 0 0;background:rgba(14,15,26,.85);border:3px solid rgba(255,255,255,.8);border-bottom:none;overflow:hidden}
   .s-thermo .merc{position:absolute;left:4px;right:4px;bottom:0;border-radius:12px 12px 0 0;background:linear-gradient(90deg,#ff3b5c,#ff7a6a,#ff3b5c);transition:height 1.6s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px #ff3b5c}
-  .s-thermo .bulb{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8b9e,#ff3b5c 55%,#c0123a);border:3px solid rgba(255,255,255,.8);margin-top:-6px;box-shadow:0 0 22px rgba(255,59,92,.7);display:flex;align-items:center;justify-content:center;font-family:Unbounded;font-weight:800;font-size:13px}
+  .s-thermo .bulb{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8b9e,#ff3b5c 55%,#c0123a);border:3px solid rgba(255,255,255,.8);margin-top:-6px;box-shadow:0 0 22px rgba(255,59,92,.7);display:flex;align-items:center;justify-content:center;font-family:Montserrat Alternates;font-weight:800;font-size:13px}
   .s-thermo .ticks{position:absolute;left:46px;top:14px;bottom:70px;display:flex;flex-direction:column;justify-content:space-between}
   .s-thermo .ticks i{display:block;width:10px;height:2px;background:rgba(255,255,255,.6)}
   .s-thermo .info{background:var(--w-bg);border-radius:16px;padding:12px 16px;border:1px solid rgba(255,255,255,.1);margin-bottom:8px;max-width:300px}
@@ -88,13 +88,13 @@
 
   /* 8. МИНИМАЛ */
   .s-minimal .ttl{font-size:15px;opacity:.9;text-shadow:0 2px 8px rgba(0,0,0,.8)}
-  .s-minimal .big{font-family:Unbounded;font-weight:800;font-size:30px;text-shadow:0 2px 10px rgba(0,0,0,.8)}.s-minimal .big span{font-size:16px;opacity:.7}
+  .s-minimal .big{font-family:Montserrat Alternates;font-weight:800;font-size:30px;text-shadow:0 2px 10px rgba(0,0,0,.8)}.s-minimal .big span{font-size:16px;opacity:.7}
   .s-minimal .line{margin-top:8px;height:6px;border-radius:6px;background:rgba(255,255,255,.18)}
   /* ===== «К мечте»: человечек бежит к цели ===== */
   .s-dream .g{width:560px;padding:14px 18px 12px;border-radius:20px;background:linear-gradient(180deg,rgba(18,20,34,.92),rgba(10,11,20,.92));border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 34px rgba(0,0,0,.5)}
   .s-dream .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
-  .s-dream .ttl{font:800 17px Unbounded,Manrope;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .s-dream .pc{font:800 17px Unbounded;color:#ffd23f}
+  .s-dream .ttl{font:800 17px Montserrat Alternates,Onest;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .s-dream .pc{font:800 17px Montserrat Alternates;color:#ffd23f}
   .s-dream .field{position:relative;height:118px}
   .s-dream .road{position:absolute;left:0;right:92px;bottom:16px;height:12px;border-radius:12px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 16px,transparent 16px 26px)}
   .s-dream .trail{position:absolute;left:0;bottom:16px;height:12px;border-radius:12px;width:0;background:linear-gradient(90deg,var(--w-a,#ff3b5c),var(--w-b,#ffb800));box-shadow:0 0 14px color-mix(in srgb,var(--w-b,#ffb800) 60%,transparent);transition:width 2.4s cubic-bezier(.3,.8,.3,1)}
@@ -112,9 +112,9 @@
   @keyframes dust{0%{opacity:.8;transform:translateX(0) scale(.6)}100%{opacity:0;transform:translateX(-24px) scale(1.4)}}
   .s-dream .dream{position:absolute;right:0;bottom:4px;width:92px;text-align:center}
   .s-dream .dream .ic{width:80px;height:80px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle,rgba(255,210,63,.35),rgba(255,210,63,.05) 70%);box-shadow:0 0 24px rgba(255,210,63,.45);animation:dglow 2s ease-in-out infinite}
-  .s-dream .dream b{display:block;margin-top:2px;font:800 11px Manrope;color:#ffd23f;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+  .s-dream .dream b{display:block;margin-top:2px;font:800 11px Onest;color:#ffd23f;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
   @keyframes dglow{50%{transform:scale(1.08)}}
-  .s-dream .nums{display:flex;justify-content:space-between;font:800 15px Unbounded,Manrope;color:#fff}.s-dream .nums span:last-child{color:#a7abc0}
+  .s-dream .nums{display:flex;justify-content:space-between;font:800 15px Montserrat Alternates,Onest;color:#fff}.s-dream .nums span:last-child{color:#a7abc0}
   .s-dream .g.done .runner svg{animation:win .6s ease-in-out infinite}
   .s-dream .g.done .runner .lg1,.s-dream .g.done .runner .lg2{animation:none}
   .s-dream .g.done .runner .ar1{animation:none;transform:rotate(150deg)}.s-dream .g.done .runner .ar2{animation:none;transform:rotate(-150deg)}

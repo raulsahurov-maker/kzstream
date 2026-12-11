@@ -10,16 +10,16 @@
   .cap::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#ff3ea5,#ff7a45,#ffd23f,#3ee8ff);box-shadow:0 0 14px #ff3ea5}
   .cap .ic{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff3ea5,#ff7a45);display:grid;place-items:center;flex:none;font-size:22px;box-shadow:0 0 18px rgba(255,62,165,.8);}
   .cap .tx{flex:1;min-width:0}
-  .cap .who{font-family:Unbounded,sans-serif;font-weight:800;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 0 8px #ff3ea5,0 0 18px rgba(255,62,165,.7)}
+  .cap .who{font-family:Montserrat Alternates,sans-serif;font-weight:800;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 0 8px #ff3ea5,0 0 18px rgba(255,62,165,.7)}
   .cap .who span{color:#3ee8ff;text-shadow:0 0 8px #3ee8ff,0 0 18px rgba(62,232,255,.7)}
   .cap .t1{font-size:15px;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-  .cap b{font-family:Unbounded,sans-serif;font-weight:800;font-size:26px;white-space:nowrap;color:#ffd23f;text-shadow:0 0 8px #ff9a3c,0 0 20px rgba(255,180,60,.8)}
+  .cap b{font-family:Montserrat Alternates,sans-serif;font-weight:800;font-size:26px;white-space:nowrap;color:#ffd23f;text-shadow:0 0 8px #ff9a3c,0 0 20px rgba(255,180,60,.8)}
   .cap .bar{position:absolute;left:0;bottom:0;height:3px;background:#fff;opacity:.8;width:0}
   /* ---- вид «Плашка» (как плеер музыки): &l=bar ---- */
   body.bar #wrap{inset:auto 10px auto 10px;top:10px;display:block}
   body.bar .cap,body.bar #pbox{display:none}
   .mb{display:none}
-  body.bar .mb{display:block;font-family:Manrope,sans-serif;color:#fff}
+  body.bar .mb{display:block;font-family:Onest,sans-serif;color:#fff}
   .mb .row1{display:flex;gap:12px;align-items:stretch}
   .mb .th{position:relative;width:118px;height:118px;flex:none;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 26px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.08)}
   body.bar #pbox{display:block;position:absolute;inset:0;border-radius:0;background:#000}
@@ -28,11 +28,11 @@
   .mb .panel{background:rgba(10,10,14,.88);border:1px solid rgba(255,255,255,.07);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.45)}
   .mb .ttl{display:flex;align-items:center;height:54px;overflow:hidden}
   .mb .mq{flex:1;min-width:0;overflow:hidden;white-space:nowrap;padding:0 16px;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
-  .mb .mq span{display:inline-block;font:800 21px Oswald,Manrope,sans-serif;letter-spacing:.02em;text-transform:uppercase;padding-right:60px}
+  .mb .mq span{display:inline-block;font:800 21px Oswald,Onest,sans-serif;letter-spacing:.02em;text-transform:uppercase;padding-right:60px}
   .mb .mq.run span{animation:mq var(--mqd,12s) linear infinite}
   @keyframes mq{to{transform:translateX(-50%)}}
-  .mb .dn{flex:none;max-width:42%;padding:0 18px;border-left:2px solid #ffc531;line-height:1.35;display:flex;align-items:center;font:800 19px Oswald,Manrope,sans-serif;text-transform:uppercase;color:#ffc531;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mb .wv{display:flex;align-items:center;gap:14px;height:54px;padding:0 16px;font:800 15px Oswald,Manrope,sans-serif;color:#e8e8e8}
+  .mb .dn{flex:none;max-width:42%;padding:0 18px;border-left:2px solid #ffc531;line-height:1.35;display:flex;align-items:center;font:800 19px Oswald,Onest,sans-serif;text-transform:uppercase;color:#ffc531;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mb .wv{display:flex;align-items:center;gap:14px;height:54px;padding:0 16px;font:800 15px Oswald,Onest,sans-serif;color:#e8e8e8}
   .mb .bars{flex:1;height:28px;display:flex;align-items:center;justify-content:space-between;gap:2px;overflow:hidden}
   .mb .bars i{flex:1;min-width:2px;max-width:6px;border-radius:2px;background:rgba(255,197,49,.35);height:100%;transform:scaleY(.3);transition:transform .9s linear;will-change:transform}
   .mb .bars i.p{background:#ffc531}
@@ -40,7 +40,7 @@
   .mb .pg b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb100,#ffd25a);border-radius:9px;box-shadow:0 0 10px rgba(255,197,49,.7);transition:width .5s linear}
   .mb .cv{position:absolute;inset:0;z-index:2;background:#16121f center/cover no-repeat;display:grid;place-items:center;font-size:46px;color:#ffc531}
   .mb .cv.img{font-size:0}
-  #tap{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.65);color:#fff;font:800 20px Manrope;display:none;place-items:center;cursor:pointer;text-align:center}
+  #tap{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.65);color:#fff;font:800 20px Onest;display:none;place-items:center;cursor:pointer;text-align:center}
   #msg{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--w-bg);padding:8px 14px;border-radius:10px;font-weight:800;font-size:14px;display:none;z-index:8}
 </style></head><body>
 <div id="tap">🔊 Нажмите один раз, чтобы видео включались со звуком<br><span style="font-size:14px;opacity:.75">В TikTok Live Studio и OBS это обычно не нужно</span></div>
