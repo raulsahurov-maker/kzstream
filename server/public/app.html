@@ -90,6 +90,19 @@
   .up-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .hide{display:none!important}
   #pvSound.on{border-color:rgba(62,230,196,.5);color:#3ee6c4}
+  .an-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .anc{border-radius:16px;border:2px solid var(--line);background:var(--bg2);overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+  .anc.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,59,92,.14)}
+  .anc .anp{height:120px;position:relative;display:grid;place-items:center;overflow:hidden}
+  .anc .anp .e{font-size:58px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));animation:anB 2.2s ease-in-out infinite}
+  @keyframes anB{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-10px) rotate(-8deg)}40%{transform:translateY(0) rotate(6deg)}55%{transform:scale(1.08)}}
+  .anc .anp .s{position:absolute;font-size:16px;animation:anS 2.2s linear infinite;opacity:0}
+  @keyframes anS{20%{opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
+  .anc .anb{padding:12px;display:flex;flex-direction:column;gap:9px}
+  .anc .ant{display:flex;align-items:center;justify-content:space-between;gap:8px}.anc .ant b{font-size:15px}.anc .ant span{display:block;font-size:12px;color:var(--muted);font-weight:500}
+  .anc .anr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .anc .anr select{flex:1;min-width:0}
+  .anc .vmin input{width:90px}
   .va-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px}
   .va{display:grid;grid-template-columns:92px 1fr auto auto;gap:8px 12px;align-items:center;padding:9px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);transition:.15s}
   .va.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,59,92,.14)}
@@ -501,6 +514,11 @@ aside{display:flex;flex-direction:column}
     <div class="top savebar"><h1>Алерты и озвучка</h1><button class="btn btn-primary" data-save="alerts">💾 Сохранить всё</button></div>
     <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Алерты и озвучка</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин 10 сек</div></div></div><video controls preload="none" playsinline poster="/video/w_alerts.jpg" src="/video/w_alerts.mp4"></video></div>
     <div id="asSlotAlerts" style="margin-bottom:18px"></div>
+    <div class="card" style="margin-bottom:18px">
+      <h3>✨ Анимации алертов</h3>
+      <p class="hint">Красивые анимации при донате: подарок открывается, а внутри записка — <b>от кого</b>, <b>сумма</b> и <b>сообщение</b>. Включите нужные и укажите, <b>от скольки тенге</b> каждая показывается. Срабатывает анимация с самой большой подходящей суммой: например «Подарок» от 100 ₸, «Сундук» от 300 ₸ — донат 150 ₸ покажет подарок, а 300 ₸ и больше — сундук. Нажмите <b>▶ Показать</b>, чтобы посмотреть в превью.</p>
+      <div class="an-list" id="anList"></div>
+    </div>
     <div class="card" style="margin-bottom:18px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>🎬 Видео-алерты по сумме</h3></div>
       <p class="hint">Включите видео и укажите, <b>от скольки тенге</b> оно показывается. При донате выбирается видео с самой большой подходящей суммой: например «Дождь из денег» от 100 ₸, «Чемпион» от 1 000 ₸, «Психопат» от 5 000 ₸. Если у нескольких видео одинаковая сумма — выпадет случайное. Снизу видео — имя донатера и его текст, голос читает только текст. В поле <b>⏱ сек</b> можно задать, сколько секунд показывать гифку или видео (видео будет крутиться по кругу); пусто — до конца видео.</p>

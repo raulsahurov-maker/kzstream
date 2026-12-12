@@ -98,6 +98,7 @@ function alertsExtra() {
       if (!pool.length && L === 'meme') x.layout = 'classic';
     }
   }
+  if (document.querySelector('#anList .anc')) { const an = anRead(); if (JSON.stringify(an) !== JSON.stringify(ME.settings.alerts.anims || [])) x.anims = ME.plan.shop ? an : an.slice(0, 1); }
   try { if (typeof acardRead === 'function' && document.getElementById('cc_font')) { if (ACARD) { acardRead(); x.card = ACARD; } } } catch { }
   return x;
 }
@@ -134,6 +135,54 @@ function vidAmounts() {
         <button type="button" class="vplay" title="Прослушать свой звук">▶</button>
         <label class="vdurw" title="Сколько секунд показывать. Пусто — ${it.img ? 'как в настройках алерта' : 'до конца видео'}">⏱ <input class="vdur" type="number" min="0" max="120" step="1" value="${on && byUrl[it.url].dur ? byUrl[it.url].dur : ''}" placeholder="${it.img ? 'авто' : 'всё'}"> сек</label></div></div>`; }).join('');
 }
+// ---------- ✨ анимации алертов ----------
+const ANIMS = [
+  { id: 'gift', nm: 'Новогодний подарок', ds: 'Падает, трясётся, крышка с бантом слетает — внутри записка', e: '🎁', bg: 'linear-gradient(160deg,#1b2a4a,#0d1426)', sp: ['❄️', '✨', '❄️'] },
+  { id: 'letter', nm: 'Письмо', ds: 'Конверт прилетает, печать отскакивает, письмо раскрывается', e: '💌', bg: 'linear-gradient(160deg,#3a1630,#1a0b18)', sp: ['💖', '💕', '✨'] },
+  { id: 'chest', nm: 'Сундук с сокровищами', ds: 'Падает, гремит, открывается — лучи и фонтан монет', e: '🧰', bg: 'linear-gradient(160deg,#3a2508,#160d05)', sp: ['🪙', '💎', '🪙'] },
+  { id: 'fireworks', nm: 'Салют', ds: 'Ракеты взрываются, загорается неоновая табличка', e: '🎆', bg: 'linear-gradient(160deg,#1a0f3a,#06040f)', sp: ['✨', '⭐', '💥'] },
+];
+function anList() {
+  const box = $('#anList'); if (!box) return;
+  const cur = Object.fromEntries((ME.settings.alerts.anims || []).map(x => [x.id, x]));
+  box.innerHTML = ANIMS.map((a, i) => { const c = cur[a.id], on = !!c, lock = !ME.plan.shop && i > 0 && !on;
+    return `<div class="anc ${on ? 'on' : ''}" data-an="${a.id}"><div class="anp" style="background:${a.bg}"><div class="e">${a.e}</div>${a.sp.map((x, k) => `<i class="s" style="font-style:normal;--x:${[-70, 60, 10][k]}px;--y:${[-40, -30, -55][k]}px;animation-delay:${k * .5}s">${x}</i>`).join('')}${lock ? '<span class="tg" style="position:absolute;top:8px;right:8px">🔒 Lite — все анимации</span>' : ''}</div>
+      <div class="anb"><div class="ant"><div><b>${a.nm}</b><span>${a.ds}</span></div><label class="sw2"><input type="checkbox" ${on ? 'checked' : ''}><i></i></label></div>
+        <div class="anr"><label class="vmin">от <input type="number" min="0" step="100" value="${on ? c.min || 0 : ''}" placeholder="0"> ₸</label><button type="button" class="btn btn-ghost btn-sm anshow">▶ Показать</button></div>
+        <div class="anr"><select class="ansnd" title="Звук анимации"><option value="">🔔 Звук анимации (встроенный)</option><option value="none" ${on && c.sound === 'none' ? 'selected' : ''}>🔈 Без звука</option>${sndOpts(on ? c.sound : '')}</select></div></div></div>`; }).join('');
+}
+const anRead = () => [...document.querySelectorAll('#anList .anc')].filter(r => r.querySelector('[type=checkbox]').checked)
+  .map(r => ({ id: r.dataset.an, min: +r.querySelector('[type=number]').value || 0, sound: r.querySelector('.ansnd').value }));
+if (document.getElementById('anList')) {
+  $('#anList').addEventListener('change', e => { const r = e.target.closest('.anc'); if (!r) return;
+    if ((e.target.type === 'number' && e.target.value !== '') || e.target.classList.contains('ansnd')) r.querySelector('[type=checkbox]').checked = true;
+    if (!ME.plan.shop && r.querySelector('[type=checkbox]').checked) document.querySelectorAll('#anList .anc').forEach(o => { if (o !== r) { o.querySelector('[type=checkbox]').checked = false; o.classList.remove('on'); } });
+    r.classList.toggle('on', r.querySelector('[type=checkbox]').checked); });
+  $('#anList').addEventListener('click', e => { const b = e.target.closest('.anshow'); if (!b) return; const r = b.closest('.anc');
+    const amt = Math.max(+r.querySelector('[type=number]').value || 0, 1000), msg = { kzDemo: { anim: r.dataset.an, anim_sound: r.querySelector('.ansnd').value, amount: amt } };
+    anDemo(msg); });
+}
+// окно-превью анимации: виджет алертов в рамке 16:9 поверх страницы
+function anDemo(msg) {
+  let m = document.getElementById('anModal');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'anModal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,6,12,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px';
+    m.innerHTML = `<div style="position:relative;width:min(1100px,94vw);aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:linear-gradient(135deg,#3a4a6a,#141a2b)">
+      <iframe id="anFrame" allow="autoplay" style="position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:transparent"></iframe>
+      <div style="position:absolute;left:14px;top:12px;font:700 13px Onest,sans-serif;color:#fff;opacity:.75">Превью · так алерт будет выглядеть в эфире (1920×1080)</div>
+      <button type="button" id="anClose" class="btn btn-ghost btn-sm" style="position:absolute;right:12px;top:10px">✕ Закрыть</button></div>`;
+    document.body.appendChild(m);
+    const fr = m.querySelector('#anFrame'), box = fr.parentElement;
+    const fit = () => { fr.style.transform = `scale(${box.clientWidth / 1920})`; }; fit(); addEventListener('resize', fit);
+    m.addEventListener('click', e => { if (e.target === m || e.target.id === 'anClose') { m.style.display = 'none'; fr.src = 'about:blank'; } });
+  }
+  m.style.display = 'flex';
+  const fr = m.querySelector('#anFrame'); fr.parentElement.offsetWidth; fr.style.transform = `scale(${fr.parentElement.clientWidth / 1920})`;
+  const send = () => fr.contentWindow && fr.contentWindow.postMessage(msg, location.origin);
+  if (!fr.src || fr.src === 'about:blank' || !fr.src.includes('alerts')) { fr.src = ME.urls.widgets.alerts + '&preview'; fr.addEventListener('load', () => setTimeout(send, 1200), { once: true }); }
+  else send();
+}
 // ---------- «Карточка с фото»: настройки ----------
 const ACARD_DEF = { img: '', bg: '#0f3b3a', bg2: '#4b2a7a', op: 0.75, grad: true, border: '#ffffff', name: '#ffffff', sum: '#5ef2e6', text: '#ffffff', font: 'unbounded', radius: 28, pos: 'center' };
 const ACARD_FONTS = [['unbounded', 'Montserrat Alternates'], ['manrope', 'Onest'], ['montserrat', 'Montserrat'], ['russo', 'Exo 2'], ['rubik', 'Rubik'], ['comfortaa', 'Comfortaa'], ['oswald', 'Oswald'], ['lobster', 'Lobster'], ['caveat', 'Caveat'], ['pixel', 'Press Start 2P']];
@@ -168,7 +217,7 @@ function acardPv() {
     <div style="min-width:0;text-align:left"><div style="font-size:26px;font-weight:800;color:${C.name};text-shadow:0 2px 10px rgba(0,0,0,.35)">Аружан <span style="color:${C.sum}">555 ₸</span></div><div style="margin-top:4px;font-size:18px;font-weight:700;color:${C.text};text-shadow:0 2px 8px rgba(0,0,0,.35)">Привет! Классный стрим 🔥 · 🎵 заказ музыки</div></div></div>`;
 }
 async function saveAlerts(part, msg) {
-  try { const r = await api('/api/settings', { method: 'PUT', body: { alerts: part } }); ME.settings = r.settings; if (r.warnings?.length) toast(r.warnings.join('. '), true); else toast(msg || 'Сохранено ✓'); alertStyles(); vidAmounts(); }
+  try { const r = await api('/api/settings', { method: 'PUT', body: { alerts: part } }); ME.settings = r.settings; if (r.warnings?.length) toast(r.warnings.join('. '), true); else toast(msg || 'Сохранено ✓'); alertStyles(); vidAmounts(); anList(); }
   catch (e) { toast(e.message, true); }
 }
 
@@ -360,7 +409,7 @@ function render() {
   ['duration', 'volume', 'min_alert', 'min_tts', 'tts_rate', 'theme'].forEach(k => val('a_' + k, a[k]));
   val('a_gif', a.gif); val('a_sound', a.sound);
   ['show_msg', 'tts'].forEach(k => val('a_' + k, a[k])); val('a_typing', a.typing !== false);
-  VOICESEL = a.tts_voice || 'dmitry'; voicePicker(); vidAmounts(); fcInit(); cardsInit();
+  VOICESEL = a.tts_voice || 'dmitry'; voicePicker(); vidAmounts(); anList(); fcInit(); cardsInit();
   if (!$('#tVoice').options.length) $('#tVoice').innerHTML = VOICE_LIST.map(([id, nm, ds]) => `<option value="${id}">${nm} — ${ds}</option>`).join('');
   val('tVoice', VOICESEL); alertStyles();
   val('c_words', s.censor.words); val('c_strip_links', s.censor.strip_links);

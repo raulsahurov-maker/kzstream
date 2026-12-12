@@ -57,6 +57,7 @@
 <canvas id="rain"></canvas><div id="stage"></div>
 <div class="unmute" id="unmute">🔊 Нажмите, чтобы включить звук (в OBS не нужно)</div>
 <script src="/w/widget.js"></script>
+<script src="/w/anims.js"></script>
 <script>
 (() => {
   const { on, start, theme, fmt, esc, token } = KZ;
@@ -65,10 +66,13 @@
   let MUTE = false;
   addEventListener('message', e => { if (IS_PREVIEW && e.origin === location.origin && e.data && 'kzMute' in e.data) { MUTE = !!e.data.kzMute; document.querySelectorAll('video,audio').forEach(v => v.muted = MUTE); if (MUTE) { try { speechSynthesis.cancel(); } catch { } } } });
   const DEF_SOUND = 'data:audio/wav;base64,' + makeChime();
+  const SYN = window.KZANIM ? KZANIM.audio({ S: () => S || {}, MUTE: () => MUTE }) : {};
 
-  on('state', st => { S = st.settings.alerts; PLAN = st.plan; theme(S.theme); });
+  on('state', st => { S = st.settings.alerts; PLAN = st.plan; theme(S.theme); next(); });
   on('settings', s => { S = s.alerts; theme(S.theme); });
   on('donation', d => { if (d.show) { queue.push(d); next(); } });
+  // «▶ Показать» в кабинете: демо-анимация только в превью на сайте
+  addEventListener('message', e => { if (IS_PREVIEW && e.origin === location.origin && e.data && e.data.kzDemo) { if (!S) S = { volume: .8, duration: 6, typing: true, show_msg: true, layout: 'classic' }; queue.push(Object.assign({ show: true, tts: false, name: 'Аружан', amount: 1000, message: 'С Новым годом! Классный стрим 🔥' }, e.data.kzDemo)); next(); } });
   // «Скип ГС» — только текущий звук/озвучка; «Скип алерта» (all) — весь алерт целиком
   on('skip', d => { if (d && d.all && busy) aborted = true; if (skipFn) skipFn(); });
 
@@ -204,7 +208,17 @@
     const t0 = Date.now(); let el;
     const say = async () => { if (d.voice_url) await playAudio(d.voice_url, 1); if (d.tts) { const txt = noName(cleanTts(d.message), d.name); if (txt) await speak(txt, d.tts_voice); } };
 
-    if (L === 'card') {
+    let animStop = null;
+    if (d.anim && !v && window.KZANIM && KZANIM.A[d.anim]) {
+      // ✨ анимация алерта: подарок / письмо / сундук / салют
+      stage.innerHTML = '<div class="an-root"></div>'; el = stage.firstElementChild;
+      // звук: встроенный (синтез под анимацию), свой файл (играет один раз) или без звука
+      let own = null;
+      const snd = d.anim_sound === 'none' || MUTE ? () => {} : d.anim_sound ? (() => { if (own) return; own = new Audio(d.anim_sound); own.volume = S.volume; own.play().catch(() => {}); }) : (k => { try { SYN[k] && SYN[k](); } catch { } });
+      KZANIM.setOnNote(n => typeIn(n));
+      animStop = await KZANIM.A[d.anim](el, d, { esc, fmt, prettyMsg, wait }, snd);
+      await say();
+    } else if (L === 'card') {
       stage.innerHTML = cardHtml(d, S.card); stage.style.alignItems = { top: 'flex-start', bottom: 'flex-end' }[(S.card || {}).pos] || 'center';
       el = stage.firstElementChild; typeIn(el); await new Promise(r => setTimeout(r, 60)); requestAnimationFrame(() => el.classList.add('show'));
       await playAudio(v?.sound || S.sound || DEF_SOUND); await say();
@@ -246,9 +260,10 @@
       sparks(el.querySelector('.box'));
       await playAudio(v?.sound || S.sound || DEF_SOUND); await say();
     }
-    const left = (d.meme_dur > 0 && L === 'meme' ? 0 : S.duration * 1000) - (Date.now() - t0);
+    const left = (d.anim ? S.duration * 1000 + 2600 : d.meme_dur > 0 && L === 'meme' ? 0 : S.duration * 1000) - (Date.now() - t0);
     if (left > 0 && !aborted) await wait(left);
     el.classList.add('hide'); el.style.transition = '.4s'; el.style.opacity = 0; await new Promise(r => setTimeout(r, 450));
+    if (animStop) try { animStop(); } catch { }
     stage.innerHTML = ''; stage.style.alignItems = ''; skipFn = null; busy = false;
     setTimeout(next, 400);
   }

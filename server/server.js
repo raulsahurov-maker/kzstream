@@ -151,6 +151,7 @@ const GOAL_STYLES = ['classic', 'neon', 'battery', 'dream', 'water', 'ring', 'th
 const DREAMS = ['pc', 'phone', 'car', 'house', 'travel', 'game', 'mic', 'mouse', 'headphones', 'event'];
 const GOAL_MAX = 2000000;
 // стили алертов: classic и meme (свои видео/гифки) — бесплатно, денежный дождь и монетка — с Lite
+const ANIM_IDS = ['gift', 'letter', 'chest', 'fireworks'];
 const ALERT_LAYOUTS = ['classic', 'meme', 'money', 'coin', 'card'], ALERT_FREE = ['classic', 'meme', 'card'];
 const CARD_FONTS = ['unbounded', 'manrope', 'montserrat', 'russo', 'rubik', 'comfortaa', 'oswald', 'lobster', 'caveat', 'pixel'];
 // голоса озвучки (Microsoft Neural — те же, что на FreeTTS). [голос, название, высота, скорость, язык для запасного варианта]
@@ -172,7 +173,7 @@ function defaults(nick) {
       tiktok: '', extra: '', wall: false, wall_count: 10, wall_msg: true, bg: '', design: 'classic', effect: 'none', effect_layer: 'over',
       devices: { type: 'pc', items: {}, custom: [] }, schedule: { days: [], start: '', end: '' }, cards2: [], blocks: { texts: [], links: [] } },
     alerts: { duration: 6, gif: '', sound: '', volume: 0.8, min_alert: 0, show_msg: true, typing: true, theme: 'default',
-      tts: true, min_tts: 0, tts_lang: 'ru', tts_voice: 'dmitry', tts_rate: 1, tts_read_name: false, variations: [], layout: 'classic', pool: [], pool_min: 0,
+      tts: true, min_tts: 0, tts_lang: 'ru', tts_voice: 'dmitry', tts_rate: 1, tts_read_name: false, variations: [], layout: 'classic', pool: [], pool_min: 0, anims: [],
       card: { img: '', bg: '#0f3b3a', bg2: '#4b2a7a', op: 0.75, grad: true, border: '#ffffff', name: '#ffffff', sum: '#5ef2e6', text: '#ffffff', font: 'unbounded', radius: 28, pos: 'center' } },
     censor: { words: '', strip_links: true },
     nicks: {},
@@ -371,8 +372,18 @@ function finalizeDonation(u, d, opts = {}) {
     const top = Math.max(...fit.map(x => +x.min || 0)), best = fit.filter(x => (+x.min || 0) === top);
     memeItem = best[crypto.randomInt(best.length)]; meme = memeItem.url;
   }
+  // анимации алертов (подарок, письмо, сундук, салют): «от N ₸», берём самый дорогой подходящий уровень.
+  // Если подходит и видео-алерт — побеждает тот, у кого порог выше (при равенстве — анимация).
+  let anim = '', animSound = '';
+  if (!variation) {
+    const af = (s.alerts.anims || []).filter(x => x && ANIM_IDS.includes(x.id) && d.amount >= (+x.min || 0)).slice(0, ANIM_IDS.length);
+    if (af.length) {
+      const top = Math.max(...af.map(x => +x.min || 0)), best = af.filter(x => (+x.min || 0) === top);
+      if (!memeItem || top >= (+memeItem.min || 0)) { const a = best[crypto.randomInt(best.length)]; anim = a.id; animSound = a.sound || ''; meme = ''; memeItem = null; }
+    }
+  }
   const event = {
-    id: d.id, name, amount: d.amount, message: s.alerts.show_msg ? message : '', meme, meme_mute: !!(memeItem && memeItem.mute), meme_sound: (memeItem && memeItem.sound) || '', meme_dur: (memeItem && +memeItem.dur) || 0, tts_voice: VOICES[opts.voice] ? opts.voice : '',
+    id: d.id, name, amount: d.amount, message: s.alerts.show_msg ? message : '', meme, anim, anim_sound: animSound, meme_mute: !!(memeItem && memeItem.mute), meme_sound: (memeItem && memeItem.sound) || '', meme_dur: (memeItem && +memeItem.dur) || 0, tts_voice: VOICES[opts.voice] ? opts.voice : '',
     voice_url: p.voice ? d.voice_url : '', variation, roulette,
     tts: p.tts && s.alerts.tts && d.amount >= (s.alerts.min_tts || 0),
     show: d.amount >= (s.alerts.min_alert || 0), at: now(),
@@ -717,6 +728,14 @@ app.put('/api/settings', auth, (req, res) => {
       A.pool = pool.slice(0, p.shop ? 30 : 1);
     }
     if (a.pool_min !== undefined) A.pool_min = int(a.pool_min, 0, 1e7, 0);
+    if (Array.isArray(a.anims)) {
+      const okS = v => v === 'none' || /^\/sfx\/s\d+\.mp3$/.test(v) || /^\/u\/\d+\/[\w.-]+$/.test(v) ? v : '';
+      const seen = new Set();
+      const an = a.anims.map(x => ({ id: String(x && x.id || ''), min: int(x && x.min, 0, 1e7, 0), sound: okS(clampStr(x && x.sound, 300)) }))
+        .filter(x => ANIM_IDS.includes(x.id) && !seen.has(x.id) && seen.add(x.id));
+      if (!p.shop && an.length > 1) errors.push('На Free — 1 анимация алерта, с тарифа Lite — все. Оставлена первая');
+      A.anims = an.slice(0, p.shop ? ANIM_IDS.length : 1);
+    }
     if (Array.isArray(a.variations)) {
       if (!p.memes && a.variations.length) errors.push('Мем-алерты доступны на тарифе Pro');
       else A.variations = a.variations.slice(0, 30).map(v => ({ amount: int(v.amount, 1, 1e7, 0), gif: clampStr(v.gif, 300), sound: clampStr(v.sound, 300), text: clampStr(v.text, 80) })).filter(v => v.amount);
