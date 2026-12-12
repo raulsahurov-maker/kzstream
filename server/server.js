@@ -372,7 +372,7 @@ function finalizeDonation(u, d, opts = {}) {
     memeItem = best[crypto.randomInt(best.length)]; meme = memeItem.url;
   }
   const event = {
-    id: d.id, name, amount: d.amount, message: s.alerts.show_msg ? message : '', meme, meme_mute: !!(memeItem && memeItem.mute), meme_sound: (memeItem && memeItem.sound) || '', tts_voice: VOICES[opts.voice] ? opts.voice : '',
+    id: d.id, name, amount: d.amount, message: s.alerts.show_msg ? message : '', meme, meme_mute: !!(memeItem && memeItem.mute), meme_sound: (memeItem && memeItem.sound) || '', meme_dur: (memeItem && +memeItem.dur) || 0, tts_voice: VOICES[opts.voice] ? opts.voice : '',
     voice_url: p.voice ? d.voice_url : '', variation, roulette,
     tts: p.tts && s.alerts.tts && d.amount >= (s.alerts.min_tts || 0),
     show: d.amount >= (s.alerts.min_alert || 0), at: now(),
@@ -711,7 +711,7 @@ app.put('/api/settings', auth, (req, res) => {
       // каждое видео: { url, min } — «от скольки тенге» показывать
       const okUrl = x => /^\/u\/\d+\//.test(x) || /^\/alerts-lib\/[\w-]+\.mp4$/.test(x) || /^https?:\/\//.test(x);
       const okSnd = v => /^\/sfx\/s\d+\.mp3$/.test(v) || /^\/u\/\d+\//.test(v) ? v : '';
-      const pool = a.pool.map(x => typeof x === 'string' ? { url: x, min: 0 } : { url: clampStr(x && x.url, 300), min: int(x && x.min, 0, 1e7, 0), mute: !!(x && x.mute), sound: okSnd(clampStr(x && x.sound, 300)) })
+      const pool = a.pool.map(x => typeof x === 'string' ? { url: x, min: 0 } : { url: clampStr(x && x.url, 300), min: int(x && x.min, 0, 1e7, 0), mute: !!(x && x.mute), sound: okSnd(clampStr(x && x.sound, 300)), dur: int(x && x.dur, 0, 120, 0) })
         .map(x => ({ ...x, url: clampStr(x.url, 300) })).filter(x => okUrl(x.url));
       if (!p.shop && pool.length > 1) errors.push('На Free — 1 видео-алерт, на Lite — до 30. Оставлен первый');
       A.pool = pool.slice(0, p.shop ? 30 : 1);

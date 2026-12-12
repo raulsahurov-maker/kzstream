@@ -95,7 +95,8 @@
   .va.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,59,92,.14)}
   .va .vth{width:92px;height:58px;border-radius:10px;overflow:hidden;background:#000}.va .vth video,.va .vth img{width:100%;height:100%;object-fit:cover;display:block}
   .va .vnm{min-width:0}.va .vnm b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.va .vnm span{font-size:11.5px;color:var(--muted)}
-  .va .vsnd{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+  .va .vsnd{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .va .vdurw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}.va .vdurw input{width:64px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-weight:700;text-align:center}
   .vmute{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:9px;padding:6px 10px;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}.vmute.off{color:#ff8a9e;border-color:rgba(255,59,92,.45)}
   .vsel{flex:1;min-width:0;padding:6px 8px;font-size:12.5px;border-radius:9px}
   .vplay{flex:none;width:32px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}
@@ -502,7 +503,7 @@ aside{display:flex;flex-direction:column}
     <div id="asSlotAlerts" style="margin-bottom:18px"></div>
     <div class="card" style="margin-bottom:18px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>🎬 Видео-алерты по сумме</h3></div>
-      <p class="hint">Включите видео и укажите, <b>от скольки тенге</b> оно показывается. При донате выбирается видео с самой большой подходящей суммой: например «Дождь из денег» от 100 ₸, «Чемпион» от 1 000 ₸, «Психопат» от 5 000 ₸. Если у нескольких видео одинаковая сумма — выпадет случайное. Снизу видео — имя донатера и его текст, голос читает только текст.</p>
+      <p class="hint">Включите видео и укажите, <b>от скольки тенге</b> оно показывается. При донате выбирается видео с самой большой подходящей суммой: например «Дождь из денег» от 100 ₸, «Чемпион» от 1 000 ₸, «Психопат» от 5 000 ₸. Если у нескольких видео одинаковая сумма — выпадет случайное. Снизу видео — имя донатера и его текст, голос читает только текст. В поле <b>⏱ сек</b> можно задать, сколько секунд показывать гифку или видео (видео будет крутиться по кругу); пусто — до конца видео.</p>
       <div class="va-list" id="vaList"></div>
     </div>
     <div class="grid g2">

@@ -126,6 +126,7 @@
   function sparks(box) { for (let i = 0; i < 18; i++) { const sp = document.createElement('i'); sp.className = 'spark'; const a = Math.random() * 6.28, r = 120 + Math.random() * 160; sp.style.cssText = `left:50%;top:50%;--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px;animation-delay:${.3 + Math.random() * .3}s;opacity:0`; box.appendChild(sp); } }
   const capHtml = d => `<div class="nm">${esc(d.name)} — <span class="sum">${fmt(d.amount)}</span></div>${d.message ? `<div class="tx">${esc(prettyMsg(d.message))}</div>` : ''}`;
   // проигрывание видео с его звуком (мем-алерт); гифка просто висит указанное время
+  function holdFor(sec) { if (aborted) return Promise.resolve(); return new Promise(res => { const tm = setTimeout(done, sec * 1000); function done() { clearTimeout(tm); skipFn = null; res(); } skipFn = done; }); }
   function playVideo(el) {
     if (aborted) return Promise.resolve();
     return new Promise(res => {
@@ -215,8 +216,14 @@
         // звук видео-алерта: можно выключить звук самого видео и/или включить свой звук
         if (d.meme_mute) { vid.dataset.mute = '1'; vid.muted = true; vid.volume = 0; }
         const own = d.meme_sound ? playAudio(d.meme_sound) : null;
-        await playVideo(vid); if (own) await own; await say();
+        if (d.meme_dur > 0) { // своя длительность показа: видео крутится по кругу и обрезается по времени
+          vid.loop = true; vid.volume = vid.dataset.mute === '1' ? 0 : S.volume; vid.muted = MUTE || vid.dataset.mute === '1';
+          vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+          await Promise.all([holdFor(d.meme_dur), (async () => { if (own) await own; await say(); })()]);
+          vid.pause();
+        } else { await playVideo(vid); if (own) await own; await say(); }
       }
+      else if (d.meme_dur > 0) { await Promise.all([holdFor(d.meme_dur), (async () => { if (d.meme_sound) await playAudio(d.meme_sound); await say(); })()]); }
       else if (d.meme_sound) { await playAudio(d.meme_sound); await say(); }
       else if (d.meme) { await say(); } // гифка/картинка из видео-алертов без своего звука — без звука
       else { await playAudio(v?.sound || S.sound || DEF_SOUND); await say(); }
@@ -239,7 +246,7 @@
       sparks(el.querySelector('.box'));
       await playAudio(v?.sound || S.sound || DEF_SOUND); await say();
     }
-    const left = S.duration * 1000 - (Date.now() - t0);
+    const left = (d.meme_dur > 0 && L === 'meme' ? 0 : S.duration * 1000) - (Date.now() - t0);
     if (left > 0 && !aborted) await wait(left);
     el.classList.add('hide'); el.style.transition = '.4s'; el.style.opacity = 0; await new Promise(r => setTimeout(r, 450));
     stage.innerHTML = ''; stage.style.alignItems = ''; skipFn = null; busy = false;
