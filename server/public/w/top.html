@@ -343,7 +343,7 @@
     draw();
   }
   let PLAN_SHOP = false;
-  on('state', st => { set = st.settings.top; top = st.top; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => !PLAN_SHOP || !!set.ad); });
+  on('state', st => { set = st.settings.top; top = st.top; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => !PLAN_SHOP || !!set.ad, '#root .box'); });
   on('settings', s => { set = s.top; apply(); });
   on('stats', d => { top = d.top; draw(); });
   // живое превью из кабинета: настройки приходят до сохранения
