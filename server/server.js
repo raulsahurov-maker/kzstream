@@ -145,7 +145,7 @@ process.on('SIGTERM', flushAndExit); process.on('SIGINT', flushAndExit);
 
 // ---------- настройки по умолчанию ----------
 const INFO_STYLES = ['plate', 'plain', 'neon', 'gold', 'glass', 'outline', 'gradient', 'fire'];
-const TOP_STYLES = ['classic', 'glassneon', 'esports', 'darkgold', 'hud', 'vice', 'fire', 'cs2', 'legend', 'newyear', 'xmas', 'royal', 'volt', 'pixel'], TOP_FREE = ['classic', 'pixel'], TOP_FONTS = ['manrope', 'montserrat', 'unbounded', 'oswald', 'rubik', 'inter'];
+const TOP_STYLES = ['classic', 'glassneon', 'esports', 'darkgold', 'hud', 'vice', 'fire', 'cs2', 'legend', 'newyear', 'xmas', 'royal', 'volt', 'pixel'], TOP_FREE = ['classic', 'pixel', 'xmas', 'newyear', 'legend', 'cs2', 'fire', 'vice', 'glassneon', 'esports', 'darkgold', 'hud'], TOP_FONTS = ['manrope', 'montserrat', 'unbounded', 'oswald', 'rubik', 'inter'];
 // стили цели сбора: первые три — бесплатно, остальные с тарифа Lite
 const GOAL_STYLES = ['classic', 'neon', 'battery', 'dream', 'water', 'ring', 'thermo', 'gold', 'minimal'], GOAL_FREE = ['classic', 'neon', 'battery', 'dream'];
 const DREAMS = ['pc', 'phone', 'car', 'house', 'travel', 'game', 'mic', 'mouse', 'headphones', 'event'];

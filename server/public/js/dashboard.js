@@ -22,13 +22,13 @@ const TOP_DESIGNS = [
   { id: 'darkgold', name: 'Dark & Gold', desc: 'Премиум золото', pv: `<div class="pv" style="background:#121214;border:1px solid rgba(212,175,55,.45)"><b style="background:linear-gradient(135deg,#bf953f,#fcf6ba,#b38728);color:#121214;border-radius:4px">ТОП ДНЯ</b><i style="background:linear-gradient(135deg,#d4af37,#fff2b2,#aa771c);color:#121214;border-radius:4px">Әлихан <span>15 000 ₸</span></i><i style="background:rgba(255,255,255,.04);border:1px solid rgba(212,175,55,.25);color:#e4e4e7;border-radius:4px">Dias <span>8 500 ₸</span></i></div>` },
   { id: 'hud', name: 'Futuristic HUD', desc: 'Игровой интерфейс', pv: `<div class="pv" style="background:#061818;border:2px solid #10b981"><b style="background:rgba(16,185,129,.15);border:1px solid #10b981;color:#10b981;border-radius:3px">ТОП ДНЯ</b><i style="background:rgba(16,185,129,.3);border:1px solid #34d399;color:#6ee7b7;border-radius:3px">Әлихан <span>15 000 ₸</span></i><i style="border:1px solid rgba(16,185,129,.35);color:#a7f3d0;border-radius:3px">Dias <span>8 500 ₸</span></i></div>` },
 ];
-const TOP_FREE_D = ['classic', 'pixel'];
+const TOP_FREE_D = ['classic', 'pixel', 'xmas', 'newyear', 'legend', 'cs2', 'fire', 'vice', 'glassneon', 'esports', 'darkgold', 'hud'];
 const TOP_FONTS = [['manrope', 'Onest'], ['montserrat', 'Montserrat'], ['unbounded', 'Montserrat Alternates'], ['oswald', 'OSWALD'], ['rubik', 'Rubik'], ['inter', 'Inter']];
 const FONT_CSS = { manrope: 'Onest', montserrat: 'Montserrat', unbounded: 'Montserrat Alternates', oswald: 'Oswald', rubik: 'Rubik', inter: 'Inter' };
 let TOPSEL = { style: 'classic', font: 'manrope' };
 function topPickers() {
   const locked = !ME.plan.shop;
-  $('#t_styles').innerHTML = TOP_DESIGNS.map(d => `<div class="dz ${TOPSEL.style === d.id ? 'on' : ''} ${locked && !TOP_FREE_D.includes(d.id) ? 'locked' : ''}" data-s="${d.id}">${d.pv}<div class="nm">${d.name} ${TOP_FREE_D.includes(d.id) ? '<i class="tfree">Бесплатно</i>' : '<i class="tlite">Lite</i>'}</div><div class="ds">${d.desc}</div></div>`).join('');
+  $('#t_styles').innerHTML = TOP_DESIGNS.map(d => `<div class="dz ${TOPSEL.style === d.id ? 'on' : ''} ${locked && !TOP_FREE_D.includes(d.id) ? 'locked' : ''}" data-s="${d.id}"><div class="pv pvimg"><img src="/img/top/pv/${d.id}.webp?v=3" alt="" loading="lazy"></div><div class="nm">${d.name} ${TOP_FREE_D.includes(d.id) ? '<i class="tfree">Бесплатно</i>' : '<i class="tlite">Lite</i>'}</div><div class="ds">${d.desc}</div></div>`).join('');
   $('#t_fonts').innerHTML = TOP_FONTS.map(([id, nm]) => `<button type="button" class="${TOPSEL.font === id ? 'on' : ''}" data-f="${id}" style="font-family:${FONT_CSS[id]},sans-serif">${nm}${locked && id !== 'manrope' ? ' 🔒' : ''}</button>`).join('');
   $('#t_theme_field').style.display = TOPSEL.style === 'classic' ? '' : 'none';
 }
@@ -474,7 +474,7 @@ function render() {
   adUi('t_ad', s.top.ad); adUi('g_ad', s.goal.ad);
   val('t_title', s.top.title); val('t_size', s.top.size); val('t_radius', s.top.radius); val('t_opacity', s.top.opacity);
   val('t_bg', s.top.bg || ''); val('t_bgall', !!s.top.bgall); TROW.row = s.top.row || ''; TROW.tx = s.top.rowtx || ''; topCustUi();
-  TOPSEL = { style: s.top.style || 'classic', font: s.top.font || 'manrope' }; topPickers();
+  TOPSEL = { style: s.top.style || 'classic', font: s.top.font || 'manrope' }; window.__topPrev = TOPSEL.style; topPickers();
   if (!$('#topFrame').src) { $('#topFrame').onload = () => setTimeout(postTop, 400); $('#topFrame').src = ME.urls.widgets.top + '&demo'; } else postTop();
   val('g_title', s.goal.title); val('g_target', s.goal.target); val('g_base', s.goal.base); val('g_theme', s.goal.theme);
   GOALSEL = s.goal.style || 'classic'; goalPickers();
@@ -578,7 +578,7 @@ document.addEventListener('click', e => {
   if (tm) api('/api/timer', { method: 'POST', body: { action: tm.dataset.timer, minutes: +$('#tm_min').value } }).then(() => toast('Таймер обновлён')).catch(er => toast(er.message, true));
 });
 // конструктор ТОПа: выбор дизайна и шрифта, живое превью
-$('#t_styles').onclick = e => { const d = e.target.closest('.dz'); if (!d) return; TOPSEL.style = d.dataset.s; topPickers(); postTop(); if (d.classList.contains('locked')) toast('Это предпросмотр. Чтобы включить дизайн в эфире, подключите Lite', true); };
+$('#t_styles').onclick = e => { const d = e.target.closest('.dz'); if (!d) return; TOPSEL.style = d.dataset.s; if (TOPSEL.style !== (window.__topPrev || '')) { TROW.row = ''; TROW.tx = ''; try { val('t_bg', ''); topCustUi(); } catch { } } window.__topPrev = TOPSEL.style; topPickers(); postTop(); if (d.classList.contains('locked')) toast('Это предпросмотр. Чтобы включить дизайн в эфире, подключите Lite', true); };
 $('#t_fonts').onclick = e => { const b = e.target.closest('button'); if (!b) return; TOPSEL.font = b.dataset.f; topPickers(); postTop(); if (!ME.plan.shop && b.dataset.f !== 'manrope') toast('Это предпросмотр. Шрифты доступны с тарифа Lite', true); };
 ['input', 'change'].forEach(ev => $('.topcfg').addEventListener(ev, postTop));
 function infoMode(m) {

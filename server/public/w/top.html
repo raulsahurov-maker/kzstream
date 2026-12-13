@@ -344,7 +344,7 @@ linear-gradient(180deg,var(--b1),var(--b2));
 (() => {
   const { on, start, theme, fmt, esc } = KZ;
   const demo = new URLSearchParams(location.search).has('demo'); // режим превью в кабинете
-  const DEMO = [['ӘЛИХАН', 15000], ['DIAS_KZ', 8500], ['АЙГЕРІМ', 5000], ['НҰРСҰЛТАН', 2000], ['MIRA', 1000], ['ЕРЖАН', 900], ['АЙАРУ', 800], ['БАҚЫТ', 700], ['САБИНА', 600], ['НҰРБЕК', 500]].map(([name, total]) => ({ name, total }));
+  const DEMO = [['Али А.', 15000], ['Арсен О.', 8500], ['Бека ТИГР', 5000], ['Ерстултан К.', 2000], ['Рамазан А.', 1000], ['Дамир С.', 900], ['Аян Т.', 800], ['Тимур Б.', 700], ['Санжар М.', 600], ['Нурик Ж.', 500]].map(([name, total]) => ({ name, total }));
   const STYLES = ['classic', 'glassneon', 'esports', 'darkgold', 'hud', 'vice', 'fire', 'cs2', 'legend', 'newyear', 'xmas', 'royal', 'volt', 'pixel'], FONTS = ['manrope', 'montserrat', 'unbounded', 'oswald', 'rubik', 'inter'], SIZES = ['sm', 'md', 'lg'];
   const per = { day: 'ТОП ДНЯ', week: 'ТОП НЕДЕЛИ', month: 'ТОП МЕСЯЦА', all: 'ТОП ДОНАТЕРОВ' };
   const root = document.getElementById('root'), pick = (v, list) => list.includes(v) ? v : list[0];

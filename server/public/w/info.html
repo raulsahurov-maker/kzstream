@@ -117,7 +117,7 @@
   }
   function apply(s) { S = { ...S, ...s.info }; theme(S.theme); build(); }
   if (demo) {
-    document.getElementById('bar').style.display = ''; last = { name: 'Әлихан', amount: 5000 };
+    document.getElementById('bar').style.display = ''; last = { name: 'Али А.', amount: 5000 };
     addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kzInfo) { S = { ...S, ...e.data.kzInfo }; theme(S.theme); sig = ''; build(); } });
     theme('default'); build(); return;
   }
