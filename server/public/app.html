@@ -319,6 +319,7 @@ aside{display:flex;flex-direction:column}
     </div></div>
     <div class="sb-grp" data-g="widgets"><button class="sb-h" type="button"><span>🎨</span>Виджеты<i>▾</i></button><div class="sb-items">
       <a href="#alerts"><span>🔔</span>Алерты и озвучка</a>
+      <a href="#anims"><span>✨</span>Анимационные алерты<i class="mb" style="background:#ff3b5c;color:#fff">NEW</i></a>
       <a href="#widgets"><span>🧩</span>Все виджеты</a>
       <a href="#roulette"><span>🎰</span>Рулетка<i class="mb">Lite</i></a>
       <a href="#media"><span>🎵</span>Музыка и видео<i class="mb">Lite</i></a>
@@ -510,15 +511,24 @@ aside{display:flex;flex-direction:column}
   </section>
 
   <!-- АЛЕРТЫ -->
+  <section class="page" id="p-anims">
+    <div class="top savebar"><h1>✨ Анимационные алерты</h1><button class="btn btn-primary" id="anSave">💾 Сохранить</button></div>
+    <div class="card" style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <div><h3 style="margin:0">Включить анимационные алерты</h3><p class="hint" style="margin:6px 0 0">Когда включено — <b>обычные алерты отключаются</b>, и каждый донат показывается анимацией со своим алертом внутри: например, сверху падает новогодний подарок, открывается, а в нём письмо — <b>от кого</b>, <b>сумма</b> и <b>сообщение</b> (голос читает его как обычно). Ссылка для OBS / TikTok LIVE Studio та же, что у «Алерты и озвучка» — ничего менять не нужно.</p></div>
+        <label class="sw2" style="transform:scale(1.25)"><input type="checkbox" id="anOn"><i></i></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Анимации и суммы</h3>
+      <p class="hint">Включите нужные анимации и укажите, <b>от скольки тенге</b> каждая показывается. Срабатывает анимация с самой большой подходящей суммой: например «Подарок» от 100 ₸, «Кейс» от 300 ₸ — донат 150 ₸ покажет подарок, а 300 ₸ и больше — кейс. Донат меньше всех порогов покажет самую «младшую» анимацию. Нажмите <b>▶ Показать</b>, чтобы посмотреть.</p>
+      <div class="an-list" id="anList"></div>
+    </div>
+  </section>
   <section class="page" id="p-alerts">
     <div class="top savebar"><h1>Алерты и озвучка</h1><button class="btn btn-primary" data-save="alerts">💾 Сохранить всё</button></div>
     <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Алерты и озвучка</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин 10 сек</div></div></div><video controls preload="none" playsinline poster="/video/w_alerts.jpg" src="/video/w_alerts.mp4"></video></div>
     <div id="asSlotAlerts" style="margin-bottom:18px"></div>
-    <div class="card" style="margin-bottom:18px">
-      <h3>✨ Анимации алертов</h3>
-      <p class="hint">Красивые анимации при донате: подарок открывается, а внутри записка — <b>от кого</b>, <b>сумма</b> и <b>сообщение</b>. Включите нужные и укажите, <b>от скольки тенге</b> каждая показывается. Срабатывает анимация с самой большой подходящей суммой: например «Подарок» от 100 ₸, «Сундук» от 300 ₸ — донат 150 ₸ покажет подарок, а 300 ₸ и больше — сундук. Нажмите <b>▶ Показать</b>, чтобы посмотреть в превью.</p>
-      <div class="an-list" id="anList"></div>
-    </div>
     <div class="card" style="margin-bottom:18px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>🎬 Видео-алерты по сумме</h3></div>
       <p class="hint">Включите видео и укажите, <b>от скольки тенге</b> оно показывается. При донате выбирается видео с самой большой подходящей суммой: например «Дождь из денег» от 100 ₸, «Чемпион» от 1 000 ₸, «Психопат» от 5 000 ₸. Если у нескольких видео одинаковая сумма — выпадет случайное. Снизу видео — имя донатера и его текст, голос читает только текст. В поле <b>⏱ сек</b> можно задать, сколько секунд показывать гифку или видео (видео будет крутиться по кругу); пусто — до конца видео.</p>

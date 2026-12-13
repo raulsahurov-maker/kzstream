@@ -98,7 +98,6 @@ function alertsExtra() {
       if (!pool.length && L === 'meme') x.layout = 'classic';
     }
   }
-  if (document.querySelector('#anList .anc')) { const an = anRead(); if (JSON.stringify(an) !== JSON.stringify(ME.settings.alerts.anims || [])) x.anims = ME.plan.shop ? an : an.slice(0, 1); }
   try { if (typeof acardRead === 'function' && document.getElementById('cc_font')) { if (ACARD) { acardRead(); x.card = ACARD; } } } catch { }
   return x;
 }
@@ -140,10 +139,12 @@ const ANIMS = [
   { id: 'gift', nm: 'Новогодний подарок', ds: 'Падает, трясётся, крышка с бантом слетает — внутри записка', e: '🎁', bg: 'linear-gradient(160deg,#1b2a4a,#0d1426)', sp: ['❄️', '✨', '❄️'] },
   { id: 'letter', nm: 'Письмо', ds: 'Конверт прилетает, печать отскакивает, письмо раскрывается', e: '💌', bg: 'linear-gradient(160deg,#3a1630,#1a0b18)', sp: ['💖', '💕', '✨'] },
   { id: 'chest', nm: 'Сундук с сокровищами', ds: 'Падает, гремит, открывается — лучи и фонтан монет', e: '🧰', bg: 'linear-gradient(160deg,#3a2508,#160d05)', sp: ['🪙', '💎', '🪙'] },
+  { id: 'case', nm: 'Кейс как в CS2', ds: 'Кейс открывается, лента крутится — выпадает донат зрителя', e: '🎰', bg: 'linear-gradient(160deg,#2a1f3a,#0d0b14)', sp: ['💎', '🔥', '⭐'] },
   { id: 'fireworks', nm: 'Салют', ds: 'Ракеты взрываются, загорается неоновая табличка', e: '🎆', bg: 'linear-gradient(160deg,#1a0f3a,#06040f)', sp: ['✨', '⭐', '💥'] },
 ];
 function anList() {
   const box = $('#anList'); if (!box) return;
+  $('#anOn').checked = !!ME.settings.alerts.anim_on;
   const cur = Object.fromEntries((ME.settings.alerts.anims || []).map(x => [x.id, x]));
   box.innerHTML = ANIMS.map((a, i) => { const c = cur[a.id], on = !!c, lock = !ME.plan.shop && i > 0 && !on;
     return `<div class="anc ${on ? 'on' : ''}" data-an="${a.id}"><div class="anp" style="background:${a.bg}"><div class="e">${a.e}</div>${a.sp.map((x, k) => `<i class="s" style="font-style:normal;--x:${[-70, 60, 10][k]}px;--y:${[-40, -30, -55][k]}px;animation-delay:${k * .5}s">${x}</i>`).join('')}${lock ? '<span class="tg" style="position:absolute;top:8px;right:8px">🔒 Lite — все анимации</span>' : ''}</div>
@@ -161,6 +162,9 @@ if (document.getElementById('anList')) {
   $('#anList').addEventListener('click', e => { const b = e.target.closest('.anshow'); if (!b) return; const r = b.closest('.anc');
     const amt = Math.max(+r.querySelector('[type=number]').value || 0, 1000), msg = { kzDemo: { anim: r.dataset.an, anim_sound: r.querySelector('.ansnd').value, amount: amt } };
     anDemo(msg); });
+  $('#anSave').addEventListener('click', () => { const an = anRead(), on = $('#anOn').checked;
+    if (on && !an.length) return toast('Включите хотя бы одну анимацию', true);
+    saveAlerts({ anim_on: on, anims: ME.plan.shop ? an : an.slice(0, 1) }, on ? 'Сохранено ✓ Анимационные алерты включены' : 'Сохранено ✓'); });
 }
 // окно-превью анимации: виджет алертов в рамке 16:9 поверх страницы
 function anDemo(msg) {

@@ -151,7 +151,7 @@ const GOAL_STYLES = ['classic', 'neon', 'battery', 'dream', 'water', 'ring', 'th
 const DREAMS = ['pc', 'phone', 'car', 'house', 'travel', 'game', 'mic', 'mouse', 'headphones', 'event'];
 const GOAL_MAX = 2000000;
 // стили алертов: classic и meme (свои видео/гифки) — бесплатно, денежный дождь и монетка — с Lite
-const ANIM_IDS = ['gift', 'letter', 'chest', 'fireworks'];
+const ANIM_IDS = ['gift', 'letter', 'chest', 'case', 'fireworks'];
 const ALERT_LAYOUTS = ['classic', 'meme', 'money', 'coin', 'card'], ALERT_FREE = ['classic', 'meme', 'card'];
 const CARD_FONTS = ['unbounded', 'manrope', 'montserrat', 'russo', 'rubik', 'comfortaa', 'oswald', 'lobster', 'caveat', 'pixel'];
 // голоса озвучки (Microsoft Neural — те же, что на FreeTTS). [голос, название, высота, скорость, язык для запасного варианта]
@@ -173,7 +173,7 @@ function defaults(nick) {
       tiktok: '', extra: '', wall: false, wall_count: 10, wall_msg: true, bg: '', design: 'classic', effect: 'none', effect_layer: 'over',
       devices: { type: 'pc', items: {}, custom: [] }, schedule: { days: [], start: '', end: '' }, cards2: [], blocks: { texts: [], links: [] } },
     alerts: { duration: 6, gif: '', sound: '', volume: 0.8, min_alert: 0, show_msg: true, typing: true, theme: 'default',
-      tts: true, min_tts: 0, tts_lang: 'ru', tts_voice: 'dmitry', tts_rate: 1, tts_read_name: false, variations: [], layout: 'classic', pool: [], pool_min: 0, anims: [],
+      tts: true, min_tts: 0, tts_lang: 'ru', tts_voice: 'dmitry', tts_rate: 1, tts_read_name: false, variations: [], layout: 'classic', pool: [], pool_min: 0, anims: [], anim_on: false,
       card: { img: '', bg: '#0f3b3a', bg2: '#4b2a7a', op: 0.75, grad: true, border: '#ffffff', name: '#ffffff', sum: '#5ef2e6', text: '#ffffff', font: 'unbounded', radius: 28, pos: 'center' } },
     censor: { words: '', strip_links: true },
     nicks: {},
@@ -372,14 +372,16 @@ function finalizeDonation(u, d, opts = {}) {
     const top = Math.max(...fit.map(x => +x.min || 0)), best = fit.filter(x => (+x.min || 0) === top);
     memeItem = best[crypto.randomInt(best.length)]; meme = memeItem.url;
   }
-  // анимации алертов (подарок, письмо, сундук, салют): «от N ₸», берём самый дорогой подходящий уровень.
-  // Если подходит и видео-алерт — побеждает тот, у кого порог выше (при равенстве — анимация).
+  // ✨ анимационные алерты: если включены — заменяют обычные алерты. Берём анимацию с самым большим подходящим
+  // порогом «от N ₸»; донат меньше всех порогов — самая «младшая» анимация.
   let anim = '', animSound = '';
-  if (!variation) {
-    const af = (s.alerts.anims || []).filter(x => x && ANIM_IDS.includes(x.id) && d.amount >= (+x.min || 0)).slice(0, ANIM_IDS.length);
-    if (af.length) {
-      const top = Math.max(...af.map(x => +x.min || 0)), best = af.filter(x => (+x.min || 0) === top);
-      if (!memeItem || top >= (+memeItem.min || 0)) { const a = best[crypto.randomInt(best.length)]; anim = a.id; animSound = a.sound || ''; meme = ''; memeItem = null; }
+  if (!variation && s.alerts.anim_on) {
+    const all = (s.alerts.anims || []).filter(x => x && ANIM_IDS.includes(x.id));
+    if (all.length) {
+      const fit = all.filter(x => d.amount >= (+x.min || 0));
+      const pool = fit.length ? fit : all, key = fit.length ? Math.max(...fit.map(x => +x.min || 0)) : Math.min(...all.map(x => +x.min || 0));
+      const best = pool.filter(x => (+x.min || 0) === key), a = best[crypto.randomInt(best.length)];
+      anim = a.id; animSound = a.sound || ''; meme = ''; memeItem = null;
     }
   }
   const event = {
@@ -728,6 +730,7 @@ app.put('/api/settings', auth, (req, res) => {
       A.pool = pool.slice(0, p.shop ? 30 : 1);
     }
     if (a.pool_min !== undefined) A.pool_min = int(a.pool_min, 0, 1e7, 0);
+    if (a.anim_on !== undefined) A.anim_on = !!a.anim_on;
     if (Array.isArray(a.anims)) {
       const okS = v => v === 'none' || /^\/sfx\/s\d+\.mp3$/.test(v) || /^\/u\/\d+\/[\w.-]+$/.test(v) ? v : '';
       const seen = new Set();

@@ -205,7 +205,7 @@
     const d = queue.shift(), v = d.variation, stage = document.getElementById('stage');
     const L = v ? 'classic' : (S.layout || 'classic');
     const mediaSrc = v?.gif || (L === 'meme' ? (d.meme || S.gif) : S.gif);
-    const t0 = Date.now(); let el;
+    let t0 = Date.now(), el;
     const say = async () => { if (d.voice_url) await playAudio(d.voice_url, 1); if (d.tts) { const txt = noName(cleanTts(d.message), d.name); if (txt) await speak(txt, d.tts_voice); } };
 
     let animStop = null;
@@ -216,9 +216,20 @@
       let own = null;
       const snd = d.anim_sound === 'none' || MUTE ? () => {} : d.anim_sound ? (() => { if (own) return; own = new Audio(d.anim_sound); own.volume = S.volume; own.play().catch(() => {}); }) : (k => { try { SYN[k] && SYN[k](); } catch { } });
       KZANIM.setOnNote(n => typeIn(n));
-      animStop = await KZANIM.A[d.anim](el, d, { esc, fmt, prettyMsg, wait }, snd);
-      await say();
-    } else if (L === 'card') {
+      if (d.anim_after === 'alert') {
+        // сначала анимация, потом — обычный алерт стримера (классика / карточка / видео-алерт…)
+        animStop = await KZANIM.A[d.anim](el, d, { esc, fmt, prettyMsg, wait, noNote: true, isAborted: () => aborted }, snd);
+        await wait(500); el.classList.add('hide'); await wait(450);
+        if (animStop) try { animStop(); } catch { } animStop = null;
+        stage.innerHTML = ''; d.anim = ''; t0 = Date.now();
+      } else {
+        animStop = await KZANIM.A[d.anim](el, d, { esc, fmt, prettyMsg, wait, isAborted: () => aborted }, snd);
+        await say();
+      }
+    }
+    if (d.anim && el) { /* показали записку внутри анимации */ }
+    else if (aborted) { }
+    else if (L === 'card') {
       stage.innerHTML = cardHtml(d, S.card); stage.style.alignItems = { top: 'flex-start', bottom: 'flex-end' }[(S.card || {}).pos] || 'center';
       el = stage.firstElementChild; typeIn(el); await new Promise(r => setTimeout(r, 60)); requestAnimationFrame(() => el.classList.add('show'));
       await playAudio(v?.sound || S.sound || DEF_SOUND); await say();
@@ -262,7 +273,7 @@
     }
     const left = (d.anim ? S.duration * 1000 + 2600 : d.meme_dur > 0 && L === 'meme' ? 0 : S.duration * 1000) - (Date.now() - t0);
     if (left > 0 && !aborted) await wait(left);
-    el.classList.add('hide'); el.style.transition = '.4s'; el.style.opacity = 0; await new Promise(r => setTimeout(r, 450));
+    if (el) { el.classList.add('hide'); el.style.transition = '.4s'; el.style.opacity = 0; } await new Promise(r => setTimeout(r, 450));
     if (animStop) try { animStop(); } catch { }
     stage.innerHTML = ''; stage.style.alignItems = ''; skipFn = null; busy = false;
     setTimeout(next, 400);
