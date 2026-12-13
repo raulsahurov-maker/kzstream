@@ -1408,22 +1408,24 @@ app.post('/api/w/:token/media/done', (req, res) => {
 const pct = r => { const v = Math.round((r - 1) * 100); return (v >= 0 ? '+' : '') + v + '%'; };
 function addPct(a, b) { const v = (parseInt(a) || 0) + (parseInt(b) || 0); return (v >= 0 ? '+' : '') + v + '%'; }
 // у Microsoft иногда «залипает» конкретный голос с настройками по умолчанию — пробуем несколько вариантов
+// запасной голос того же языка и пола — если у Microsoft «залип» конкретный голос, лучше похожий голос, чем робот Google
+const TTS_ALT = { 'ru-RU-DmitryNeural': 'en-US-BrianMultilingualNeural', 'ru-RU-SvetlanaNeural': 'en-US-AvaMultilingualNeural', 'kk-KZ-DauletNeural': 'kk-KZ-AigulNeural', 'kk-KZ-AigulNeural': 'kk-KZ-DauletNeural' };
 async function edgeTts(text, voiceId, rate) {
-  const tries = [[], [], ['-10%', ''], ['-6%', '-5%'], ['-14%', '-6%']];
+  // 1–2: как задано; 3: без своей высоты/темпа голоса; 4: ещё и без ускорения; 5: похожий голос
+  const tries = [{}, {}, { plain: true }, { plain: true, noBase: true }, { alt: true }];
   let err;
-  for (const [pitch, r2] of tries) {
-    try { return await edgeTtsOnce(text, voiceId, rate, pitch, r2); } catch (e) { err = e; await new Promise(r => setTimeout(r, 300)); }
+  for (const o of tries) {
+    try { return await edgeTtsOnce(text, voiceId, rate, o); } catch (e) { err = e; await new Promise(r => setTimeout(r, 300)); }
   }
   throw err;
 }
-async function edgeTtsOnce(text, voiceId, rate, pitchOverride, rateAdd) {
+async function edgeTtsOnce(text, voiceId, rate, o = {}) {
   const v = VOICES[voiceId] || VOICES.dmitry;
   const tts = new MsEdgeTTS();
   try {
-    await tts.setMetadata(v[0], OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const opts = { rate: addPct(addPct(addPct(pct(rate), v[3]), TTS_BASE_RATE), rateAdd || '') };
-    const pitch = v[2] ? addPct(v[2], pitchOverride && v[2] ? '' : '') : pitchOverride;
-    if (pitch) opts.pitch = pitch;
+    await tts.setMetadata(o.alt && TTS_ALT[v[0]] ? TTS_ALT[v[0]] : v[0], OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    const opts = { rate: addPct(addPct(pct(rate), o.plain ? '' : v[3]), o.noBase ? '' : TTS_BASE_RATE) };
+    if (v[2] && !o.plain) opts.pitch = v[2];
     const { audioStream } = tts.toStream(text, opts);
     const chunks = [];
     await new Promise((resolve, reject) => {
