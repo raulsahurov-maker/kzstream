@@ -224,6 +224,7 @@
         stage.innerHTML = ''; d.anim = ''; t0 = Date.now();
       } else {
         animStop = await KZANIM.A[d.anim](el, d, { esc, fmt, prettyMsg, wait, isAborted: () => aborted }, snd);
+        t0 = Date.now(); // записка появилась — отсчёт времени показа с этого момента
         await say();
       }
     }
@@ -271,7 +272,7 @@
       sparks(el.querySelector('.box'));
       await playAudio(v?.sound || S.sound || DEF_SOUND); await say();
     }
-    const left = (d.anim ? S.duration * 1000 + 2600 : d.meme_dur > 0 && L === 'meme' ? 0 : S.duration * 1000) - (Date.now() - t0);
+    const left = (d.anim ? Math.max(4000, S.duration * 1000) : d.meme_dur > 0 && L === 'meme' ? 0 : S.duration * 1000) - (Date.now() - t0);
     if (left > 0 && !aborted) await wait(left);
     if (el) { el.classList.add('hide'); el.style.transition = '.4s'; el.style.opacity = 0; } await new Promise(r => setTimeout(r, 450));
     if (animStop) try { animStop(); } catch { }

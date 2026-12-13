@@ -110,7 +110,7 @@
   .cs-it{flex:none;width:180px;height:200px;border-radius:12px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
     background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc) 45%,#1d2130),#151821 70%);border:1px solid rgba(255,255,255,.06);transition:filter .4s,opacity .4s,transform .4s}
   .cs-it::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--rc);box-shadow:0 0 14px var(--rc)}
-  .cs-it .ic{font-size:74px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+  .cs-it .ic{height:96px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}.cs-it .ic img{max-width:156px;max-height:96px;transform:rotate(-8deg)}
   .cs-it .am{font:900 26px Montserrat,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7)}
   .cs-it .nm{font:700 15px Montserrat,sans-serif;color:rgba(255,255,255,.75);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cs-win.done .cs-it{filter:brightness(.35) saturate(.5)}
@@ -314,21 +314,22 @@
     },
     // 🎰 Кейс: кейс падает и открывается, лента предметов крутится и останавливается на донате зрителя
     async case(root, d, h, snd) {
-      const T = [[0, '#4b69ff', 'Армейское', ['🪙', '💵']], [500, '#8847ff', 'Запрещённое', ['💸', '💰']], [1000, '#d32ce6', 'Засекреченное', ['💎', '🎁']], [5000, '#eb4b4b', 'Тайное', ['🔥', '👑']], [20000, '#e4ae39', '★ Редкий предмет', ['🏆', '⭐']]];
+      const I = n => `<img src="/w/cs/${n}.png" alt="">`;
+      const T = [[0, '#4b69ff', 'Армейское', [I('deagle')]], [500, '#8847ff', 'Запрещённое', [I('deagle')]], [1000, '#d32ce6', 'Засекреченное', [I('m9')]], [5000, '#eb4b4b', 'Тайное', [I('m9'), I('butterfly')]], [20000, '#e4ae39', '★ Редкий предмет', [I('butterfly')]]];
       const tierOf = a => { let t = T[0]; for (const x of T) if (a >= x[0]) t = x; return t; };
       const W = tierOf(d.amount), rc = W[1];
       const fill = () => { const r = Math.random(), t = r < .55 ? T[0] : r < .8 ? T[1] : r < .93 ? T[2] : r < .985 ? T[3] : T[4];
         const am = [100, 200, 300, 500, 700, 1000, 2000, 3000, 5000, 10000, 25000].filter(v => tierOf(v) === t); return [t, pick(am.length ? am : [t[0] || 100])]; };
       const N = 56, WI = 48, items = [];
       for (let i = 0; i < N; i++) {
-        if (i === WI) items.push(`<div class="cs-it w" style="--rc:${rc}"><div class="ic">${W[3][1]}</div><div class="am">+${h.fmt(d.amount)}</div><div class="nm">${h.esc(d.name)}</div></div>`);
+        if (i === WI) items.push(`<div class="cs-it w" style="--rc:${rc}"><div class="ic">${W[3][W[3].length - 1]}</div><div class="am">+${h.fmt(d.amount)}</div><div class="nm">${h.esc(d.name)}</div></div>`);
         else { const [t, am] = fill(); items.push(`<div class="cs-it" style="--rc:${t[1]}"><div class="ic">${pick(t[3])}</div><div class="am">${h.fmt(am)}</div></div>`); }
       }
       root.innerHTML = `<div class="an-scene" style="height:100vh;width:100vw"><div class="gf-rays ch-rays" style="bottom:50%;margin-bottom:-450px"></div>
         <div class="cs-case"><div class="gl">${svgCase}</div></div>
         <div class="cs-win"><div class="cs-strip">${items.join('')}</div><div class="cs-mark"></div></div>
         <div class="cs-rar" style="--rc:${rc}">${W[2]}</div>${note('cs-note', d, h, '🎰 Выпало из кейса · ' + W[2])}</div>`;
-      const nt = root.querySelector('.cs-note'); if (nt) nt.style.setProperty('--rc', rc);
+      const nt = root.querySelector('.cs-note'); if (nt) { nt.style.setProperty('--rc', rc); nt.insertAdjacentHTML('afterbegin', `<div style="height:110px;display:flex;justify-content:center;align-items:center;margin:-6px 0 4px;filter:drop-shadow(0 0 18px ${rc})">${W[3][W[3].length - 1].replace('<img ', '<img style="max-height:110px;max-width:260px;transform:rotate(-8deg)" ')}</div>`); }
       const px = particles(root), cs = root.querySelector('.cs-case'), win = root.querySelector('.cs-win'), strip = root.querySelector('.cs-strip');
       snd('caseDrop'); cs.classList.add('drop'); await h.wait(1150);
       cs.classList.remove('drop'); cs.style.transform = 'none'; cs.classList.add('rattle'); snd('caseRattle'); await h.wait(720);
