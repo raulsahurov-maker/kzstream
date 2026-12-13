@@ -342,7 +342,7 @@ function widgetState(u) {
   return {
     nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, layout: p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
     top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title },
-    timer: timerState(s), last: lastDon || null, last_locked: !p.shop, media: mediaQueue(u),
+    timer: timerState(s), last: lastDon || null, last_locked: false, media: mediaQueue(u),
   };
 }
 const mediaTitles = new Map(); // id доната -> название видео (сообщает плеер)
@@ -351,7 +351,7 @@ function mediaQueue(u) {
 }
 function pushStats(u) {
   const s = getSettings(u);
-  emit(u.id, 'stats', { top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title }, timer: timerState(s), media: mediaQueue(u), last: lastDonation(u, s), last_locked: !effectivePlan(u).shop });
+  emit(u.id, 'stats', { top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title }, timer: timerState(s), media: mediaQueue(u), last: lastDonation(u, s), last_locked: false });
 }
 
 // ---------- завершение доната ----------
@@ -1378,7 +1378,7 @@ app.get('/api/w/:token/state', (req, res) => {
 // все донаты за сегодня (время Казахстана) — для виджета «Последний донат» в режиме «за сегодня»
 app.get('/api/w/:token/today', (req, res) => {
   const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Неверный токен' });
-  if (!effectivePlan(u).shop) return res.json({ locked: true });
+
   const s = getSettings(u), tz = 5 * 3600e3, T = Date.now(), dayStart = Math.floor((T + tz) / 864e5) * 864e5 - tz;
   const tot = q(`SELECT COALESCE(SUM(amount),0) s, COUNT(*) c FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`).get(u.id, dayStart);
   const list = q(`SELECT id, name, amount, message, done_at FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=? ORDER BY done_at DESC LIMIT 50`).all(u.id, dayStart)

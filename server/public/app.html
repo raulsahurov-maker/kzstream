@@ -329,9 +329,9 @@ aside{display:flex;flex-direction:column}
       <a href="#anims"><span>✨</span>Анимации<i class="mb" style="background:#ff3b5c;color:#fff">NEW</i></a>
       <a href="#w-top"><span>🏆</span>ТОП дня</a>
       <a href="#w-goal"><span>🎯</span>Цель сбора</a>
-      <a href="#w-lastdon"><span>💬</span>Последний донат<i class="mb">Lite</i></a>
-      <a href="#w-info"><span>📰</span>Info-виджет<i class="mb">Lite</i></a>
-      <a href="#w-timer"><span>⏱</span>Таймер<i class="mb">Lite</i></a>
+      <a href="#w-lastdon"><span>💬</span>Последний донат</a>
+      <a href="#w-info"><span>📰</span>Info-виджет</a>
+      <a href="#w-timer"><span>⏱</span>Таймер</a>
       <a href="#w-cards"><span>🏦</span>Карточки банков</a>
       <a href="#roulette"><span>🎰</span>Рулетка<i class="mb">Lite</i></a>
       <a href="#media"><span>🎵</span>Музыка и видео<i class="mb">Lite</i></a>
@@ -593,12 +593,12 @@ aside{display:flex;flex-direction:column}
     <div class="card" style="margin-bottom:18px" data-wsec="links"><h3>Как добавить в TikTok Live Studio</h3><p class="hint" style="margin:0">Откройте TikTok Live Studio → «Добавить источник» → «Ссылка» (Link) → вставьте ссылку виджета → «Добавить». Растяните виджет на нужное место кадра. Алерты и рулетку лучше растянуть на весь экран, ТОП и цель сбора поставить сбоку. Перед эфиром отправьте тестовый донат на главной.</p></div>
     <div class="wtabs" id="wtabs" hidden>
       <button data-wt="links">🔗 Все ссылки</button><button data-wt="top">🏆 ТОП дня</button><button data-wt="goal">🎯 Цель сбора</button>
-      <button data-wt="cards">🏦 Карточки: банки и соцсети</button><button data-wt="info">📰 Info-виджет</button><button data-wt="timer">⏱ Таймер</button><button data-wt="lastdon">💬 Последний донат <i class="mb" style="font-style:normal">Lite</i></button>
+      <button data-wt="cards">🏦 Карточки: банки и соцсети</button><button data-wt="info">📰 Info-виджет</button><button data-wt="timer">⏱ Таймер</button><button data-wt="lastdon">💬 Последний донат</button>
     </div>
     <div class="grid g2" id="wlinks" data-wsec="links"></div>
     <div class="grid g2" id="wsecs">
-      <div class="card" style="grid-column:1/-1" data-wsec="lastdon"><h3>💬 Последний донат <span class="lock" data-need="shop">Lite</span></h3>
-        <p class="hint"><b>Доступно с тарифа Lite.</b> Показывает последний донат (имя, сумму, сообщение и сколько времени прошло) — или список всех донатов за сегодня с общей суммой. В полночь список обнуляется сам. Новый донат появляется сразу, с анимацией. Добавьте ссылку в TikTok Live Studio как «Ссылку».</p>
+      <div class="card" style="grid-column:1/-1" data-wsec="lastdon"><h3>💬 Последний донат <span class="wb free">Бесплатно</span></h3>
+        <p class="hint">Показывает последний донат (имя, сумму, сообщение и сколько времени прошло) — или список всех донатов за сегодня с общей суммой. В полночь список обнуляется сам. Новый донат появляется сразу, с анимацией. Добавьте ссылку в TikTok Live Studio как «Ссылку».</p>
         <div class="grid g2" style="gap:16px">
           <iframe id="ldPrev" style="width:100%;height:160px;transition:height .2s;border:0;border-radius:12px;background:repeating-conic-gradient(#1a1c26 0 25%,#13151e 0 50%) 0 0/18px 18px"></iframe>
           <div>
@@ -697,7 +697,7 @@ aside{display:flex;flex-direction:column}
       </div>
       <div class="card infocfg" style="grid-column:1/-1" data-wsec="info">
         <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Info-виджет</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин</div></div></div><video controls preload="none" playsinline poster="/video/w_info.jpg" src="/video/w_info.mp4"></video></div>
-        <h3>Info-виджет <span class="lock" data-need="info">Lite</span></h3><p class="hint">Бегущая строка или обычный текст со стилями: впишите подробности (правила, ссылки, акции). В режиме «Обычный текст» каждая строка — отдельная строчка на экране.</p>
+        <h3>Info-виджет <span class="wb free">Бесплатно</span></h3><p class="hint">Бегущая строка или обычный текст со стилями: впишите подробности (правила, ссылки, акции). В режиме «Обычный текст» каждая строка — отдельная строчка на экране.</p>
         <div class="gl-prev" style="margin-bottom:14px"><div class="gl-cap">ПРЕВЬЮ · ТАК В ЭФИРЕ</div><iframe id="infoFrame" title="Превью info" style="height:82px"></iframe></div>
         <div class="field"><label>Режим</label><div class="shape2" id="i_modeBox"><button type="button" data-im="flip">🔄 Смена строк <small style="opacity:.7">(плавно в эфире)</small></button><button type="button" data-im="marquee">➡️ Бегущая строка</button><button type="button" data-im="static">📝 Обычный текст</button></div><input type="hidden" id="i_mode"></div>
         <div class="list-edit" id="infoList"></div>
@@ -719,7 +719,7 @@ aside{display:flex;flex-direction:column}
       </div>
       <div class="card" style="grid-column:1/-1" data-wsec="timer">
         <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Таймер</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин</div></div></div><video controls preload="none" playsinline poster="/video/w_timer.jpg" src="/video/w_timer.mp4"></video></div>
-        <h3>Таймер (сабатон) <span class="lock" data-need="timer">Lite</span></h3><p class="hint">Донаты добавляют время к эфиру. Сейчас: <b id="timerNow">—</b></p>
+        <h3>Таймер (сабатон) <span class="wb free">Бесплатно</span></h3><p class="hint">Донаты добавляют время к эфиру. Сейчас: <b id="timerNow">—</b></p>
         <div class="row"><div class="field"><label>Секунд за каждые 100 ₸</label><input type="number" id="tm_sec"></div><div class="field"><label>Тема</label><select id="tm_theme" data-themes></select></div></div>
         <button class="btn btn-ghost btn-sm" data-save="timer" style="margin-bottom:14px">Сохранить</button>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
