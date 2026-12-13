@@ -145,7 +145,7 @@ process.on('SIGTERM', flushAndExit); process.on('SIGINT', flushAndExit);
 
 // ---------- настройки по умолчанию ----------
 const INFO_STYLES = ['plate', 'plain', 'neon', 'gold', 'glass', 'outline', 'gradient', 'fire'];
-const TOP_STYLES = ['classic', 'glassneon', 'esports', 'darkgold', 'hud', 'vice', 'fire', 'cs2', 'legend', 'newyear', 'xmas'], TOP_FONTS = ['manrope', 'montserrat', 'unbounded', 'oswald', 'rubik', 'inter'];
+const TOP_STYLES = ['classic', 'glassneon', 'esports', 'darkgold', 'hud', 'vice', 'fire', 'cs2', 'legend', 'newyear', 'xmas', 'royal', 'volt', 'pixel'], TOP_FREE = ['classic', 'pixel'], TOP_FONTS = ['manrope', 'montserrat', 'unbounded', 'oswald', 'rubik', 'inter'];
 // стили цели сбора: первые три — бесплатно, остальные с тарифа Lite
 const GOAL_STYLES = ['classic', 'neon', 'battery', 'dream', 'water', 'ring', 'thermo', 'gold', 'minimal'], GOAL_FREE = ['classic', 'neon', 'battery', 'dream'];
 const DREAMS = ['pc', 'phone', 'car', 'house', 'travel', 'game', 'mic', 'mouse', 'headphones', 'event'];
@@ -340,9 +340,9 @@ function widgetState(u) {
   const p = effectivePlan(u);
   const lastDon = lastDonation(u, s);
   return {
-    nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, layout: ['money', 'coin'].includes(s.alerts.layout) ? 'classic' : p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
+    nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, layout: ['money', 'coin'].includes(s.alerts.layout) ? 'classic' : p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: TOP_FREE.includes(s.top.style) ? s.top.style : 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
     top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title },
-    timer: timerState(s), last: lastDon || null, last_locked: false, media: mediaQueue(u),
+    timer: timerState(s), last: p.shop ? (lastDon || null) : null, last_locked: !p.shop, media: mediaQueue(u),
     // реклама KZStream с промокодом стримера в ТОПе и цели: на Free всегда, на Lite/Pro — по желанию
     ad: { top: !p.shop || !!s.top.ad, goal: !p.shop || !!s.goal.ad, code: u.nick.toUpperCase(), off: PROMO_OFF, every: 35 },
   };
@@ -353,7 +353,7 @@ function mediaQueue(u) {
 }
 function pushStats(u) {
   const s = getSettings(u);
-  emit(u.id, 'stats', { top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title }, timer: timerState(s), media: mediaQueue(u), last: lastDonation(u, s), last_locked: false });
+  emit(u.id, 'stats', { top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title }, timer: timerState(s), media: mediaQueue(u), last: effectivePlan(u).shop ? lastDonation(u, s) : null, last_locked: !effectivePlan(u).shop });
 }
 
 // ---------- завершение доната ----------
@@ -370,6 +370,8 @@ function finalizeDonation(u, d, opts = {}) {
     const alias = Object.entries(s.nicks || {}).find(([k]) => k.toLowerCase() === d.sender.toLowerCase());
     if (alias && !d.name) name = alias[1];
   }
+  let renamed = '';
+  if (!d.name && d.sender && s.renames) { const rn = s.renames[String(d.sender).toLowerCase()]; if (rn) { renamed = d.sender; name = rn; } }
   name = clampStr(name, 32) || 'Аноним';
   // если в «сообщении» оказалось только имя отправителя — это не сообщение (не показываем и не озвучиваем)
   { const nm = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); if (d.message && (nm(d.message) === nm(d.sender) || nm(d.message) === nm(name))) d.message = ''; }
@@ -382,6 +384,7 @@ function finalizeDonation(u, d, opts = {}) {
     if (p.media === Infinity || used < p.media) media_status = 'queued';
   }
   q(`UPDATE donations SET status='done', name=?, message=?, done_at=?, media_status=? WHERE id=?`).run(name, message, now(), media_status, d.id);
+  if (renamed) q('UPDATE donations SET orig_name=? WHERE id=?').run(renamed, d.id);
 
   // таймер сабатона
   if (p.timer && s.timer.running && s.timer.sec_per_100 > 0) {
@@ -800,7 +803,7 @@ app.put('/api/settings', auth, (req, res) => {
     s.top.count = int(b.top.count, 1, 10, s.top.count);
     if (b.top.theme && THEMES.includes(b.top.theme)) s.top.theme = p.shop ? b.top.theme : 'default';
     // конструктор ТОПа: дизайн и шрифт — с тарифа Lite, остальное бесплатно
-    if (TOP_STYLES.includes(b.top.style)) { if (!p.shop && b.top.style !== 'classic') errors.push('Дизайны ТОПа доступны с тарифа Lite'); else s.top.style = b.top.style; }
+    if (TOP_STYLES.includes(b.top.style)) { if (!p.shop && !TOP_FREE.includes(b.top.style)) errors.push('Этот дизайн ТОПа доступен с тарифа Lite'); else s.top.style = b.top.style; }
     if (TOP_FONTS.includes(b.top.font)) { if (!p.shop && b.top.font !== 'manrope') errors.push('Шрифты ТОПа доступны с тарифа Lite'); else s.top.font = b.top.font; }
     if (b.top.title !== undefined) s.top.title = clampStr(b.top.title, 40);
     if (b.top.ad !== undefined) s.top.ad = !!b.top.ad;
@@ -955,6 +958,14 @@ app.post('/api/donations/rename', auth, (req, res) => {
   const old = d.name || '', nn = clampStr(String(req.body.name || '').replace(/\s+/g, ' ').trim(), 32);
   const rows = q('SELECT id, name, orig_name FROM donations WHERE user_id=? AND lower(name)=lower(?)').all(u.id, old);
   let n = 0;
+  { // запоминаем: следующие донаты от этого человека придут уже с новым именем
+    const st = getSettings(u); st.renames = st.renames || {};
+    const keys = new Set(rows.map(r => String(r.orig_name || r.name || '').toLowerCase()).filter(Boolean));
+    if (d.sender) keys.add(String(d.sender).toLowerCase());
+    for (const k of keys) { if (nn && nn.toLowerCase() !== k) st.renames[k] = nn; else delete st.renames[k]; }
+    const ks = Object.keys(st.renames); if (ks.length > 500) for (const k of ks.slice(0, ks.length - 500)) delete st.renames[k];
+    saveSettings(u, st);
+  }
   for (const r of rows) {
     const orig = r.orig_name || r.name;
     const target = nn || orig; // пустое имя — вернуть исходное
@@ -1383,6 +1394,7 @@ app.get('/api/w/:token/state', (req, res) => {
 app.get('/api/w/:token/today', (req, res) => {
   const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Неверный токен' });
 
+  if (!effectivePlan(u).shop) return res.json({ locked: true });
   const s = getSettings(u), tz = 5 * 3600e3, T = Date.now(), dayStart = Math.floor((T + tz) / 864e5) * 864e5 - tz;
   const tot = q(`SELECT COALESCE(SUM(amount),0) s, COUNT(*) c FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`).get(u.id, dayStart);
   const list = q(`SELECT id, name, amount, message, done_at FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=? ORDER BY done_at DESC LIMIT 50`).all(u.id, dayStart)

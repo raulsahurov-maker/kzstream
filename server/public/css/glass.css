@@ -77,3 +77,4 @@ table th{color:var(--dim)}
 @media (max-width:1180px){.nav-links{gap:16px!important;font-size:14px!important}}
 /* вместо «шаблонного» шрифта с завитками — везде спокойный Onest */
 [style*="Montserrat Alternates"]{font-family:Onest,Inter,system-ui,sans-serif!important}
+.field[hidden]{display:none!important}
