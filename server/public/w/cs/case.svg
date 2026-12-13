@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 240" width="340" height="240" ><defs>
+    <linearGradient id="csB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5368"/><stop offset="1" stop-color="#232838"/></linearGradient>
+    <pattern id="csH" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="28" fill="#ffcf4a"/><rect x="14" width="14" height="28" fill="#1b1e27"/></pattern></defs>
+    <rect x="4" y="30" width="332" height="206" rx="18" fill="url(#csB)"/><rect x="4" y="30" width="332" height="40" rx="18" fill="#5a6580"/>
+    <rect x="4" y="176" width="332" height="26" fill="url(#csH)"/><rect x="4" y="66" width="332" height="6" fill="rgba(0,0,0,.35)"/>
+    <rect x="120" y="0" width="100" height="44" rx="14" fill="none" stroke="#2a3040" stroke-width="12"/>
+    <rect x="130" y="92" width="80" height="62" rx="12" fill="#1b1e27" stroke="#ffcf4a" stroke-width="4"/>
+    <text x="170" y="134" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="900" font-size="30" fill="#ffcf4a">KZ</text>
+    <g fill="#8a93a8"><circle cx="26" cy="52" r="5"/><circle cx="314" cy="52" r="5"/><circle cx="26" cy="216" r="5"/><circle cx="314" cy="216" r="5"/></g></svg>

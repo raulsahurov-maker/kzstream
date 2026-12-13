@@ -136,10 +136,10 @@ function vidAmounts() {
 }
 // ---------- ✨ анимации алертов ----------
 const ANIMS = [
-  { id: 'gift', nm: 'Новогодний подарок', ds: 'Падает, трясётся, крышка с бантом слетает — внутри записка', e: '🎁', bg: 'linear-gradient(160deg,#1b2a4a,#0d1426)', sp: ['❄️', '✨', '❄️'] },
+  { id: 'gift', img: '/w/cs/gift.png', nm: 'Новогодний подарок', ds: 'Падает, трясётся, крышка с бантом слетает — внутри записка', e: '🎁', bg: 'linear-gradient(160deg,#1b2a4a,#0d1426)', sp: ['❄️', '✨', '❄️'] },
   { id: 'letter', nm: 'Письмо', ds: 'Конверт прилетает, печать отскакивает, письмо раскрывается', e: '💌', bg: 'linear-gradient(160deg,#3a1630,#1a0b18)', sp: ['💖', '💕', '✨'] },
   { id: 'chest', nm: 'Сундук с сокровищами', ds: 'Падает, гремит, открывается — лучи и фонтан монет', e: '🧰', bg: 'linear-gradient(160deg,#3a2508,#160d05)', sp: ['🪙', '💎', '🪙'] },
-  { id: 'case', nm: 'Кейс как в CS2', ds: 'Кейс открывается, лента крутится — выпадает донат зрителя', e: '🎰', bg: 'linear-gradient(160deg,#2a1f3a,#0d0b14)', sp: ['💎', '🔥', '⭐'] },
+  { id: 'case', img: '/w/cs/case.svg', nm: 'Кейс как в CS2', ds: 'Кейс открывается, лента крутится — выпадает донат зрителя', e: '🎰', bg: 'linear-gradient(160deg,#2a1f3a,#0d0b14)', sp: ['💎', '🔥', '⭐'] },
   { id: 'fireworks', nm: 'Салют', ds: 'Ракеты взрываются, загорается неоновая табличка', e: '🎆', bg: 'linear-gradient(160deg,#1a0f3a,#06040f)', sp: ['✨', '⭐', '💥'] },
 ];
 function anList() {
@@ -147,7 +147,7 @@ function anList() {
   $('#anOn').checked = !!ME.settings.alerts.anim_on;
   const cur = Object.fromEntries((ME.settings.alerts.anims || []).map(x => [x.id, x]));
   box.innerHTML = ANIMS.map((a, i) => { const c = cur[a.id], on = !!c, lock = !ME.plan.shop && i > 0 && !on;
-    return `<div class="anc ${on ? 'on' : ''}" data-an="${a.id}"><div class="anp" style="background:${a.bg}"><div class="e">${a.e}</div>${a.sp.map((x, k) => `<i class="s" style="font-style:normal;--x:${[-70, 60, 10][k]}px;--y:${[-40, -30, -55][k]}px;animation-delay:${k * .5}s">${x}</i>`).join('')}${lock ? '<span class="tg" style="position:absolute;top:8px;right:8px">🔒 Lite — все анимации</span>' : ''}</div>
+    return `<div class="anc ${on ? 'on' : ''}" data-an="${a.id}"><div class="anp" style="background:${a.bg}"><div class="e">${a.img ? `<img src="${a.img}" alt="" style="height:96px;max-width:200px;object-fit:contain;display:block">` : a.e}</div>${a.sp.map((x, k) => `<i class="s" style="font-style:normal;--x:${[-70, 60, 10][k]}px;--y:${[-40, -30, -55][k]}px;animation-delay:${k * .5}s">${x}</i>`).join('')}${lock ? '<span class="tg" style="position:absolute;top:8px;right:8px">🔒 Lite — все анимации</span>' : ''}</div>
       <div class="anb"><div class="ant"><div><b>${a.nm}</b><span>${a.ds}</span></div><label class="sw2"><input type="checkbox" ${on ? 'checked' : ''}><i></i></label></div>
         <div class="anr"><label class="vmin">от <input type="number" min="0" step="100" value="${on ? c.min || 0 : ''}" placeholder="0"> ₸</label><button type="button" class="btn btn-ghost btn-sm anshow">▶ Показать</button></div>
         <div class="anr"><select class="ansnd" title="Звук анимации"><option value="">🔔 Звук анимации (встроенный)</option><option value="none" ${on && c.sound === 'none' ? 'selected' : ''}>🔈 Без звука</option>${sndOpts(on ? c.sound : '')}</select></div></div></div>`; }).join('');
