@@ -9,7 +9,7 @@ const THEME_COLORS = { default: ['rgba(14,15,26,.9)', '#fff', '#ff3b5c', '#ff7a4
 const TOP_DESIGNS = [
   { id: 'xmas', name: '🎄 Новый год', desc: 'Камин и ёлка, гирлянда, снег', pv: `<div class="pv" style="background:linear-gradient(180deg,rgba(20,8,6,.3),rgba(20,8,6,.6)),url(/img/top/xmas.jpg) center/cover;border:1.5px solid #c9a24a;padding:0 6px 6px"><b style="display:block;margin:0 -6px 5px;padding:4px;background:#b3121f;color:#fff;font:400 10px Pacifico,cursive;text-align:center;border-bottom:2px solid #e8c56a">Топ донатеров</b><i style="display:block;height:9px;margin-bottom:3px;border-radius:4px;border:1px solid #fff;background:repeating-linear-gradient(135deg,#be1420 0 5px,#960a16 5px 10px)"></i><i style="display:block;height:9px;border-radius:4px;border:1px solid #fff;background:repeating-linear-gradient(135deg,#be1420 0 5px,#960a16 5px 10px)"></i></div>` },
   { id: 'newyear', name: 'New Year ❄️', desc: 'Падающий снег, шапка из снега', pv: `<div class="pv" style="background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 2px),radial-gradient(circle at 40% 85%,#fff 0 1px,transparent 2px),linear-gradient(180deg,#0a1630,#040a1a);background-size:37px 41px,53px 47px,61px 59px,100% 100%;padding:0 6px 6px;gap:4px"><b style="margin:0 -6px 2px;background:url(/w/ny/snow.jpg) center/cover;color:#123a73;text-shadow:0 0 6px #fff;font-weight:900;letter-spacing:.06em">ТОП ДНЯ</b><i style="background:rgba(120,90,20,.55);border:1px solid #ffe9a6;border-radius:6px;color:#fff">Әлихан <span style="color:#ffe48a">15 000 ₸</span></i><i style="background:rgba(30,62,120,.6);border:1px solid #e6f2ff;border-radius:6px;color:#fff">Dias <span style="color:#cfe9ff">8 500 ₸</span></i></div>` },
-  { id: 'legend', name: "LEGEND'S", desc: 'Раздельные плашки: золото, серебро, бронза', pv: `<div class="pv" style="background:transparent;padding:0;gap:3px;font-family:Oswald,sans-serif;text-transform:uppercase"><b style="background:linear-gradient(180deg,#3d8bff,#1d5fd8 45%,#0c3596);border:1.5px solid #9fd0ff;border-radius:3px;color:#fff3a6;text-shadow:0 1px 2px #0a1f5c;letter-spacing:.06em">LEGEND'S</b><i style="background:linear-gradient(180deg,#ffe680,#f2b81f 45%,#a86a05);border:1px solid #fff0a8;border-radius:2px;color:#fff;text-shadow:0 0 2px #111,0 1px 2px #111">R1DER_X <span>3 333 ₸</span></i><i style="background:linear-gradient(180deg,#f2f5fa,#b9c0cc 45%,#6b7382);border:1px solid #fff;border-radius:2px;color:#fff;text-shadow:0 0 2px #111,0 1px 2px #111">Бимухамед <span>2 800 ₸</span></i><i style="background:linear-gradient(180deg,#ffbf73,#e3812a 45%,#8f420c);border:1px solid #ffd6a3;border-radius:2px;color:#fff;text-shadow:0 0 2px #111,0 1px 2px #111">Аха <span>1 666 ₸</span></i><i style="background:linear-gradient(180deg,#404e70,#1c243a);border:1px solid rgba(190,210,255,.35);border-radius:2px;color:#fff;text-shadow:0 0 2px #111">Алихан <span>200 ₸</span></i></div>` },
+  { id: 'legend', name: "LEGEND'S", desc: 'Чёрные плашки, золотой лидер, жёлтые суммы', pv: `<div class="pv" style="background:transparent;padding:0;gap:3px;font-family:Oswald,sans-serif;text-transform:uppercase"><b style="background:linear-gradient(180deg,#16171c,#07080b);border:1.5px solid #b88a2a;border-radius:5px;color:#ffcf3a;text-shadow:0 0 6px rgba(255,190,40,.7);letter-spacing:.1em;text-align:center">ТОП ДНЯ</b><i style="background:linear-gradient(180deg,#ffe27a,#f6c02c 50%,#d99a10);border:1px solid #fff0b0;border-radius:4px;color:#16110a">Әлихан <span>15 000 ₸</span></i><i style="background:linear-gradient(180deg,#1a1b21,#090a0d);border:1px solid rgba(255,255,255,.14);border-radius:4px;color:#fff">Dias_kz <span style="color:#ffcf3a">8 500 ₸</span></i><i style="background:linear-gradient(180deg,#1a1b21,#090a0d);border:1px solid rgba(255,255,255,.14);border-radius:4px;color:#fff">Айгерім <span style="color:#ffcf3a">5 000 ₸</span></i></div>` },
   { id: 'cs2', name: 'CS2 · FACEIT', desc: 'Топ-1 = 10 лвл, топ-2 = 9…', pv: `<div class="pv" style="background:linear-gradient(115deg,#1b1d22 0 55%,#2a1c0c 55%);border:1.5px solid #ff8a00;padding:0 6px 6px"><b style="background:linear-gradient(115deg,transparent 0 70%,#fff 70% 72%,transparent 72%),linear-gradient(115deg,#d9d9db 0 40%,#ff8a00 55%);color:#14100a;font-style:italic;text-align:left;padding-left:8px;margin:0 -6px 4px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)">ТОП ДНЯ</b><i style="background:rgba(120,20,0,.85);border-left:3px solid #fe1f00;color:#fff;text-transform:uppercase"><svg viewBox="0 0 40 40" width="13" height="13" style="vertical-align:-2px;margin-right:3px"><circle cx="20" cy="20" r="19" fill="#1a1a1a"/><circle cx="20" cy="20" r="15" fill="none" stroke="#fe1f00" stroke-width="5" stroke-dasharray="70.7 999" transform="rotate(135 20 20)"/><text x="20" y="27" text-anchor="middle" font-weight="700" font-size="18" fill="#fe1f00">10</text></svg>Әлихан <span style="color:#ff5a3c">15 000 ₸</span></i><i style="background:rgba(40,42,48,.95);border-left:3px solid #ff8a00;color:#eee;text-transform:uppercase"><svg viewBox="0 0 40 40" width="13" height="13" style="vertical-align:-2px;margin-right:3px"><circle cx="20" cy="20" r="19" fill="#1a1a1a"/><circle cx="20" cy="20" r="15" fill="none" stroke="#ff6309" stroke-width="5" stroke-dasharray="63.6 999" transform="rotate(135 20 20)"/><text x="20" y="27" text-anchor="middle" font-weight="700" font-size="18" fill="#ff6309">9</text></svg>Dias <span style="color:#ffb100">8 500 ₸</span></i></div>` },
   { id: 'fire', name: 'Камин 🔥', desc: 'Живой огонь, искры', pv: `<div class="pv" style="background:linear-gradient(rgba(30,10,4,.9),rgba(30,10,4,.9)),repeating-linear-gradient(0deg,#5a2a18 0 8px,#2a120a 8px 9px);border:2px solid #6b3a22;position:relative;overflow:hidden"><b style="background:linear-gradient(#7a4524,#4a2512);color:#ffe2a8;border-radius:3px;font-size:10px;text-shadow:0 0 6px #ff9a2a;display:flex;align-items:center;justify-content:center;gap:4px"><img src="/img/top/flame.png" style="height:16px;margin:-4px 0">ТОП ДНЯ<img src="/img/top/flame.png" style="height:16px;margin:-4px 0"></b><i style="background:rgba(150,60,10,.9);border:1px solid #ffb547;box-shadow:0 0 6px #ff8a1f;color:#fff3c4;border-radius:4px"><img src="/img/top/crown.png" style="height:10px;vertical-align:-1px"> Әлихан <span style="color:#ffb547">15 000 ₸</span></i><i style="background:rgba(60,24,10,.85);border:1px solid rgba(255,140,50,.35);color:#ffe9c7;border-radius:4px">Dias <span style="color:#ffb547">8 500 ₸</span></i><u style="display:block;height:14px;margin:4px -8px -8px;background:radial-gradient(40% 100% at 50% 100%,#ffd23f,#ff6a1a 50%,transparent 75%),#1a0703;animation:pvf 1s ease-in-out infinite alternate"></u></div>` },
   { id: 'vice', name: 'Vice City (GTA 6)', desc: 'Неоновый закат, пальмы', pv: `<div class="pv" style="background:linear-gradient(#2a0a4a,#8b1d8f 55%,#ff6a6a 85%,#ffb35c);border:1.5px solid #ff7ac8"><b style="font-family:Oswald,sans-serif;font-style:italic;background:linear-gradient(#fff7a8,#ffc23a 50%,#ff3ea5);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:11px;filter:drop-shadow(0 1px 0 #ff3ea5)">ТОП ДНЯ</b><i style="background:rgba(60,14,60,.7);border:1px solid #ffd23f;box-shadow:0 0 5px #ffd23f;color:#ffd23f;border-radius:4px;font-style:italic">👑 ӘЛИХАН <span>15 000 ₸</span></i><i style="background:rgba(34,8,58,.7);border:1px solid #3ee8ff;box-shadow:0 0 5px #3ee8ff;color:#ff9be0;border-radius:4px;font-style:italic">DIAS_KZ <span style="color:#fff">8 500 ₸</span></i></div>` },
@@ -69,6 +69,15 @@ const VOICE_LIST = [
   ['daulet', 'Дәулет', 'мужской · қазақша'], ['aigul', 'Айгүл', 'женский · қазақша'],
   ['andrew', 'Эндрю', 'мужской, живой · лёгкий акцент'], ['brian', 'Брайан', 'мужской, спокойный · лёгкий акцент'],
   ['ava', 'Ава', 'женский, живой · лёгкий акцент'], ['emma', 'Эмма', 'женский, мягкий · лёгкий акцент'],
+  ['florian', 'Флориан', 'мужской · немецкий акцент'], ['seraphina', 'Серафина', 'женский · немецкий акцент'],
+  ['remy', 'Реми', 'мужской · французский акцент'], ['vivienne', 'Вивьен', 'женский · французский акцент'],
+  ['giuseppe', 'Джузеппе', 'мужской · итальянский акцент'], ['hyunsu', 'Хёнсу', 'мужской · корейский акцент'],
+  ['chipmunk', '🐿 Бурундук', 'смешной · писклявый, русский'], ['anime', '🌸 Аниме-тян', 'смешной · милый высокий, русский'],
+  ['kid', '👶 Малыш', 'смешной · детский, русский'], ['giant', '🗿 Великан', 'смешной · очень низкий, русский'],
+  ['villain', '😈 Злодей', 'смешной · зловещий, русский'], ['granny', '👵 Бабуля', 'смешной · медленный, русский'],
+  ['rapper', '⚡ Скороговорка', 'смешной · очень быстрый, русский'], ['robot', '🤖 Робот', 'смешной · механический, с акцентом'],
+  ['chipmunk_kk', '🐿 Бурундук', 'смешной · писклявый, қазақша'], ['giant_kk', '🗿 Алып', 'смешной · низкий, қазақша'],
+  ['kid_kk', '👶 Бала', 'смешной · детский, қазақша'],
 ];
 window.VOICE_LIST = VOICE_LIST; // и для озвучки чата TikTok
 let VOICESEL = 'dmitry', voiceAudio = null;
@@ -146,9 +155,10 @@ function anList() {
   const box = $('#anList'); if (!box) return;
   $('#anOn').checked = !!ME.settings.alerts.anim_on;
   const cur = Object.fromEntries((ME.settings.alerts.anims || []).map(x => [x.id, x]));
-  box.innerHTML = ANIMS.map((a, i) => { const c = cur[a.id], on = !!c, lock = !ME.plan.shop && i > 0 && !on;
-    return `<div class="anc ${on ? 'on' : ''}" data-an="${a.id}"><div class="anp" style="background:${a.bg}">${a.bgimg ? `<div class="anbg" style="background-image:url(${a.bgimg})"></div>` : `<div class="anglow"></div><div class="e"><img src="${a.img}" alt="" style="height:100px;max-width:210px;object-fit:contain;display:block"></div>`}${lock ? '<span style="position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.7);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700">🔒 Lite</span>' : ''}</div>
-      <div class="anb"><div class="ant"><div><b>${a.nm}</b><span>${a.ds}</span></div><label class="sw2"><input type="checkbox" ${on ? 'checked' : ''}><i></i></label></div>
+  const need = { gift: 'free', case: 'pro' }, okP = id => { const n = need[id] || 'lite'; return n === 'free' || (n === 'lite' && ME.plan.shop) || (n === 'pro' && ME.plan.id === 'pro'); };
+  box.innerHTML = ANIMS.map((a, i) => { const c = cur[a.id], on = !!c, lock = !okP(a.id), lockNm = (need[a.id] || 'lite') === 'pro' ? 'Pro' : 'Lite';
+    return `<div class="anc ${on ? 'on' : ''}" data-an="${a.id}"><div class="anp" style="background:${a.bg}">${a.bgimg ? `<div class="anbg" style="background-image:url(${a.bgimg})"></div>` : `<div class="anglow"></div><div class="e"><img src="${a.img}" alt="" style="height:100px;max-width:210px;object-fit:contain;display:block"></div>`}${lock ? `<span style="position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.7);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700">🔒 ${lockNm}</span>` : (need[a.id] === 'free' ? '<span style="position:absolute;top:8px;right:8px;z-index:2;background:#22c55e;color:#06210f;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800">Бесплатно</span>' : '')}</div>
+      <div class="anb"><div class="ant"><div><b>${a.nm}</b><span>${a.ds}</span></div><label class="sw2" ${lock ? `title="Доступно на тарифе ${lockNm}"` : ''}><input type="checkbox" ${on ? 'checked' : ''} ${lock ? 'disabled' : ''}><i></i></label></div>
         <div class="anr"><label class="vmin">от <input type="number" min="0" step="100" value="${on ? c.min || 0 : ''}" placeholder="0"> ₸</label><button type="button" class="btn btn-ghost btn-sm anshow">▶ Показать</button></div>
         <div class="anr"><select class="ansnd" title="Звук анимации"><option value="">🔔 Звук анимации (встроенный)</option><option value="none" ${on && c.sound === 'none' ? 'selected' : ''}>🔈 Без звука</option>${sndOpts(on ? c.sound : '')}</select></div></div></div>`; }).join('');
 }
@@ -157,14 +167,13 @@ const anRead = () => [...document.querySelectorAll('#anList .anc')].filter(r => 
 if (document.getElementById('anList')) {
   $('#anList').addEventListener('change', e => { const r = e.target.closest('.anc'); if (!r) return;
     if ((e.target.type === 'number' && e.target.value !== '') || e.target.classList.contains('ansnd')) r.querySelector('[type=checkbox]').checked = true;
-    if (!ME.plan.shop && r.querySelector('[type=checkbox]').checked) document.querySelectorAll('#anList .anc').forEach(o => { if (o !== r) { o.querySelector('[type=checkbox]').checked = false; o.classList.remove('on'); } });
     r.classList.toggle('on', r.querySelector('[type=checkbox]').checked); });
   $('#anList').addEventListener('click', e => { const b = e.target.closest('.anshow'); if (!b) return; const r = b.closest('.anc');
     const amt = Math.max(+r.querySelector('[type=number]').value || 0, 1000), msg = { kzDemo: { anim: r.dataset.an, anim_sound: r.querySelector('.ansnd').value, amount: amt } };
     anDemo(msg); });
   $('#anSave').addEventListener('click', () => { const an = anRead(), on = $('#anOn').checked;
     if (on && !an.length) return toast('Включите хотя бы одну анимацию', true);
-    saveAlerts({ anim_on: on, anims: ME.plan.shop ? an : an.slice(0, 1) }, on ? 'Сохранено ✓ Анимационные алерты включены' : 'Сохранено ✓'); });
+    saveAlerts({ anim_on: on, anims: an }, on ? 'Сохранено ✓ Анимационные алерты включены' : 'Сохранено ✓'); });
 }
 // окно-превью анимации: виджет алертов в рамке 16:9 поверх страницы
 function anDemo(msg) {
@@ -372,8 +381,11 @@ const val = (id, v) => { const el = $('#' + id); if (!el) return; if (v === unde
 // ---------- навигация ----------
 function route() {
   const id = (location.hash || '#home').slice(1);
-  $$('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + id));
-  if (!$('#p-' + id)) $('#p-home').classList.add('on');
+  // каждый виджет — отдельный пункт меню (#w-top, #w-goal …), все живут на странице «Виджеты»
+  const pg = id.startsWith('w-') ? 'widgets' : id;
+  if (pg === 'widgets' && window.kzWShow) kzWShow(id.startsWith('w-') ? id.slice(2) : 'links');
+  $$('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + pg));
+  if (!$('#p-' + pg)) $('#p-home').classList.add('on');
   $$('.menu a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
   $('aside').classList.remove('open');
   if (id === 'donations') loadDonations();
@@ -424,7 +436,8 @@ function render() {
   const need = { alerts: null, top: null, goal: null, roulette: 'roulette', media: 'media', info: 'info', timer: 'timer', lastdon: 'shop' };
   const badge = k => !need[k] ? '<span class="wb free">Бесплатно</span>' : `<span class="wb lite">Lite</span>`;
   $('#wlinks').innerHTML = Object.entries(ME.urls.widgets).filter(([k]) => names[k]).map(([k, u]) => { if (k === 'card') u += '&k=kaspi'; const locked = need[k] && !p[need[k]];
-    return `<div class="wlink ${locked ? 'locked' : ''}"><h4><span>${names[k]} ${badge(k)}</span>${locked ? '<a class="btn btn-ghost btn-sm" href="#billing">🔒 Подключить Lite</a>' : `<a class="btn btn-ghost btn-sm" href="${u}" target="_blank">Открыть ↗</a>`}</h4><div class="copy-row"><input readonly value="${u}" id="w_${k}"><button class="btn btn-ghost btn-sm" data-copy="w_${k}">Копировать</button></div></div>`; }).join('');
+    const cfg = { alerts: '#alerts', top: '#w-top', goal: '#w-goal', roulette: '#roulette', media: '#media', info: '#w-info', timer: '#w-timer', faceit: '#faceit', card: '#w-cards', lastdon: '#w-lastdon' }[k];
+    return `<div class="wlink ${locked ? 'locked' : ''}"><h4><span>${names[k]} ${badge(k)}</span><span style="display:flex;gap:6px">${cfg ? `<a class="btn btn-ghost btn-sm" href="${cfg}">⚙ Настроить</a>` : ''}${locked ? '<a class="btn btn-ghost btn-sm" href="#billing">🔒 Подключить Lite</a>' : `<a class="btn btn-ghost btn-sm" href="${u}" target="_blank">Открыть ↗</a>`}</span></h4><div class="copy-row"><input readonly value="${u}" id="w_${k}"><button class="btn btn-ghost btn-sm" data-copy="w_${k}">Копировать</button></div></div>`; }).join('');
   val('t_period', s.top.period); val('t_count', s.top.count); val('t_theme', s.top.theme);
   val('t_title', s.top.title); val('t_size', s.top.size); val('t_radius', s.top.radius); val('t_opacity', s.top.opacity);
   val('t_bg', s.top.bg || ''); val('t_bgall', !!s.top.bgall); TROW.row = s.top.row || ''; TROW.tx = s.top.rowtx || ''; topCustUi();
@@ -884,13 +897,13 @@ setInterval(sizePickers, 1500);
     if (!document.querySelector(`[data-wsec="${t}"]`)) t = 'links';
     bar.querySelectorAll('[data-wt]').forEach(b => b.classList.toggle('on', b.dataset.wt === t));
     document.querySelectorAll('[data-wsec]').forEach(el => el.classList.toggle('wh', el.dataset.wsec !== t));
-    try { localStorage.kzWTab = t; } catch { }
     // превью в скрытых разделах подстраиваются заново, когда раздел открыли
     setTimeout(() => { try { fitPreviews(); } catch { } document.querySelectorAll(`[data-wsec="${t}"] iframe`).forEach(f => { try { f.contentWindow.dispatchEvent(new Event('resize')); } catch { } }); }, 60);
   }
   bar.addEventListener('click', e => { const b = e.target.closest('[data-wt]'); if (b) { show(b.dataset.wt); bar.scrollIntoView({ block: 'nearest' }); } });
-  let t = 'links'; try { t = localStorage.kzWTab || 'links'; } catch { }
-  show(t);
+  const TITLES = { links: 'Все ссылки виджетов', top: 'ТОП дня', goal: 'Цель сбора', lastdon: 'Последний донат', info: 'Info-виджет', timer: 'Таймер', cards: 'Карточки: банки и соцсети' };
+  window.kzWShow = t => { show(t); const h = document.getElementById('wTitle'); if (h) h.textContent = TITLES[t] || TITLES.links; };
+  show('links');
 })();
 
 // вид плеера музыки: видео или плашка

@@ -90,6 +90,7 @@
   .up-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .hide{display:none!important}
   #pvSound.on{border-color:rgba(62,230,196,.5);color:#3ee6c4}
+  .wtabs[hidden]{display:none!important}
   .an-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
   .anc{border-radius:16px;border:2px solid var(--line);background:var(--bg2);overflow:hidden;display:flex;flex-direction:column;transition:.15s}
   .anc.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,59,92,.14)}
@@ -324,8 +325,14 @@ aside{display:flex;flex-direction:column}
     </div></div>
     <div class="sb-grp" data-g="widgets"><button class="sb-h" type="button"><span>🎨</span>Виджеты<i>▾</i></button><div class="sb-items">
       <a href="#alerts"><span>🔔</span>Алерты и озвучка</a>
-      <a href="#anims"><span>✨</span>Анимационные алерты<i class="mb" style="background:#ff3b5c;color:#fff">NEW</i></a>
-      <a href="#widgets"><span>🧩</span>Все виджеты</a>
+      <a href="#anims"><span>✨</span>Анимации алертов<i class="mb" style="background:#ff3b5c;color:#fff">NEW</i></a>
+      <a href="#w-top"><span>🏆</span>ТОП дня</a>
+      <a href="#w-goal"><span>🎯</span>Цель сбора</a>
+      <a href="#w-lastdon"><span>💬</span>Последний донат<i class="mb">Lite</i></a>
+      <a href="#w-info"><span>📰</span>Info-виджет<i class="mb">Lite</i></a>
+      <a href="#w-timer"><span>⏱</span>Таймер<i class="mb">Lite</i></a>
+      <a href="#w-cards"><span>🏦</span>Карточки банков</a>
+      <a href="#widgets"><span>🔗</span>Все ссылки виджетов</a>
       <a href="#roulette"><span>🎰</span>Рулетка<i class="mb">Lite</i></a>
       <a href="#media"><span>🎵</span>Музыка и видео<i class="mb">Lite</i></a>
     </div></div>
@@ -582,9 +589,9 @@ aside{display:flex;flex-direction:column}
 
   <!-- ВИДЖЕТЫ -->
   <section class="page" id="p-widgets">
-    <div class="top"><h1>Виджеты для TikTok Live Studio</h1></div>
-    <div class="card" style="margin-bottom:18px"><h3>Как добавить в TikTok Live Studio</h3><p class="hint" style="margin:0">Откройте TikTok Live Studio → «Добавить источник» → «Ссылка» (Link) → вставьте ссылку виджета → «Добавить». Растяните виджет на нужное место кадра. Алерты и рулетку лучше растянуть на весь экран, ТОП и цель сбора поставить сбоку. Перед эфиром отправьте тестовый донат на главной.</p></div>
-    <div class="wtabs" id="wtabs">
+    <div class="top"><h1 id="wTitle">Все ссылки виджетов</h1></div>
+    <div class="card" style="margin-bottom:18px" data-wsec="links"><h3>Как добавить в TikTok Live Studio</h3><p class="hint" style="margin:0">Откройте TikTok Live Studio → «Добавить источник» → «Ссылка» (Link) → вставьте ссылку виджета → «Добавить». Растяните виджет на нужное место кадра. Алерты и рулетку лучше растянуть на весь экран, ТОП и цель сбора поставить сбоку. Перед эфиром отправьте тестовый донат на главной.</p></div>
+    <div class="wtabs" id="wtabs" hidden>
       <button data-wt="links">🔗 Все ссылки</button><button data-wt="top">🏆 ТОП дня</button><button data-wt="goal">🎯 Цель сбора</button>
       <button data-wt="cards">🏦 Карточки: банки и соцсети</button><button data-wt="info">📰 Info-виджет</button><button data-wt="timer">⏱ Таймер</button><button data-wt="lastdon">💬 Последний донат <i class="mb" style="font-style:normal">Lite</i></button>
     </div>

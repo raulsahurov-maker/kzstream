@@ -152,9 +152,13 @@ const DREAMS = ['pc', 'phone', 'car', 'house', 'travel', 'game', 'mic', 'mouse',
 const GOAL_MAX = 2000000;
 // стили алертов: classic и meme (свои видео/гифки) — бесплатно, денежный дождь и монетка — с Lite
 const ANIM_IDS = ['gift', 'letter', 'chest', 'case', 'fireworks'];
+// новогодний подарок — бесплатно, кейс CS2 — Pro, остальные анимации — с Lite
+const ANIM_PLAN = { gift: 'free', letter: 'lite', chest: 'lite', fireworks: 'lite', case: 'pro' };
+const animOk = (id, p) => { const need = ANIM_PLAN[id] || 'lite'; return need === 'free' || (need === 'lite' && p.shop) || (need === 'pro' && p.id === 'pro'); };
 const ALERT_LAYOUTS = ['classic', 'meme', 'money', 'coin', 'card'], ALERT_FREE = ['classic', 'meme', 'card'];
 const CARD_FONTS = ['unbounded', 'manrope', 'montserrat', 'russo', 'rubik', 'comfortaa', 'oswald', 'lobster', 'caveat', 'pixel'];
 // голоса озвучки (Microsoft Neural — те же, что на FreeTTS). [голос, название, высота, скорость, язык для запасного варианта]
+// [голос Microsoft, название, высота (pitch), скорость (к базовой), язык]
 const VOICES = {
   dmitry: ['ru-RU-DmitryNeural', 'Дмитрий', '', '', 'ru'],
   svetlana: ['ru-RU-SvetlanaNeural', 'Светлана', '', '', 'ru'],
@@ -164,7 +168,39 @@ const VOICES = {
   emma: ['en-US-EmmaMultilingualNeural', 'Эмма', '', '', 'ru'],
   ava: ['en-US-AvaMultilingualNeural', 'Ава', '', '', 'ru'],
   brian: ['en-US-BrianMultilingualNeural', 'Брайан', '', '', 'ru'],
+  // с акцентом (многоязычные голоса говорят по-русски)
+  florian: ['de-DE-FlorianMultilingualNeural', 'Флориан', '', '', 'ru'],
+  seraphina: ['de-DE-SeraphinaMultilingualNeural', 'Серафина', '', '', 'ru'],
+  remy: ['fr-FR-RemyMultilingualNeural', 'Реми', '', '', 'ru'],
+  vivienne: ['fr-FR-VivienneMultilingualNeural', 'Вивьен', '', '', 'ru'],
+  giuseppe: ['it-IT-GiuseppeMultilingualNeural', 'Джузеппе', '', '', 'ru'],
+  hyunsu: ['ko-KR-HyunsuMultilingualNeural', 'Хёнсу', '', '', 'ru'],
+  // смешные (тот же движок, другая высота и темп)
+  chipmunk: ['ru-RU-SvetlanaNeural', 'Бурундук', '+55%', '+12%', 'ru'],
+  anime: ['ru-RU-SvetlanaNeural', 'Аниме-тян', '+30%', '+8%', 'ru'],
+  kid: ['ru-RU-DmitryNeural', 'Малыш', '+38%', '+6%', 'ru'],
+  giant: ['ru-RU-DmitryNeural', 'Великан', '-38%', '-12%', 'ru'],
+  villain: ['ru-RU-DmitryNeural', 'Злодей', '-26%', '-6%', 'ru'],
+  granny: ['ru-RU-SvetlanaNeural', 'Бабуля', '-14%', '-14%', 'ru'],
+  rapper: ['ru-RU-DmitryNeural', 'Скороговорка', '+4%', '+45%', 'ru'],
+  robot: ['en-US-BrianMultilingualNeural', 'Робот', '-20%', '+10%', 'ru'],
+  chipmunk_kk: ['kk-KZ-AigulNeural', 'Бурундук (қаз)', '+55%', '+12%', 'kk'],
+  giant_kk: ['kk-KZ-DauletNeural', 'Алып (қаз)', '-38%', '-12%', 'kk'],
+  kid_kk: ['kk-KZ-DauletNeural', 'Бала (қаз)', '+38%', '+6%', 'kk'],
 };
+// чуть быстрее «по умолчанию» — Microsoft читает слишком размеренно
+const TTS_BASE_RATE = '+12%';
+// русские слова, которые без «ё» читаются неправильно («четко» → «чётко»)
+const YO = 'ещё её чётко чёткий чёрт чёрный чёрная чёрное жёсткий жёстко лёгкий легко|лёгкий тёплый тёмный зелёный весёлый весёлая весело|весело идёт пойдёт придёт найдёт уйдёт зайдёт пошёл нашёл пришёл ушёл зашёл моё твоё своё моём твоём своём приём счёт счёта вперёд берёт живёт даёт поёт ждёт несёт везёт растёт ёлка ёлки ёлочка ёж ёпт ёмоё лёд мёд пёс тётя щёки звёзды звёздный учёба отчёт подъём объём заём полёт самолёт пулемёт вертолёт ребёнок ребёнка котёнок щенок|щенок всё-таки артём алёна алёша семён фёдор пётр лёша лёва тёма шёпот твёрдый твёрдо мёртвый орёл орёл озёра причём при_чём ничё чё нечё чётный жёлтый жёлтая жёлтое'.split(/\s+/).filter(w => !w.includes('|') && !w.includes('_'));
+const YO_MAP = new Map(YO.map(w => [w.replace(/ё/g, 'е'), w]));
+function ttsFix(text, lang) {
+  let t = String(text || '');
+  if (lang === 'ru') t = t.replace(/[А-Яа-яЁё-]+/g, w => { const r = YO_MAP.get(w.toLowerCase()); if (!r) return w; return w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r; });
+  // «)))» / «!!!!!» / «ааааааа» — не тянуть бесконечно
+  t = t.replace(/([!?.)(])\1{2,}/g, '$1').replace(/(\p{L})\1{3,}/gu, '$1$1$1');
+  return t;
+}
+
 const THEMES = ['default', 'neon', 'sunset', 'mint', 'royal', 'mono', 'candy', 'steppe', 'ice', 'gold'];
 function defaults(nick) {
   return {
@@ -376,7 +412,7 @@ function finalizeDonation(u, d, opts = {}) {
   // порогом «от N ₸»; донат меньше всех порогов — самая «младшая» анимация.
   let anim = '', animSound = '';
   if (!variation && s.alerts.anim_on) {
-    const all = (s.alerts.anims || []).filter(x => x && ANIM_IDS.includes(x.id));
+    const all = (s.alerts.anims || []).filter(x => x && ANIM_IDS.includes(x.id) && animOk(x.id, p));
     if (all.length) {
       const fit = all.filter(x => d.amount >= (+x.min || 0));
       const pool = fit.length ? fit : all, key = fit.length ? Math.max(...fit.map(x => +x.min || 0)) : Math.min(...all.map(x => +x.min || 0));
@@ -736,8 +772,9 @@ app.put('/api/settings', auth, (req, res) => {
       const seen = new Set();
       const an = a.anims.map(x => ({ id: String(x && x.id || ''), min: int(x && x.min, 0, 1e7, 0), sound: okS(clampStr(x && x.sound, 300)) }))
         .filter(x => ANIM_IDS.includes(x.id) && !seen.has(x.id) && seen.add(x.id));
-      if (!p.shop && an.length > 1) errors.push('На Free — 1 анимация алерта, с тарифа Lite — все. Оставлена первая');
-      A.anims = an.slice(0, p.shop ? ANIM_IDS.length : 1);
+      const bad = an.filter(x => !animOk(x.id, p));
+      if (bad.length) errors.push(bad.some(x => x.id === 'case') ? 'Кейс CS2 — на тарифе Pro, остальные анимации — с Lite. Бесплатно — новогодний подарок' : 'Эти анимации — с тарифа Lite. Бесплатно — новогодний подарок');
+      A.anims = an.filter(x => animOk(x.id, p));
     }
     if (Array.isArray(a.variations)) {
       if (!p.memes && a.variations.length) errors.push('Мем-алерты доступны на тарифе Pro');
@@ -1388,8 +1425,9 @@ async function edgeTtsOnce(text, voiceId, rate, pitchOverride, rateAdd) {
   const tts = new MsEdgeTTS();
   try {
     await tts.setMetadata(v[0], OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const opts = { rate: addPct(addPct(pct(rate), v[3]), rateAdd || '') };
-    if (pitchOverride || v[2]) opts.pitch = pitchOverride || v[2];
+    const opts = { rate: addPct(addPct(addPct(pct(rate), v[3]), TTS_BASE_RATE), rateAdd || '') };
+    const pitch = v[2] ? addPct(v[2], pitchOverride && v[2] ? '' : '') : pitchOverride;
+    if (pitch) opts.pitch = pitch;
     const { audioStream } = tts.toStream(text, opts);
     const chunks = [];
     await new Promise((resolve, reject) => {
@@ -1418,6 +1456,7 @@ async function ttsAudio(text, voiceId, rate) {
   const key = voiceId + '|' + rate + '|' + text;
   let buf = ttsCache.get(key);
   if (buf) return buf;
+  text = ttsFix(text, (VOICES[voiceId] || VOICES.dmitry)[4]);
   buf = await edgeTts(text, voiceId, rate).catch(e => { console.error('Edge TTS:', e.message); return null; });
   if (!buf) {
     const lang = (VOICES[voiceId] || VOICES.dmitry)[4];

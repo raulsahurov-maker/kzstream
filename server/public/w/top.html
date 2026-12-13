@@ -197,26 +197,23 @@
   .st-cs2 .empty{color:#ffb100;font-family:Oswald,sans-serif;text-transform:uppercase}
   /* ===== НОВЫЙ ГОД ===== */
   .snow{display:none}
-  /* ===== LEGEND'S: раздельные плашки, золото/серебро/бронза ===== */
-  .st-legend{--glow:rgba(255,210,63,.45)}
+  /* ===== LEGEND'S: чёрные раздельные плашки, 1-е место — золото, суммы — жёлтые ===== */
+  .st-legend{--glow:rgba(255,200,60,.45)}
   .st-legend .box{padding:0;background:none}
-  .st-legend .hd{margin:0 0 5px;padding:.32em .6em;font-family:Oswald,sans-serif !important;font-weight:700;font-size:calc(var(--fs)*1.25);letter-spacing:.06em;color:#fff3a6;text-align:center;
-    background:linear-gradient(180deg,#3d8bff 0%,#1d5fd8 45%,#0c3596 100%);border:2px solid #9fd0ff;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 10px rgba(0,0,0,.45);
-    text-shadow:-1px -1px 0 #0a1f5c,1px -1px 0 #0a1f5c,-1px 1px 0 #0a1f5c,1px 1px 0 #0a1f5c,0 2px 4px rgba(0,0,0,.6)}
-  .st-legend .list{gap:4px}
-  .st-legend .row{padding:.34em .65em;border-radius:3px;border:1px solid rgba(190,210,255,.35);background:linear-gradient(180deg,rgba(64,78,112,var(--o)),rgba(28,36,58,var(--o)));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.4);
-    font-family:Oswald,sans-serif !important;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#fff;font-size:calc(var(--fs)*1.08);
-    text-shadow:-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111,1px 1px 0 #111,0 2px 3px rgba(0,0,0,.7)}
-  .st-legend .row .nm,.st-legend .row .sm{color:#fff !important;-webkit-text-fill-color:#fff}
-  .st-legend .row{text-shadow:0 1px 0 rgba(0,0,0,.55),0 0 1px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.45) !important}
-  .st-legend .row .sm{font-weight:700}
+  .st-legend .hd{margin:0 0 8px;padding:.34em .6em;font-family:Oswald,sans-serif !important;font-weight:700;font-size:calc(var(--fs)*1.55);letter-spacing:.12em;text-align:center;text-transform:uppercase;
+    color:#ffcf3a;background:linear-gradient(180deg,#16171c,#07080b);border:2px solid #b88a2a;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,214,110,.12),0 6px 18px rgba(0,0,0,.55);
+    text-shadow:0 0 10px rgba(255,190,40,.65),0 0 22px rgba(255,170,20,.35)}
+  .st-legend .list{gap:7px}
+  .st-legend .row{display:flex;justify-content:space-between;align-items:center;padding:.42em .7em;border-radius:10px;border:1px solid rgba(255,255,255,.12);
+    background:linear-gradient(180deg,rgba(26,27,33,var(--o)),rgba(9,10,13,var(--o)));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.45);
+    font-family:Oswald,sans-serif !important;font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:calc(var(--fs)*1.2);text-shadow:none !important}
+  .st-legend .row .nm{color:#fff !important;-webkit-text-fill-color:#fff}
+  .st-legend .row .sm{color:#ffcf3a !important;-webkit-text-fill-color:#ffcf3a;font-weight:700}
   .st-legend .pos{display:none}
-  .st-legend .row:nth-child(1){background:linear-gradient(180deg,#ffe680 0%,#f2b81f 45%,#a86a05 100%);border-color:#fff0a8}
-  .st-legend .row:nth-child(2){background:linear-gradient(180deg,#f2f5fa 0%,#b9c0cc 45%,#6b7382 100%);border-color:#ffffff}
-  .st-legend .row:nth-child(3){background:linear-gradient(180deg,#ffbf73 0%,#e3812a 45%,#8f420c 100%);border-color:#ffd6a3}
-  .st-legend .row:nth-child(-n+3) .sm{color:#fff}
+  .st-legend .row:nth-child(1){background:linear-gradient(180deg,#ffe27a 0%,#f6c02c 50%,#d99a10 100%);border-color:#fff0b0;box-shadow:0 0 18px rgba(255,200,50,.35),0 4px 12px rgba(0,0,0,.45)}
+  .st-legend .row:nth-child(1) .nm,.st-legend .row:nth-child(1) .sm{color:#16110a !important;-webkit-text-fill-color:#16110a}
   .st-legend .row.first{transform:none;margin:0}
-  .st-legend .empty{font-family:Oswald,sans-serif;text-transform:uppercase;color:#fff3a6}
+  .st-legend .empty{font-family:Oswald,sans-serif;text-transform:uppercase;color:#ffcf3a}
   /* ===== NEW YEAR: падающий снег (видео с прозрачностью) + шапка из снега ===== */
   .nyv{display:none}
   .st-newyear{--glow:rgba(170,215,255,.5)}
