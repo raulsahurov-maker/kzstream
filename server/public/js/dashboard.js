@@ -77,6 +77,9 @@ const VOICE_LIST = [
   ['chipmunk_kk', '🐿 Бурундук', 'смешной · писклявый, қазақша'], ['giant_kk', '🗿 Алып', 'смешной · низкий, қазақша'],
   ['kid_kk', '👶 Бала', 'смешной · детский, қазақша'],
 ];
+const VFX_D = { _: [1.1, true], chipmunk: [1.5, false], anime: [1.22, false], kid: [1.3, false], giant: [0.74, false], villain: [0.84, false], granny: [0.86, false], rapper: [1.6, true], robot: [0.92, false], chipmunk_kk: [1.5, false], giant_kk: [0.74, false], kid_kk: [1.3, false] };
+function vfxD(a, v, r) { const f = VFX_D[v] || VFX_D._; try { a.preservesPitch = f[1]; a.playbackRate = Math.max(.5, Math.min(3, f[0] * (r || 1))); } catch { } return a; }
+window.vfxD = vfxD;
 window.VOICE_LIST = VOICE_LIST; // и для озвучки чата TikTok
 let VOICESEL = 'dmitry', voiceAudio = null;
 function voicePicker() {
@@ -559,7 +562,7 @@ $('#i_modeBox').addEventListener('click', e => { const b = e.target.closest('[da
 ['i_tstyle', 'i_font', 'i_align'].forEach(id => $('#' + id).addEventListener('change', () => postInfo()));
 function postInfo() { try { $('#infoFrame').contentWindow.postMessage({ kzInfo: collectors.info().info }, location.origin); } catch { } }
 ['input', 'change', 'click'].forEach(ev => $('.infocfg').addEventListener(ev, () => setTimeout(postInfo, 50)));
-$('#tVoicePlay').onclick = () => { try { voiceAudio?.pause(); } catch { } voiceAudio = new Audio('/api/tts/sample?voice=' + val('tVoice')); voiceAudio.play().catch(() => toast('Не удалось воспроизвести', true)); };
+$('#tVoicePlay').onclick = () => { try { voiceAudio?.pause(); } catch { } voiceAudio = new Audio('/api/tts/sample?voice=' + val('tVoice')); vfxD(voiceAudio, val('tVoice')); voiceAudio.play().catch(() => toast('Не удалось воспроизвести', true)); };
 $('#asGrid').onclick = e => { const c = e.target.closest('.as'); if (!c) return; const st = ALERT_STYLES.find(x => x.id === c.dataset.as);
   if (!st.free && !ME.plan.shop) return toast('«' + st.name + '» — с тарифа Lite. Раздел «Тариф»', true);
   if (st.id === 'card') { saveAlerts({ layout: 'card', card: ACARD || { ...ACARD_DEF, ...(ME.settings.alerts.card || {}) } }, 'Карточка с фото включена — настройте её ниже 👇'); setTimeout(() => $('#cardCfg').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); return; }
@@ -638,7 +641,7 @@ $('#goalTest').onclick = () => { const a = [500, 1000, 2000, 5000, 10000][Math.f
 // голоса: выбор и прослушивание
 $('#a_voices').onclick = e => {
   const pl = e.target.closest('[data-play]');
-  if (pl) { e.stopPropagation(); try { voiceAudio?.pause(); } catch { } pl.textContent = '…'; voiceAudio = new Audio('/api/tts/sample?voice=' + pl.dataset.play); voiceAudio.onended = voiceAudio.onerror = () => { pl.textContent = '▶'; }; voiceAudio.onplaying = () => { pl.textContent = '■'; }; voiceAudio.play().catch(() => { pl.textContent = '▶'; toast('Не удалось воспроизвести', true); }); return; }
+  if (pl) { e.stopPropagation(); try { voiceAudio?.pause(); } catch { } pl.textContent = '…'; voiceAudio = new Audio('/api/tts/sample?voice=' + pl.dataset.play); vfxD(voiceAudio, pl.dataset.play, +val('a_tts_rate') || 1); voiceAudio.onended = voiceAudio.onerror = () => { pl.textContent = '▶'; }; voiceAudio.onplaying = () => { pl.textContent = '■'; }; voiceAudio.play().catch(() => { pl.textContent = '▶'; toast('Не удалось воспроизвести', true); }); return; }
   const v = e.target.closest('.vc'); if (!v) return;
   if (!ME.plan.tts && v.dataset.v !== 'dmitry') return toast('Озвучка и выбор голоса — с тарифа Lite. Прослушать можно кнопкой ▶', true);
   VOICESEL = v.dataset.v; voicePicker(); toast('Голос выбран — нажмите «Сохранить» вверху страницы');

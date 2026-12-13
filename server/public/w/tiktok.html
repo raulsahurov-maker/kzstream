@@ -40,7 +40,7 @@
   }
   function talk() {
     const it = sq.shift(); if (!it) { speaking = false; return; } speaking = true;
-    const a = new Audio('/api/tts?t=' + encodeURIComponent(KZ.token) + '&text=' + encodeURIComponent(it.text) + (it.voice ? '&voice=' + encodeURIComponent(it.voice) : ''));
+    const a = new Audio('/api/tts?t=' + encodeURIComponent(KZ.token) + '&text=' + encodeURIComponent(it.text) + (it.voice ? '&voice=' + encodeURIComponent(it.voice) : '')); kzVfx(a, it.voice || 'dmitry');
     a.volume = Math.min(1, (it.vol ?? 90) / 100);
     const done = () => { clearTimeout(a._t); setTimeout(talk, 250); };
     a.onended = done; a.onerror = done; a._t = setTimeout(done, 20000);

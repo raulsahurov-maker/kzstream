@@ -65,7 +65,7 @@
     const p = e.target.closest('[data-ev] [data-play]'); if (p) { const x = p.closest('[data-ev]'); KZSfx.play(x.querySelector('[data-f=sound]').value, x.querySelector('[data-f=vol]').value); return; }
     const t = e.target.closest('[data-ev] [data-test]'); if (t) { await req('/api/tiktok', 'PUT', collect()).catch(() => { }); await req('/api/tiktok/test', 'POST', { type: t.closest('[data-ev]').dataset.ev }); toast('Отправил тестовое событие в виджет — звук сыграет в TikTok Live Studio'); return; }
   });
-  let smp; $('#ttsPlay').onclick = () => { try { smp && smp.pause(); smp = new Audio('/api/tts/sample?voice=' + $('#tts_voice').value); smp.volume = +$('#tts_vol').value / 100; smp.play(); } catch { } };
+  let smp; $('#ttsPlay').onclick = () => { try { smp && smp.pause(); smp = new Audio('/api/tts/sample?voice=' + $('#tts_voice').value); if (window.vfxD) vfxD(smp, $('#tts_voice').value); smp.volume = +$('#tts_vol').value / 100; smp.play(); } catch { } };
   $('#chatTest').onclick = async () => { try { await req('/api/tiktok', 'PUT', collect()); await req('/api/tiktok/chat/test', 'POST'); toast($('#tts_on').checked ? 'Отправил тестовое сообщение чата — голос прочитает его в виджете' : 'Озвучка выключена главным выключателем', !$('#tts_on').checked); } catch (e) { toast(e.message, true); } };
   $('#lkTest').onclick = () => req('/api/tiktok/likes/test', 'POST').then(() => toast('Отправил тестовые лайки в виджет'));
   $('#lkReset').onclick = () => req('/api/tiktok/likes/reset', 'POST').then(() => toast('Топ лайкеров сброшен'));

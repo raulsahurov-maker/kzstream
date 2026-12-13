@@ -185,7 +185,7 @@ const VOICES = {
   kid_kk: ['kk-KZ-DauletNeural', 'Бала (қаз)', '+38%', '+6%', 'kk'],
 };
 // чуть быстрее «по умолчанию» — Microsoft читает слишком размеренно
-const TTS_BASE_RATE = '+12%';
+const TTS_BASE_RATE = '+0%'; // ускорение теперь в плеере (KZ.vfx), не в синтезе
 // русские слова, которые без «ё» читаются неправильно («четко» → «чётко»)
 const YO = 'ещё её чётко чёткий чёрт чёрный чёрная чёрное жёсткий жёстко лёгкий легко|лёгкий тёплый тёмный зелёный весёлый весёлая весело|весело идёт пойдёт придёт найдёт уйдёт зайдёт пошёл нашёл пришёл ушёл зашёл моё твоё своё моём твоём своём приём счёт счёта вперёд берёт живёт даёт поёт ждёт несёт везёт растёт ёлка ёлки ёлочка ёж ёпт ёмоё лёд мёд пёс тётя щёки звёзды звёздный учёба отчёт подъём объём заём полёт самолёт пулемёт вертолёт ребёнок ребёнка котёнок щенок|щенок всё-таки артём алёна алёша семён фёдор пётр лёша лёва тёма шёпот твёрдый твёрдо мёртвый орёл орёл озёра причём при_чём ничё чё нечё чётный жёлтый жёлтая жёлтое'.split(/\s+/).filter(w => !w.includes('|') && !w.includes('_'));
 const YO_MAP = new Map(YO.map(w => [w.replace(/ё/g, 'е'), w]));
@@ -1411,8 +1411,11 @@ function addPct(a, b) { const v = (parseInt(a) || 0) + (parseInt(b) || 0); retur
 // запасной голос того же языка и пола — если у Microsoft «залип» конкретный голос, лучше похожий голос, чем робот Google
 const TTS_ALT = { 'ru-RU-DmitryNeural': 'en-US-BrianMultilingualNeural', 'ru-RU-SvetlanaNeural': 'en-US-AvaMultilingualNeural', 'kk-KZ-DauletNeural': 'kk-KZ-AigulNeural', 'kk-KZ-AigulNeural': 'kk-KZ-DauletNeural' };
 async function edgeTts(text, voiceId, rate) {
-  // 1–2: как задано; 3: без своей высоты/темпа голоса; 4: ещё и без ускорения; 5: похожий голос
-  const tries = [{}, {}, { plain: true }, { plain: true, noBase: true }, { alt: true }];
+  // Microsoft сейчас часто обрывает синтез, если менять высоту/темп (prosody), особенно у русских голосов.
+  // Поэтому синтезируем «чистый» голос, а скорость и смешные эффекты (бурундук, великан…) делает сам плеер
+  // в виджете — playbackRate (см. KZ.vfx в /w/widget.js). Если голос «залип» — похожий голос того же языка.
+  const tries = [{ plain: true, noBase: true }, { plain: true, noBase: true }, { alt: true, plain: true, noBase: true }];
+  rate = 1;
   let err;
   for (const o of tries) {
     try { return await edgeTtsOnce(text, voiceId, rate, o); } catch (e) { err = e; await new Promise(r => setTimeout(r, 300)); }
@@ -1468,7 +1471,7 @@ app.get('/api/tts/status', async (req, res) => {
 });
 const ttsCache = new Map();
 async function ttsAudio(text, voiceId, rate) {
-  const key = voiceId + '|' + rate + '|' + text;
+  rate = 1; const key = voiceId + '|' + text;
   let buf = ttsCache.get(key);
   if (buf) return buf;
   text = ttsFix(text, (VOICES[voiceId] || VOICES.dmitry)[4]);

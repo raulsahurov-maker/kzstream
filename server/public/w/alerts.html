@@ -77,10 +77,10 @@
   on('skip', d => { if (d && d.all && busy) aborted = true; if (skipFn) skipFn(); });
 
   function wait(ms) { if (aborted) return Promise.resolve(); return new Promise(r => { const t = setTimeout(r, ms); skipFn = () => { clearTimeout(t); r(); }; }); }
-  function playAudio(src, vol) {
+  function playAudio(src, vol, fx) {
     if (aborted) return Promise.resolve();
     return new Promise(res => {
-      const a = new Audio(src); a.volume = vol ?? S.volume; a.muted = MUTE;
+      const a = new Audio(src); a.volume = vol ?? S.volume; a.muted = MUTE; if (fx) kzVfx(a, fx[0], fx[1]);
       const done = () => { skipFn = null; res(); };
       a.onended = done; a.onerror = () => res('error');
       skipFn = () => { a.pause(); done(); };
@@ -105,7 +105,8 @@
   async function speak(text, voice) {
     for (const c of chunks(text)) {
       if (aborted) return;
-      const r = await playAudio(`/api/tts?t=${encodeURIComponent(token)}&voice=${voice || S.tts_voice || 'dmitry'}&rate=${S.tts_rate || 1}&text=${encodeURIComponent(c)}`);
+      const vv = voice || S.tts_voice || 'dmitry';
+      const r = await playAudio(`/api/tts?t=${encodeURIComponent(token)}&voice=${vv}&text=${encodeURIComponent(c)}`, undefined, [vv, S.tts_rate || 1]);
       if (r === 'error') { await speakBrowser(c); }
       if (r === 'blocked') return;
     }
