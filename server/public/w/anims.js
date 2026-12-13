@@ -315,7 +315,7 @@
     // 🎰 Кейс: кейс падает и открывается, лента предметов крутится и останавливается на донате зрителя
     async case(root, d, h, snd) {
       const I = n => `<img src="/w/cs/${n}.png" alt="">`;
-      const T = [[0, '#4b69ff', 'Армейское', [I('deagle')]], [500, '#8847ff', 'Запрещённое', [I('deagle')]], [1000, '#d32ce6', 'Засекреченное', [I('m9')]], [5000, '#eb4b4b', 'Тайное', [I('m9'), I('butterfly')]], [20000, '#e4ae39', '★ Редкий предмет', [I('butterfly')]]];
+      const T = [[0, '#4b69ff', 'Армейское', [I('glock')]], [500, '#8847ff', 'Запрещённое', [I('deagle'), I('glock')]], [1000, '#d32ce6', 'Засекреченное', [I('awp'), I('deagle')]], [5000, '#eb4b4b', 'Тайное', [I('m9'), I('awp')]], [20000, '#e4ae39', '★ Редкий предмет', [I('butterfly')]]];
       const tierOf = a => { let t = T[0]; for (const x of T) if (a >= x[0]) t = x; return t; };
       const W = tierOf(d.amount), rc = W[1];
       const fill = () => { const r = Math.random(), t = r < .55 ? T[0] : r < .8 ? T[1] : r < .93 ? T[2] : r < .985 ? T[3] : T[4];
