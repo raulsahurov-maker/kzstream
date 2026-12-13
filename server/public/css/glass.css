@@ -1,0 +1,79 @@
+/* KZStream — «стеклянная» тема. Подключается последней и мягко перекрывает старые стили.
+   Идея: живой фон из размытых цветовых пятен + лёгкое зерно, поверх — матовые стеклянные панели.
+   Меньше «неоновых» градиентов и свечений, спокойная типографика. */
+:root{
+  --bg:#0b0d16; --bg2:rgba(255,255,255,.045); --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.11); --text:#f2f3f7; --muted:#a3a8bb; --dim:#7c8298;
+  --accent:#ff4d5e; --accent2:#ff8a4c; --grad:linear-gradient(135deg,#ff4d5e,#ff7a52);
+  --glass:rgba(255,255,255,.055); --glass-hi:rgba(255,255,255,.14); --blur:18px;
+}
+html{background:#0b0d16}
+body{background:transparent!important;font-family:Onest,Inter,system-ui,sans-serif}
+/* фон: три мягких пятна, неподвижны при прокрутке */
+body::before{content:"";position:fixed;inset:-10vmax;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(38vmax 32vmax at 12% 8%,rgba(255,77,94,.30),transparent 70%),
+    radial-gradient(34vmax 30vmax at 88% 18%,rgba(72,120,255,.24),transparent 70%),
+    radial-gradient(40vmax 34vmax at 70% 92%,rgba(40,200,170,.20),transparent 70%),
+    radial-gradient(30vmax 28vmax at 18% 85%,rgba(255,170,60,.14),transparent 70%),
+    #0b0d16;
+  filter:saturate(115%)}
+/* зерно — чтобы стекло выглядело «настоящим», а не пластиковым */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* типографика: спокойнее, без «шаблонного» шрифта с завитками */
+h1,h2,h3,h4,.top h1,.sec-head h2,.hero h1{font-family:Onest,Inter,system-ui,sans-serif!important;font-weight:700;letter-spacing:-.025em}
+.hero h1{font-weight:800;letter-spacing:-.035em}
+.logo{font-family:Onest,Inter,sans-serif!important;font-weight:800;letter-spacing:-.03em}
+.stat b,.tr-i b,.side-plan b,.price,.step::before{font-family:Onest,Inter,sans-serif!important}
+.eyebrow{letter-spacing:.08em;color:#ff8f9a}
+.grad-text{background:none!important;-webkit-text-fill-color:currentColor;color:#ff6b78!important}
+
+/* стеклянные панели */
+.card,.feat,.step,.stat,.plan,.obs,.trust,.wlink,.as,.va,.anc,.vc,.side-plan,.platform,.guide,.vip,.qa,.faq-item,
+.al-mode button,.al-modal .in,.ma,.tier,.box-glass{
+  background:var(--glass)!important;
+  border:1px solid var(--line)!important;
+  backdrop-filter:blur(var(--blur)) saturate(140%);-webkit-backdrop-filter:blur(var(--blur)) saturate(140%);
+  box-shadow:inset 0 1px 0 var(--glass-hi),0 10px 30px rgba(0,0,0,.25)!important}
+.card{border-radius:20px}
+.feat::after,.hero::before,.hero::after,.grid-bg{display:none!important}
+.feat:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.2)!important}
+.as.on,.va.on,.anc.on,.vc.on,.al-mode button.on{border-color:rgba(255,77,94,.7)!important;box-shadow:inset 0 1px 0 var(--glass-hi),0 0 0 3px rgba(255,77,94,.14),0 10px 30px rgba(0,0,0,.25)!important}
+
+/* шапка сайта и боковое меню кабинета — тоже стекло */
+header.scrolled{background:rgba(14,16,26,.55)!important;backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border-color:var(--line)!important}
+aside{background:rgba(14,16,26,.45)!important;backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-right:1px solid var(--line)!important}
+.menu a.on{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.menu a.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--accent)}
+.menu a{position:relative}
+.savebar{background:rgba(11,13,22,.55)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px}
+
+/* кнопки: плоские, без «неонового» свечения */
+.btn-primary{background:var(--accent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 18px rgba(255,77,94,.25)!important}
+.btn-primary:hover:not(:disabled){background:#ff5f6e!important;transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.06)!important;border:1px solid var(--line)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)!important}
+.logo-mark{background:var(--accent)!important;box-shadow:none!important}
+
+/* поля ввода */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{
+  background:rgba(0,0,0,.22)!important;border:1px solid var(--line)!important;border-radius:11px}
+input:focus,select:focus,textarea:focus{border-color:rgba(255,77,94,.7)!important;box-shadow:0 0 0 3px rgba(255,77,94,.12)}
+select option{background:#151826;color:var(--text)}
+
+.toast{background:rgba(20,22,34,.75)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+table th{color:var(--dim)}
+.pill{background:rgba(255,255,255,.06)!important;border-color:var(--line)!important;color:#d9dcea!important}
+.pill i{background:#3ee6a0!important;box-shadow:none!important}
+
+/* слабые устройства: без размытия, просто полупрозрачно */
+@media (prefers-reduced-transparency:reduce){
+  .card,.feat,.step,.stat,.plan,aside,header.scrolled{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,22,34,.92)!important}
+}
+.nav-links{gap:24px!important;white-space:nowrap}
+.nav-links a{white-space:nowrap}
+@media (max-width:1180px){.nav-links{gap:16px!important;font-size:14px!important}}
+/* вместо «шаблонного» шрифта с завитками — везде спокойный Onest */
+[style*="Montserrat Alternates"]{font-family:Onest,Inter,system-ui,sans-serif!important}

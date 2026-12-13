@@ -809,7 +809,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-iwdo
 try { const m = localStorage.kzIwM; if (m && m !== 'sc') setTimeout(() => document.querySelector(`#iwMethods [data-iw="${m}"]`)?.click(), 0); } catch { }
 setInterval(() => { if ($('#p-devices')?.classList.contains('on') || document.querySelector('#p-devices:not([hidden])')?.offsetParent) iwLoad(); }, 8000);
 $('#devTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#devTabs button').forEach(x => x.classList.toggle('on', x === b)); $$('[data-dp]').forEach(p => p.style.display = p.dataset.dp === b.dataset.d ? '' : 'none'); };
-$('#resetToken').onclick = async () => { if (!confirmBox()) return; await api('/api/token/reset', { method: 'POST' }); await load(); toast('Ссылка изменена. Обновите её в приложении и в TikTok Live Studio'); };
+$('#resetToken').onclick = async () => { if (!confirmBox()) return; await api('/api/token/reset', { method: 'POST' }); await load(); toast('Ссылка изменена. Обновите её в приложении и в OBS / TikTok LIVE Studio'); };
 function confirmBox() { const b = $('#resetToken'); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Сменить'; return true; } b.dataset.sure = 1; b.textContent = 'Точно? Нажмите ещё раз'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Сменить'; }, 4000); return false; }
 
 // ---------- файлы ----------
@@ -912,7 +912,7 @@ function sizePickers() {
     const sel = document.createElement('select'); sel.className = 'sz-pick'; sel.title = 'Размер виджета';
     sel.innerHTML = SIZES.map(v => `<option value="${v}" ${v === saved ? 'selected' : ''}>${v}%</option>`).join('');
     const apply = () => { const v = +sel.value, base = inp.value.replace(/&s=\d+/, ''); inp.value = v === 100 ? base : base + '&s=' + v; try { localStorage['kzSz_' + inp.id] = v; } catch { } };
-    sel.onchange = () => { apply(); toast(`Размер ${sel.value}% — скопируйте ссылку заново и вставьте в TikTok Live Studio`); };
+    sel.onchange = () => { apply(); toast(`Размер ${sel.value}% — скопируйте ссылку заново и вставьте в OBS / TikTok LIVE Studio`); };
     inp.after(sel); apply();
   });
 }
