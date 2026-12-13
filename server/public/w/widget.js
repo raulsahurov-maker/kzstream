@@ -35,6 +35,41 @@ window.KZ_VFX = {
   chipmunk_kk: [1.5, false], giant_kk: [0.74, false], kid_kk: [1.3, false],
 };
 window.kzVfx = (a, voice, userRate) => { const f = KZ_VFX[voice] || KZ_VFX._; try { a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = f[1]; a.playbackRate = Math.max(.5, Math.min(3, f[0] * (+userRate || 1))); } catch { } return a; };
+// реклама KZStream с промокодом стримера (ТОП дня, цель сбора): плашка поверх виджета на 8 сек каждые N сек
+window.kzAd = (() => {
+  let data = null, onFn = () => false, el = null, timer = null, hideT = null;
+  function css() {
+    if (document.getElementById('kzAdCss')) return;
+    const st = document.createElement('style'); st.id = 'kzAdCss';
+    st.textContent = `.kzad{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .45s}
+.kzad.on{opacity:1}
+.kzad .b{display:flex;align-items:center;gap:.7em;max-width:96vw;max-height:96vh;padding:.7em 1.1em;border-radius:.9em;font-family:'Montserrat Alternates',Montserrat,sans-serif;color:#fff;
+ background:linear-gradient(135deg,rgba(20,10,22,.94),rgba(40,12,24,.94));border:2px solid rgba(255,90,110,.7);box-shadow:0 0 24px rgba(255,59,92,.45),0 10px 30px rgba(0,0,0,.5);
+ font-size:clamp(11px,min(5.2vw,13vh),34px);transform:scale(.85) translateY(10px);transition:transform .55s cubic-bezier(.2,1.4,.4,1)}
+.kzad.on .b{transform:none}
+.kzad .lg{flex:none;width:2.3em;height:2.3em;border-radius:.6em;background:linear-gradient(135deg,#ff3b5c,#ff7a45);display:grid;place-items:center;box-shadow:0 0 18px rgba(255,59,92,.6);animation:kzadP 1.6s ease-in-out infinite}
+.kzad .lg svg{width:1.1em;height:1.1em}
+@keyframes kzadP{50%{transform:scale(1.08)}}
+.kzad .t{line-height:1.15}.kzad .t1{font-weight:900;font-size:1.1em}
+.kzad .t1 span{background:linear-gradient(120deg,#ff3b5c,#ff7a45,#ffc84a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kzad .t2{font-weight:700;font-size:.72em;opacity:.9;font-family:Montserrat,sans-serif}
+.kzad .cd{display:inline-block;margin-top:.3em;padding:.15em .55em;border-radius:.4em;background:#ffc84a;color:#1b1206;font-weight:900;font-size:.8em;letter-spacing:.06em;white-space:nowrap}`;
+    document.head.appendChild(st);
+  }
+  const E = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function show() {
+    if (!data || !onFn()) return;
+    css();
+    if (!el) { el = document.createElement('div'); el.className = 'kzad'; document.body.appendChild(el); }
+    el.innerHTML = `<div class="b"><div class="lg"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l10.5-6.5z"/></svg></div><div class="t"><div class="t1"><span>KZStream</span> — лучший донат-сервис в Казахстане</div><div class="t2">Донаты через Kaspi прямо в эфир · kzstream.online</div><div class="cd">ПРОМОКОД ${E(data.code)} · −${+data.off || 20}%</div></div></div>`;
+    requestAnimationFrame(() => el.classList.add('on'));
+    clearTimeout(hideT); hideT = setTimeout(() => el && el.classList.remove('on'), 8000);
+  }
+  return {
+    set(d, on) { data = d; onFn = on; if (!timer && d) timer = setInterval(show, Math.max(15, +d.every || 35) * 1000); if (!onFn() && el) el.classList.remove('on'); },
+    show,
+  };
+})();
 window.KZ = (() => {
   const token = new URLSearchParams(location.search).get('t') || '';
   const handlers = {};

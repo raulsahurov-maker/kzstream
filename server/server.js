@@ -343,6 +343,8 @@ function widgetState(u) {
     nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, layout: p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
     top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title },
     timer: timerState(s), last: lastDon || null, last_locked: false, media: mediaQueue(u),
+    // реклама KZStream с промокодом стримера в ТОПе и цели: на Free всегда, на Lite/Pro — по желанию
+    ad: { top: !p.shop || !!s.top.ad, goal: !p.shop || !!s.goal.ad, code: u.nick.toUpperCase(), off: PROMO_OFF, every: 35 },
   };
 }
 const mediaTitles = new Map(); // id доната -> название видео (сообщает плеер)
@@ -789,6 +791,7 @@ app.put('/api/settings', auth, (req, res) => {
     s.goal.base = int(b.goal.base, 0, GOAL_MAX, s.goal.base);
     if (b.goal.style !== undefined) { if (!GOAL_STYLES.includes(b.goal.style)) errors.push('Неизвестный стиль цели'); else if (!p.shop && !GOAL_FREE.includes(b.goal.style)) errors.push('Этот стиль цели доступен с тарифа Lite'); else s.goal.style = b.goal.style; }
     if (b.goal.reset) s.goal.start_at = now();
+    if (b.goal.ad !== undefined) s.goal.ad = !!b.goal.ad;
     if (DREAMS.includes(b.goal.dream)) s.goal.dream = b.goal.dream;
     if (b.goal.theme && THEMES.includes(b.goal.theme)) s.goal.theme = p.shop ? b.goal.theme : 'default';
   }
@@ -800,6 +803,7 @@ app.put('/api/settings', auth, (req, res) => {
     if (TOP_STYLES.includes(b.top.style)) { if (!p.shop && b.top.style !== 'classic') errors.push('Дизайны ТОПа доступны с тарифа Lite'); else s.top.style = b.top.style; }
     if (TOP_FONTS.includes(b.top.font)) { if (!p.shop && b.top.font !== 'manrope') errors.push('Шрифты ТОПа доступны с тарифа Lite'); else s.top.font = b.top.font; }
     if (b.top.title !== undefined) s.top.title = clampStr(b.top.title, 40);
+    if (b.top.ad !== undefined) s.top.ad = !!b.top.ad;
     if (['sm', 'md', 'lg'].includes(b.top.size)) s.top.size = b.top.size;
     if (b.top.radius !== undefined) s.top.radius = int(b.top.radius, 0, 32, s.top.radius);
     if (b.top.opacity !== undefined) s.top.opacity = Math.min(1, Math.max(0.3, +b.top.opacity || 0.9));

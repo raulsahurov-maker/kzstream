@@ -226,12 +226,14 @@
     theme('default'); build('classic');
     return;
   }
+  let PLAN_SHOP = false, GSET = {};
   on('state', st => {
+    PLAN_SHOP = !!st.plan.shop; GSET = st.settings.goal; if (st.ad && !new URLSearchParams(location.search).has('preview')) kzAd.set(st.ad, () => !PLAN_SHOP || !!GSET.ad);
     theme(st.settings.goal.theme); $('#ad').style.display = st.plan.ads ? '' : 'none';
     G = { ...st.goal }; shown = G.sum; DREAM = st.settings.goal.dream || 'pc';
     if (st.settings.goal.style !== style) build(st.settings.goal.style); else draw();
   });
-  on('settings', s => { theme(s.goal.theme); DREAM = s.goal.dream || DREAM; if (s.goal.style !== style) build(s.goal.style); else draw(); });
+  on('settings', s => { GSET = s.goal; theme(s.goal.theme); DREAM = s.goal.dream || DREAM; if (s.goal.style !== style) build(s.goal.style); else draw(); });
   on('stats', d => { G = { ...G, ...d.goal }; draw(); });
   start();
 })();

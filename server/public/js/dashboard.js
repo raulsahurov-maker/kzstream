@@ -144,6 +144,9 @@ function vidAmounts() {
         <button type="button" class="vplay" title="Прослушать свой звук">▶</button>
         <label class="vdurw" title="Сколько секунд показывать. Пусто — ${it.img ? 'как в настройках алерта' : 'до конца видео'}">⏱ <input class="vdur" type="number" min="0" max="120" step="1" value="${on && byUrl[it.url].dur ? byUrl[it.url].dur : ''}" placeholder="${it.img ? 'авто' : 'всё'}"> сек</label></div></div>`; }).join('');
 }
+// реклама KZStream с промокодом в ТОПе и цели: на Free всегда включена, на Lite/Pro — галочка
+function adUi(id, on) { const el = document.getElementById(id); if (!el) return; const free = !ME.plan.shop; el.checked = free ? true : !!on; el.disabled = free;
+  const n = document.getElementById(id + '_n'); if (n) n.innerHTML = free ? 'На тарифе Free реклама включена всегда. С тарифа <b>Lite</b> её можно выключить.' : `Каждые 35 сек на 8 сек: «KZStream — лучший донат-сервис в Казахстане» и ваш промокод <b>${ME.promo ? ME.promo.mine : ''}</b> (−${ME.promo ? ME.promo.discount : 20}% на тариф). Кто купит по нему — вам бонус.`; }
 // ---------- ✨ анимации алертов ----------
 const ANIMS = [
   { id: 'gift', img: '/w/cs/gift.png', nm: 'Новогодний подарок', ds: 'Падает, трясётся, крышка с бантом слетает — внутри записка', e: '🎁', bg: 'linear-gradient(160deg,#1b2a4a,#0d1426)', sp: ['❄️', '✨', '❄️'] },
@@ -440,6 +443,7 @@ function render() {
     const cfg = { alerts: '#alerts', top: '#w-top', goal: '#w-goal', roulette: '#roulette', media: '#media', info: '#w-info', timer: '#w-timer', faceit: '#faceit', card: '#w-cards', lastdon: '#w-lastdon' }[k];
     return `<div class="wlink ${locked ? 'locked' : ''}"><h4><span>${names[k]} ${badge(k)}</span><span style="display:flex;gap:6px">${cfg ? `<a class="btn btn-ghost btn-sm" href="${cfg}">⚙ Настроить</a>` : ''}${locked ? '<a class="btn btn-ghost btn-sm" href="#billing">🔒 Подключить Lite</a>' : `<a class="btn btn-ghost btn-sm" href="${u}" target="_blank">Открыть ↗</a>`}</span></h4><div class="copy-row"><input readonly value="${u}" id="w_${k}"><button class="btn btn-ghost btn-sm" data-copy="w_${k}">Копировать</button></div></div>`; }).join('');
   val('t_period', s.top.period); val('t_count', s.top.count); val('t_theme', s.top.theme);
+  adUi('t_ad', s.top.ad); adUi('g_ad', s.goal.ad);
   val('t_title', s.top.title); val('t_size', s.top.size); val('t_radius', s.top.radius); val('t_opacity', s.top.opacity);
   val('t_bg', s.top.bg || ''); val('t_bgall', !!s.top.bgall); TROW.row = s.top.row || ''; TROW.tx = s.top.rowtx || ''; topCustUi();
   TOPSEL = { style: s.top.style || 'classic', font: s.top.font || 'manrope' }; topPickers();
@@ -514,12 +518,12 @@ const collectors = {
     variations: readList('#varList'), ...alertsExtra() } }),
   censor: () => ({ censor: { words: val('c_words'), strip_links: val('c_strip_links') } }),
   nicks: () => ({ nicks: Object.fromEntries(readList('#nicksList').map(r => [r.k, r.v])) }),
-  top: () => ({ top: { period: val('t_period'), count: val('t_count'), theme: val('t_theme'), style: TOPSEL.style, font: TOPSEL.font, title: val('t_title'), size: val('t_size'), radius: +val('t_radius'), opacity: +val('t_opacity'), bg: val('t_bg'), bgall: val('t_bgall'), row: TROW.row, rowtx: TROW.tx } }),
+  top: () => ({ top: { period: val('t_period'), count: val('t_count'), theme: val('t_theme'), style: TOPSEL.style, font: TOPSEL.font, title: val('t_title'), size: val('t_size'), radius: +val('t_radius'), opacity: +val('t_opacity'), bg: val('t_bg'), bgall: val('t_bgall'), row: TROW.row, rowtx: TROW.tx, ...(ME.plan.shop ? { ad: val('t_ad') } : {}) } }),
   goal: () => {
     const t = +val('g_target');
     if (!t || t < 1 || t > 2000000) throw new Error('Цель сбора — от 1 до 2 000 000 ₸');
     if (!ME.plan.shop && !goalFree(GOALSEL)) throw new Error('Стиль «' + GOAL_DESIGNS.find(d => d.id === GOALSEL).name + '» доступен с тарифа Lite. Бесплатно: Классика, Неон, Батарейка');
-    return { goal: { title: val('g_title'), target: t, base: val('g_base'), theme: val('g_theme'), style: GOALSEL, dream: GDREAM } };
+    return { goal: { title: val('g_title'), target: t, base: val('g_base'), theme: val('g_theme'), style: GOALSEL, dream: GDREAM, ...(ME.plan.shop ? { ad: val('g_ad') } : {}) } };
   },
   info: () => ({ info: { lines: readList('#infoList').map(r => r.v), interval: 8, label: val('i_label') || 'INFO', dir: val('i_dir'), speed: val('i_speed'), show_last: val('i_show_last'), theme: val('i_theme'), mode: val('i_mode') || 'marquee', hold: +val('i_hold') || 5, tstyle: val('i_tstyle'), font: val('i_font'), align: val('i_align') } }),
   timer: () => ({ timer: { sec_per_100: val('tm_sec'), theme: val('tm_theme') } }),
