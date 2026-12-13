@@ -1438,6 +1438,22 @@ async function edgeTtsOnce(text, voiceId, rate, pitchOverride, rateAdd) {
     return buf;
   } finally { try { tts.close(); } catch { } }
 }
+// отладка озвучки (только владелец): какой голос/скорость/высота работают у Microsoft прямо сейчас
+app.get('/api/tts/debug', admin, async (req, res) => {
+  const out = [];
+  for (const v of String(req.query.v || 'ru-RU-DmitryNeural').split(',').slice(0, 6))
+    for (const r of String(req.query.r || '+0%,+12%').split(',').slice(0, 6)) {
+      const t = new MsEdgeTTS(); let n = 0, err = '';
+      try {
+        await t.setMetadata(v, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+        const o = { rate: r }; if (req.query.p) o.pitch = String(req.query.p);
+        const { audioStream } = t.toStream(String(req.query.text || 'Проверка связи').slice(0, 200), o);
+        await new Promise((ok, no) => { const tm = setTimeout(() => no(new Error('timeout')), 12000); audioStream.on('data', c => n += c.length); audioStream.on('end', () => { clearTimeout(tm); ok(); }); audioStream.on('error', e => { clearTimeout(tm); no(e); }); });
+      } catch (e) { err = e.message; } finally { try { t.close(); } catch { } }
+      out.push({ v, r, bytes: n, err }); await new Promise(z => setTimeout(z, 300));
+    }
+  res.json(out);
+});
 // проверка озвучки: какие голоса сейчас работают (без звука)
 let ttsStatus = null;
 app.get('/api/tts/status', async (req, res) => {
