@@ -90,9 +90,6 @@ function voicePicker() {
 const ALERT_STYLES = [
   { id: 'card', name: 'Карточка с фото', desc: 'Своё фото, прозрачность, цвета и шрифт', free: true, pv: `<div style="display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:12px;background:linear-gradient(110deg,rgba(15,59,58,.85),rgba(75,42,122,.85));border:1px solid rgba(255,255,255,.3)"><i style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#5ef2e6,#4b2a7a)"></i><div style="text-align:left;line-height:1.1"><b style="font-size:9px;color:#fff">Аружан <span style="color:#5ef2e6">555 ₸</span></b><br><span style="font-size:8px;color:#fff">Привет!</span></div></div>` },
   { id: 'classic', name: 'Классика KZStream', desc: 'Гифка + карточка с именем', free: true, pv: `<div style="padding:6px 10px;border-radius:8px;border:1.5px solid #ff3b5c;background:#0e0f1a;font:800 9px Montserrat Alternates;color:#fff">Әлихан — <span style="color:#ff7a45">1 000 ₸</span></div>` },
-  { id: 'meme', name: 'Мем-алерт', desc: 'Ваше видео, снизу имя и текст', free: true, pv: `<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:62px;height:34px;border-radius:5px;background:linear-gradient(135deg,#333,#111);display:grid;place-items:center;font-size:14px">🎬</div><div style="font:800 7px Montserrat Alternates;color:#fff;padding:2px 6px;border-radius:4px;border:1px solid #ff3b5c">Әлихан — 1 000 ₸</div></div>` },
-  { id: 'money', name: 'Денежный дождь', desc: 'Сыплются купюры тенге', free: false, pv: `<div style="position:absolute;inset:0">${[[8, 6, -20, '#2f8fd6'], [40, 30, 15, '#c79a2d'], [70, 4, 30, '#3a9c6a'], [20, 40, 50, '#c06a3a'], [86, 38, -10, '#2f8fd6'], [56, 50, -35, '#3a9c6a']].map(([x, y, r, c]) => `<i style="position:absolute;left:${x}%;top:${y}%;width:30px;height:15px;border-radius:2px;background:${c};transform:rotate(${r}deg);font:800 8px Montserrat Alternates;color:#fff;display:grid;place-items:center;font-style:normal">₸</i>`).join('')}</div><b style="position:relative;font:800 15px Montserrat Alternates;color:#ffc84a;text-shadow:0 2px 0 #7a4a00">+1 000 ₸</b>` },
-  { id: 'coin', name: 'Монетка — Орёл!', desc: 'Монета летит и падает орлом', free: false, pv: `<div style="width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffc84a 40%,#d48a00 75%,#9a5c00);display:grid;place-items:center;font:800 9px Montserrat Alternates;color:#7a4300;box-shadow:inset 0 0 0 4px rgba(154,92,0,.5)">ОРЁЛ</div>` },
 ];
 // «Сохранить» сверху сохраняет всё на странице алертов: настройки, видео-алерты по сумме и карточку с фото
 function alertsExtra() {
@@ -123,7 +120,7 @@ function alertStyles() {
   $('#myAlerts').innerHTML = mine.map(f => `<div class="ma ${pool.includes(f.url) ? 'on' : ''}" data-ma="${f.url}">${f.mime.startsWith('video') ? `<video src="${f.url}#t=0.5" muted preload="metadata"></video>` : `<img src="${f.url}">`}<span class="ck">${pool.includes(f.url) ? '✓' : ''}</span><span class="nmm">${esc(f.name)}</span></div>`).join('') || '<div class="muted" style="font-size:13px;grid-column:1/-1">Загрузите своё видео или гифку — например, мем. При донате оно появится, снизу будет имя донатера и его текст, а голос прочитает сообщение.</div>';
   $('#libAlerts').innerHTML = ALERT_LIB.map(([id, nm]) => { const url = `/alerts-lib/${id}.mp4`, on = pool.includes(url);
     return `<div class="ma ${on ? 'on' : ''}" data-ma="${url}"><video src="${url}" poster="/alerts-lib/${id}.jpg" muted loop playsinline preload="none"></video><span class="ck">${on ? '✓' : ''}</span><span class="nmm">${nm}</span></div>`; }).join('');
-  acardUi();
+  acardUi(); alMode();
   $('#asGrid').innerHTML = ALERT_STYLES.map(st => `<div class="as ${L === st.id ? 'on' : ''}" data-as="${st.id}"><div class="ap">${st.pv}</div>${!st.free && !ME.plan.shop ? '<span class="tg">🔒 Lite</span>' : ''}<b>${st.name}</b><span>${st.desc}</span></div>`).join('');
 }
 function sndOpts(cur) {
@@ -147,6 +144,32 @@ function vidAmounts() {
 // реклама KZStream с промокодом в ТОПе и цели: на Free всегда включена, на Lite/Pro — галочка
 function adUi(id, on) { const el = document.getElementById(id); if (!el) return; const free = !ME.plan.shop; el.checked = free ? true : !!on; el.disabled = free;
   const n = document.getElementById(id + '_n'); if (n) n.innerHTML = free ? 'На тарифе Free реклама включена всегда. С тарифа <b>Lite</b> её можно выключить.' : `Каждые 35 сек на 8 сек: «KZStream — лучший донат-сервис в Казахстане» и ваш промокод <b>${ME.promo ? ME.promo.mine : ''}</b> (−${ME.promo ? ME.promo.discount : 20}% на тариф). Кто купит по нему — вам бонус.`; }
+// ---------- режим алертов: обычные или мем-алерты ----------
+function alMode(force) {
+  const L = ME.settings.alerts.layout || 'classic', m = force || (L === 'meme' ? 'meme' : 'normal');
+  document.querySelectorAll('#alMode [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  const sh = (id, on) => { const e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; };
+  sh('asMeme', m === 'meme'); sh('asNormal', m === 'normal'); sh('vaCard', m === 'meme');
+}
+async function alModeSet(m) {
+  const a = ME.settings.alerts;
+  if (m === 'meme') {
+    if (!poolObjs().length) { alMode('meme'); return toast('Выберите видео или загрузите своё — и мем-алерты включатся'); }
+    if (a.layout !== 'meme') await saveAlerts({ layout: 'meme' }, 'Включены мем-алерты ✓');
+  } else if (a.layout === 'meme') await saveAlerts({ layout: 'classic' }, 'Включены обычные алерты ✓');
+  alMode(m);
+}
+if (document.getElementById('alMode')) {
+  $('#alMode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) alModeSet(b.dataset.mode); });
+  // при первом заходе в «Алерты» — спрашиваем, какие алерты нужны
+}
+function alAsk() {
+  if (location.hash !== '#alerts' || typeof ME === 'undefined' || !ME || !document.getElementById('alMode')) return; try { if (localStorage.kzAlAsked) return; localStorage.kzAlAsked = 1; } catch { return; }
+  const m = document.createElement('div'); m.className = 'al-modal';
+  m.innerHTML = `<div class="in"><h2 style="margin:0 0 6px">Какие алерты показывать в эфире?</h2><p class="hint">Это можно поменять в любой момент вверху раздела «Алерты».</p><div class="al-mode">${$('#alMode').innerHTML.replace(/ class="on"/g, '')}</div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) { alModeSet(b.dataset.mode); m.remove(); } else if (e.target === m) m.remove(); });
+}
 // ---------- ✨ анимации алертов ----------
 const ANIMS = [
   { id: 'gift', img: '/w/cs/gift.png', nm: 'Новогодний подарок', ds: 'Падает, трясётся, крышка с бантом слетает — внутри записка', e: '🎁', bg: 'linear-gradient(160deg,#1b2a4a,#0d1426)', sp: ['❄️', '✨', '❄️'] },
@@ -389,6 +412,7 @@ function route() {
   const pg = id.startsWith('w-') ? 'widgets' : id;
   if (pg === 'widgets' && window.kzWShow) kzWShow(id.startsWith('w-') ? id.slice(2) : 'links');
   $$('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + pg));
+  if (pg === 'alerts') setTimeout(() => { try { alAsk(); } catch { } }, 700);
   if (!$('#p-' + pg)) $('#p-home').classList.add('on');
   $$('.menu a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
   $('aside').classList.remove('open');
@@ -437,7 +461,7 @@ function render() {
   listEdit('#varList', a.variations || [], [['amount', 'Сумма', 'number'], ['gif', 'Гифка (URL)', 'file:image,video'], ['sound', 'Звук (URL)', 'file:audio'], ['text', 'Подпись']]);
   // виджеты
   const names = { alerts: '🔔 Алерты', top: '🏆 ТОП донатеров', goal: '🎯 Цель сбора', roulette: '🎰 Рулетка', media: '🎵 Музыка и видео', info: 'ℹ️ Info-виджет', timer: '⏱ Таймер', faceit: '🎮 FACEIT', card: '🏦 Виджет банка (Kaspi)', lastdon: '💬 Последний донат' };
-  const need = { alerts: null, top: null, goal: null, roulette: 'roulette', media: 'media', info: null, timer: null, lastdon: null };
+  const need = { alerts: null, top: null, goal: null, roulette: 'roulette', media: null, info: null, timer: null, lastdon: null };
   const badge = k => !need[k] ? '<span class="wb free">Бесплатно</span>' : `<span class="wb lite">Lite</span>`;
   $('#wlinks').innerHTML = Object.entries(ME.urls.widgets).filter(([k]) => names[k]).map(([k, u]) => { if (k === 'card') u += '&k=kaspi'; const locked = need[k] && !p[need[k]];
     const cfg = { alerts: '#alerts', top: '#w-top', goal: '#w-goal', roulette: '#roulette', media: '#media', info: '#w-info', timer: '#w-timer', faceit: '#faceit', card: '#w-cards', lastdon: '#w-lastdon' }[k];
@@ -818,7 +842,7 @@ function renderBilling() {
     ${p.freezeDays ? `<button class="btn btn-ghost" id="freezeBtn" ${ME.freeze_available ? '' : 'disabled'}>❄️ Заморозить на ${p.freezeDays} дней</button>` : ''}</div>
     <p class="muted" style="margin-top:12px;font-size:13.5px">⭐ VIP: оплатите 10 месяцев — получите +10 дней Pro, ×1.5 хранилища и ранний доступ. Оплачено: ${ME.paid_months}/10.</p>`;
   const fb = $('#freezeBtn'); if (fb) fb.onclick = async () => { try { const r = await api('/api/freeze', { method: 'POST' }); toast(`Подписка продлена на ${r.days} дней`); load(); } catch (e) { toast(e.message, true); } };
-  const feat = { free: ['Алерты донатов (до 8 сек)', 'Анимация «Новогодний подарок»', 'Цель сбора', 'Последний донат, таймер, info', 'ТОП донатеров', 'Цензура, личная страница, 10 МБ'], lite: ['Озвучка, темы, ник донатеру', 'Анимации: письмо, сундук, салют', 'Рулетка', 'Ники и темы', 'Музыка/видео 500 раз', 'Заморозка 5 дней, 50 МБ'], pro: ['Всё из Lite без лимитов', 'Продвинутая озвучка', 'Хоткеи, вебхуки', 'Мем-алерты', 'Анимация «Кейс CS2»', 'Заморозка 10 дней, 100 МБ'] };
+  const feat = { free: ['Алерты донатов (до 8 сек)', 'Анимация «Новогодний подарок»', 'Цель сбора', 'Последний донат, таймер, info', 'Заказ музыки 100 раз', 'ТОП донатеров', 'Цензура, личная страница, 10 МБ'], lite: ['Озвучка, темы, ник донатеру', 'Анимации: письмо, сундук, салют', 'Рулетка', 'Ники и темы', 'Музыка/видео 500 раз', 'Заморозка 5 дней, 50 МБ'], pro: ['Всё из Lite без лимитов', 'Продвинутая озвучка', 'Хоткеи, вебхуки', 'Мем-алерты', 'Анимация «Кейс CS2»', 'Заморозка 10 дней, 100 МБ'] };
   $('#plansBox').innerHTML = ME.plans.map(pl => `<div class="plan ${pl.id === p.id ? 'cur' : ''}"><div class="muted">${pl.name}${pl.id === p.id ? ' · текущий' : ''}</div><b>${pl.price ? fmt(pl.price) + '<span class="muted" style="font-size:14px;font-family:Onest"> /мес</span>' : '0 ₸'}</b><ul style="list-style:none;color:#cfd3e3;font-size:14px;display:flex;flex-direction:column;gap:6px">${feat[pl.id].map(f => `<li>✓ ${f}</li>`).join('')}</ul>${pl.price ? `<button class="btn ${pl.id === 'lite' ? 'btn-primary' : 'btn-ghost'}" style="width:100%;margin-top:16px" data-pick="${pl.id}">Выбрать ${pl.name}</button>` : ''}</div>`).join('');
   $$('[data-pick]').forEach(b => b.onclick = () => { val('payPlan', b.dataset.pick); calcPay(); $('#payBox').scrollIntoView({ behavior: 'smooth' }); });
   $('#payPhone').textContent = ME.pay.kaspi; $('#payName').textContent = 'получатель ' + ME.pay.name;

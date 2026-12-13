@@ -91,6 +91,13 @@
   .hide{display:none!important}
   #pvSound.on{border-color:rgba(62,230,196,.5);color:#3ee6c4}
   .wtabs[hidden]{display:none!important}
+  .al-mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}
+  .al-mode button{all:unset;cursor:pointer;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;gap:4px;transition:.15s}
+  .al-mode button b{font-size:16px}.al-mode button span{font-size:12.5px;color:var(--muted)}
+  .al-mode button.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,59,92,.15);background:rgba(255,59,92,.08)}
+  .al-modal{position:fixed;inset:0;z-index:9998;background:rgba(5,6,12,.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .al-modal .in{max-width:640px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:22px}
+  @media(max-width:600px){.al-mode{grid-template-columns:1fr}}
   .an-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
   .anc{border-radius:16px;border:2px solid var(--line);background:var(--bg2);overflow:hidden;display:flex;flex-direction:column;transition:.15s}
   .anc.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,59,92,.14)}
@@ -325,7 +332,8 @@ aside{display:flex;flex-direction:column}
     </div></div>
     <div class="sb-grp" data-g="widgets"><button class="sb-h" type="button"><span>🎨</span>Виджеты<i>▾</i></button><div class="sb-items">
       <a href="#widgets"><span>🔗</span>Все ссылки виджетов</a>
-      <a href="#alerts"><span>🔔</span>Алерты и озвучка</a>
+      <a href="#alerts"><span>🔔</span>Алерты</a>
+      <a href="#tts"><span>🗣</span>Озвучка</a>
       <a href="#anims"><span>✨</span>Анимации<i class="mb" style="background:#ff3b5c;color:#fff">NEW</i></a>
       <a href="#w-top"><span>🏆</span>ТОП дня</a>
       <a href="#w-goal"><span>🎯</span>Цель сбора</a>
@@ -334,7 +342,7 @@ aside{display:flex;flex-direction:column}
       <a href="#w-timer"><span>⏱</span>Таймер</a>
       <a href="#w-cards"><span>🏦</span>Карточки банков</a>
       <a href="#roulette"><span>🎰</span>Рулетка<i class="mb">Lite</i></a>
-      <a href="#media"><span>🎵</span>Музыка и видео<i class="mb">Lite</i></a>
+      <a href="#media"><span>🎵</span>Музыка и видео</a>
     </div></div>
     <div class="sb-grp" data-g="int"><button class="sb-h" type="button"><span>🔌</span>Подключения<i>▾</i></button><div class="sb-items">
       <a href="#devices" class="sb-two"><span>📲</span><b>Установка<small>Android · iOS · Windows</small></b></a>
@@ -385,13 +393,16 @@ aside{display:flex;flex-direction:column}
       </div>
       <div id="asSlotHome"></div>
       <div class="card" id="alertStyles">
-        <h3>Стиль алерта</h3>
-        <p class="hint">Выберите, как донат появится в эфире. Нажмите и сразу отправьте тестовый донат.</p>
+        <h3>Какие алерты показывать?</h3>
+        <div class="al-mode" id="alMode"><button type="button" data-mode="normal"><b>🔔 Обычные алерты</b><span>Классика или карточка с фото: имя, сумма, сообщение</span></button><button type="button" data-mode="meme"><b>🎬 Мем-алерты</b><span>Видео, гифки и фото по сумме: Ментал, Психопат и ваши файлы</span></button></div>
+        <div id="asMeme">
         <div class="as-sec">Мои алерты <span class="muted" style="font-weight:600">— свои видео и гифки: снизу имя донатера, текст и озвучка</span></div>
         <div class="my-alerts" id="myAlerts"></div>
-        <label class="btn btn-ghost btn-sm" style="margin:8px 0 14px;display:inline-flex;cursor:pointer">+ Загрузить видео или гифку<input type="file" id="myAlertUp" accept="video/mp4,video/webm,image/gif,image/webp,image/png,image/jpeg" hidden multiple></label>
+        <label class="btn btn-ghost btn-sm" style="margin:8px 0 14px;display:inline-flex;cursor:pointer">+ Загрузить видео или гифку<input type="file" id="myAlertUp" accept="video/mp4,video/webm,image/gif,image/webp,image/png,image/jpeg" hidden multiple></label> <span class="muted" style="font-size:12.5px">фото, гифки и видео — каждому своя сумма, звук и время показа ниже</span>
         <div class="as-sec">Готовые алерты KZStream <span class="muted" style="font-weight:600">— для всех, нажмите чтобы включить</span></div>
         <div class="my-alerts" id="libAlerts" style="margin-bottom:14px"></div>
+        </div>
+        <div id="asNormal">
         <div class="as-sec">Стили KZStream</div>
         <div class="as-grid" id="asGrid"></div>
         <div id="cardCfg" hidden style="margin-top:16px;padding:16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)">
@@ -413,6 +424,7 @@ aside{display:flex;flex-direction:column}
             <div class="field" style="flex:1"><label>Скругление углов</label><input type="range" id="cc_radius" min="0" max="60"></div>
             <div class="field" style="flex:1"><label>Где на экране</label><select id="cc_pos"><option value="center">По центру</option><option value="top">Сверху</option><option value="bottom">Снизу</option></select></div></div>
           
+        </div>
         </div>
       </div>
       <div class="card" style="grid-column:1/-1">
@@ -537,12 +549,26 @@ aside{display:flex;flex-direction:column}
       <div class="an-list" id="anList"></div>
     </div>
   </section>
+  <section class="page" id="p-tts">
+    <div class="top savebar"><h1>🗣 Озвучка</h1><button class="btn btn-primary" data-save="alerts">💾 Сохранить</button></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Озвучка доната <span class="lock" data-need="tts">Lite</span></h3><p class="hint">Голос читает только текст сообщения доната. Нажмите ▶, чтобы прослушать.</p>
+        <label class="check"><input type="checkbox" id="a_tts"> Включить озвучку</label>
+        <div class="field"><label>Голос</label><div class="voices" id="a_voices"></div></div>
+        <div class="field"><label>Мин. сумма для озвучки</label><input type="number" id="a_min_tts" min="0"></div>
+        <h3 style="margin-top:18px">Продвинутая озвучка <span class="lock" data-need="ttsAdvanced">Pro</span></h3><p class="hint">Скорость речи.</p>
+        <div class="field"><label>Скорость</label><input type="range" id="a_tts_rate" min="0.5" max="2" step="0.1"></div>
+      </div>
+      <div class="card"><h3>Как это работает</h3><p class="hint">Голос читает только текст сообщения доната — имя донатера не произносится. Озвучка звучит в виджете «Алерты» (та же ссылка в OBS / TikTok LIVE Studio). Нажмите ▶ у голоса, чтобы послушать.</p></div>
+    </div>
+  </section>
   <section class="page" id="p-alerts">
-    <div class="top savebar"><h1>Алерты и озвучка</h1><button class="btn btn-primary" data-save="alerts">💾 Сохранить всё</button></div>
+    <div class="top savebar"><h1>Алерты</h1><button class="btn btn-primary" data-save="alerts">💾 Сохранить всё</button></div>
     <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Алерты и озвучка</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин 10 сек</div></div></div><video controls preload="none" playsinline poster="/video/w_alerts.jpg" src="/video/w_alerts.mp4"></video></div>
     <div id="asSlotAlerts" style="margin-bottom:18px"></div>
-    <div class="card" style="margin-bottom:18px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>🎬 Видео-алерты по сумме</h3></div>
+    <div class="card" style="margin-bottom:18px" id="vaCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>🎬 Мем-алерты по сумме</h3></div>
       <p class="hint">Включите видео и укажите, <b>от скольки тенге</b> оно показывается. При донате выбирается видео с самой большой подходящей суммой: например «Дождь из денег» от 100 ₸, «Чемпион» от 1 000 ₸, «Психопат» от 5 000 ₸. Если у нескольких видео одинаковая сумма — выпадет случайное. Снизу видео — имя донатера и его текст, голос читает только текст. В поле <b>⏱ сек</b> можно задать, сколько секунд показывать гифку или видео (видео будет крутиться по кругу); пусто — до конца видео.</p>
       <div class="va-list" id="vaList"></div>
     </div>
@@ -559,14 +585,6 @@ aside{display:flex;flex-direction:column}
         </div>
         <label class="check"><input type="checkbox" id="a_show_msg"> Показывать сообщение донатера</label>
         <label class="check"><input type="checkbox" id="a_typing"> ⌨️ Сообщение печатается по буквам</label>
-      </div>
-      <div class="card">
-        <h3>Озвучка доната <span class="lock" data-need="tts">Lite</span></h3><p class="hint">Голос читает только текст сообщения доната. Нажмите ▶, чтобы прослушать.</p>
-        <label class="check"><input type="checkbox" id="a_tts"> Включить озвучку</label>
-        <div class="field"><label>Голос</label><div class="voices" id="a_voices"></div></div>
-        <div class="field"><label>Мин. сумма для озвучки</label><input type="number" id="a_min_tts" min="0"></div>
-        <h3 style="margin-top:18px">Продвинутая озвучка <span class="lock" data-need="ttsAdvanced">Pro</span></h3><p class="hint">Скорость речи.</p>
-        <div class="field"><label>Скорость</label><input type="range" id="a_tts_rate" min="0.5" max="2" step="0.1"></div>
       </div>
       <div class="card">
         <h3>Цензура</h3><p class="hint">Слова через запятую заменяются на ***.</p>

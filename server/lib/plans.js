@@ -4,7 +4,7 @@ const PLANS = {
     id: 'free', name: 'Free', price: 0,
     storageMB: 10, maxDuration: 8, tts: false, ttsAdvanced: false, voice: false,
     nicks: false, ads: true, info: true, timer: true, shop: false, roulette: false,
-    tiktok: false, media: 0, hotkeys: false, webhooks: false, memes: false, freezeDays: 0, ttHours: 1,
+    tiktok: false, media: 100, hotkeys: false, webhooks: false, memes: false, freezeDays: 0, ttHours: 1,
   },
   lite: {
     id: 'lite', name: 'Lite', price: 2690,
