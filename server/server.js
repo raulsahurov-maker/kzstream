@@ -169,10 +169,6 @@ const VOICES = {
   ava: ['en-US-AvaMultilingualNeural', 'Ава', '', '', 'ru'],
   brian: ['en-US-BrianMultilingualNeural', 'Брайан', '', '', 'ru'],
   // с акцентом (многоязычные голоса говорят по-русски)
-  florian: ['de-DE-FlorianMultilingualNeural', 'Флориан', '', '', 'ru'],
-  seraphina: ['de-DE-SeraphinaMultilingualNeural', 'Серафина', '', '', 'ru'],
-  remy: ['fr-FR-RemyMultilingualNeural', 'Реми', '', '', 'ru'],
-  vivienne: ['fr-FR-VivienneMultilingualNeural', 'Вивьен', '', '', 'ru'],
   giuseppe: ['it-IT-GiuseppeMultilingualNeural', 'Джузеппе', '', '', 'ru'],
   hyunsu: ['ko-KR-HyunsuMultilingualNeural', 'Хёнсу', '', '', 'ru'],
   // смешные (тот же движок, другая высота и темп)
@@ -1416,7 +1412,7 @@ async function edgeTts(text, voiceId, rate) {
   const tries = [[], [], ['-10%', ''], ['-6%', '-5%'], ['-14%', '-6%']];
   let err;
   for (const [pitch, r2] of tries) {
-    try { return await edgeTtsOnce(text, voiceId, rate, pitch, r2); } catch (e) { err = e; await new Promise(r => setTimeout(r, 250)); }
+    try { return await edgeTtsOnce(text, voiceId, rate, pitch, r2); } catch (e) { err = e; await new Promise(r => setTimeout(r, 300)); }
   }
   throw err;
 }
@@ -1434,7 +1430,8 @@ async function edgeTtsOnce(text, voiceId, rate, pitchOverride, rateAdd) {
       const t = setTimeout(() => reject(new Error('timeout')), 12000);
       audioStream.on('data', c => chunks.push(c));
       audioStream.on('end', () => { clearTimeout(t); resolve(); });
-      audioStream.on('error', e => { clearTimeout(t); reject(e); });
+      // Microsoft иногда закрывает соединение без «turn.end», хотя звук уже пришёл целиком — берём его, а не падаем на чужой голос
+      audioStream.on('error', e => { clearTimeout(t); if (chunks.reduce((n, c) => n + c.length, 0) > 3000) resolve(); else reject(e); });
     });
     const buf = Buffer.concat(chunks);
     if (buf.length < 500) throw new Error('empty audio');
@@ -1446,7 +1443,7 @@ let ttsStatus = null;
 app.get('/api/tts/status', async (req, res) => {
   if (!ttsStatus || now() - ttsStatus.at > 600e3 || 'fresh' in req.query) {
     const voices = {};
-    for (const id of Object.keys(VOICES)) voices[id] = await edgeTts('Проверка связи', id, 1).then(b => b.length).catch(e => 'ошибка: ' + e.message);
+    for (const id of Object.keys(VOICES)) { voices[id] = await edgeTts('Проверка связи', id, 1).then(b => b.length).catch(e => 'ошибка: ' + e.message); await new Promise(r => setTimeout(r, 400)); }
     ttsStatus = { at: now(), voices };
   }
   res.json(ttsStatus);
