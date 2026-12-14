@@ -30,7 +30,7 @@
 // [скорость, сохранять высоту]: false — меняется и высота (бурундук выше, великан ниже)
 window.KZ_VFX = {
   _: [1.1, true],
-  chipmunk: [1.5, false], anime: [1.22, false], kid: [1.3, false], giant: [0.74, false], villain: [0.84, false],
+  chipmunk: [1.5, false], anime: [1.3, false], kid: [1.3, false], giant: [0.74, false], villain: [0.84, false],
   granny: [0.86, false], rapper: [1.6, true], robot: [0.92, false],
   chipmunk_kk: [1.5, false], giant_kk: [0.74, false], kid_kk: [1.3, false],
 };

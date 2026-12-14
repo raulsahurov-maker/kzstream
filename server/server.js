@@ -173,14 +173,14 @@ const VOICES = {
   hyunsu: ['ko-KR-HyunsuMultilingualNeural', 'Хёнсу', '', '', 'ru'],
   // смешные (тот же движок, другая высота и темп)
   chipmunk: ['ru-RU-SvetlanaNeural', 'Бурундук', '+55%', '+12%', 'ru'],
-  anime: ['ru-RU-SvetlanaNeural', 'Аниме-тян', '+30%', '+8%', 'ru'],
+  anime: ['en-US-AvaMultilingualNeural', 'Аниме-тян', '+30%', '+8%', 'ru'],
   kid: ['ru-RU-DmitryNeural', 'Малыш', '+38%', '+6%', 'ru'],
   giant: ['ru-RU-DmitryNeural', 'Великан', '-38%', '-12%', 'ru'],
   villain: ['ru-RU-DmitryNeural', 'Злодей', '-26%', '-6%', 'ru'],
   granny: ['ru-RU-SvetlanaNeural', 'Бабуля', '-14%', '-14%', 'ru'],
   rapper: ['ru-RU-DmitryNeural', 'Скороговорка', '+4%', '+45%', 'ru'],
   robot: ['en-US-BrianMultilingualNeural', 'Робот', '-20%', '+10%', 'ru'],
-  chipmunk_kk: ['kk-KZ-AigulNeural', 'Бурундук (қаз)', '+55%', '+12%', 'kk'],
+  chipmunk_kk: ['kk-KZ-AigulNeural', 'Тиін (қаз)', '+55%', '+12%', 'kk'],
   giant_kk: ['kk-KZ-DauletNeural', 'Алып (қаз)', '-38%', '-12%', 'kk'],
   kid_kk: ['kk-KZ-DauletNeural', 'Бала (қаз)', '+38%', '+6%', 'kk'],
 };
@@ -1437,7 +1437,7 @@ async function edgeTts(text, voiceId, rate) {
   rate = 1;
   let err;
   for (const o of tries) {
-    try { return await edgeTtsOnce(text, voiceId, rate, o); } catch (e) { err = e; await new Promise(r => setTimeout(r, 300)); }
+    try { const b = await edgeTtsOnce(text, voiceId, rate, o); const v = VOICES[voiceId] || VOICES.dmitry; b.kzUsed = o.alt && TTS_ALT[v[0]] ? TTS_ALT[v[0]] : v[0]; return b; } catch (e) { err = e; await new Promise(r => setTimeout(r, 300)); }
   }
   throw err;
 }
@@ -1483,7 +1483,7 @@ let ttsStatus = null;
 app.get('/api/tts/status', async (req, res) => {
   if (!ttsStatus || now() - ttsStatus.at > 600e3 || 'fresh' in req.query) {
     const voices = {};
-    for (const id of Object.keys(VOICES)) { voices[id] = await edgeTts('Проверка связи', id, 1).then(b => b.length).catch(e => 'ошибка: ' + e.message); await new Promise(r => setTimeout(r, 400)); }
+    for (const id of Object.keys(VOICES)) { voices[id] = await edgeTts('Проверка связи', id, 1).then(b => ({ bytes: b.length, voice: b.kzUsed, ok: b.kzUsed === VOICES[id][0] })).catch(e => 'ошибка: ' + e.message); await new Promise(r => setTimeout(r, 400)); }
     ttsStatus = { at: now(), voices };
   }
   res.json(ttsStatus);

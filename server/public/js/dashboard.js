@@ -74,14 +74,14 @@ const VOICE_LIST = [
   ['andrew', 'Эндрю', 'мужской, живой · лёгкий акцент'], ['brian', 'Брайан', 'мужской, спокойный · лёгкий акцент'],
   ['ava', 'Ава', 'женский, живой · лёгкий акцент'], ['emma', 'Эмма', 'женский, мягкий · лёгкий акцент'],
   ['giuseppe', 'Джузеппе', 'мужской · итальянский акцент'], ['hyunsu', 'Хёнсу', 'мужской · корейский акцент'],
-  ['chipmunk', '🐿 Бурундук', 'смешной · писклявый, русский'], ['anime', '🌸 Аниме-тян', 'смешной · милый высокий, русский'],
+  ['chipmunk', '🐿 Бурундук', 'смешной · писклявый, русский'], ['anime', '🌸 Аниме-тян', 'смешной · милый тонкий, с лёгким акцентом'],
   ['kid', '👶 Малыш', 'смешной · детский, русский'], ['giant', '🗿 Великан', 'смешной · очень низкий, русский'],
   ['villain', '😈 Злодей', 'смешной · зловещий, русский'], ['granny', '👵 Бабуля', 'смешной · медленный, русский'],
   ['rapper', '⚡ Скороговорка', 'смешной · очень быстрый, русский'], ['robot', '🤖 Робот', 'смешной · механический, с акцентом'],
-  ['chipmunk_kk', '🐿 Бурундук', 'смешной · писклявый, қазақша'], ['giant_kk', '🗿 Алып', 'смешной · низкий, қазақша'],
+  ['chipmunk_kk', '🐿 Тиін', 'смешной · писклявый, қазақша'], ['giant_kk', '🗿 Алып', 'смешной · низкий, қазақша'],
   ['kid_kk', '👶 Бала', 'смешной · детский, қазақша'],
 ];
-const VFX_D = { _: [1.1, true], chipmunk: [1.5, false], anime: [1.22, false], kid: [1.3, false], giant: [0.74, false], villain: [0.84, false], granny: [0.86, false], rapper: [1.6, true], robot: [0.92, false], chipmunk_kk: [1.5, false], giant_kk: [0.74, false], kid_kk: [1.3, false] };
+const VFX_D = { _: [1.1, true], chipmunk: [1.5, false], anime: [1.3, false], kid: [1.3, false], giant: [0.74, false], villain: [0.84, false], granny: [0.86, false], rapper: [1.6, true], robot: [0.92, false], chipmunk_kk: [1.5, false], giant_kk: [0.74, false], kid_kk: [1.3, false] };
 function vfxD(a, v, r) { const f = VFX_D[v] || VFX_D._; try { a.preservesPitch = f[1]; a.playbackRate = Math.max(.5, Math.min(3, f[0] * (r || 1))); } catch { } return a; }
 window.vfxD = vfxD;
 window.VOICE_LIST = VOICE_LIST; // и для озвучки чата TikTok
