@@ -73,7 +73,7 @@ const VOICE_LIST = [
   ['daulet', 'Дәулет', 'мужской · қазақша'], ['aigul', 'Айгүл', 'женский · қазақша'],
   ['andrew', 'Эндрю', 'мужской, живой · лёгкий акцент'], ['brian', 'Брайан', 'мужской, спокойный · лёгкий акцент'],
   ['ava', 'Ава', 'женский, живой · лёгкий акцент'], ['emma', 'Эмма', 'женский, мягкий · лёгкий акцент'],
-  ['giuseppe', 'Джузеппе', 'мужской · итальянский акцент'], ['hyunsu', 'Хёнсу', 'мужской · корейский акцент'],
+  ['hyunsu', 'Хёнсу', 'мужской · корейский акцент'],
   ['chipmunk', '🐿 Бурундук', 'смешной · писклявый, русский'], ['anime', '🌸 Аниме-тян', 'смешной · милый тонкий, с лёгким акцентом'],
   ['kid', '👶 Малыш', 'смешной · детский, русский'], ['giant', '🗿 Великан', 'смешной · очень низкий, русский'],
   ['villain', '😈 Злодей', 'смешной · зловещий, русский'], ['granny', '👵 Бабуля', 'смешной · медленный, русский'],
@@ -86,7 +86,7 @@ function vfxD(a, v, r) { const f = VFX_D[v] || VFX_D._; try { a.preservesPitch =
 window.vfxD = vfxD;
 window.VOICE_LIST = VOICE_LIST; // и для озвучки чата TikTok
 let VOICESEL = 'dmitry', voiceAudio = null;
-const FREE_VOICES = ['dmitry', 'svetlana', 'daulet', 'aigul', 'andrew', 'emma', 'ava', 'brian', 'giuseppe'];
+const FREE_VOICES = ['dmitry', 'svetlana', 'daulet', 'aigul', 'andrew', 'emma', 'ava', 'brian'];
 function voicePicker() {
   const all = !!(ME && ME.plan && ME.plan.voicesAll);
   $('#a_voices').innerHTML = VOICE_LIST.map(([id, nm, ds]) => { const lite = !FREE_VOICES.includes(id); return `<div class="vc ${VOICESEL === id ? 'on' : ''} ${lite && !all ? 'lk' : ''}" data-v="${id}"><button type="button" class="play" data-play="${id}" title="Прослушать">▶</button><b>${nm}${lite ? ' <i class="vlite">Lite</i>' : ''}</b><span>${ds}</span></div>`; }).join('');
@@ -677,7 +677,7 @@ $('#a_voices').onclick = e => {
   const pl = e.target.closest('[data-play]');
   if (pl) { e.stopPropagation(); try { voiceAudio?.pause(); } catch { } pl.textContent = '…'; voiceAudio = new Audio('/api/tts/sample?voice=' + pl.dataset.play); vfxD(voiceAudio, pl.dataset.play, +val('a_tts_rate') || 1); voiceAudio.onended = voiceAudio.onerror = () => { pl.textContent = '▶'; }; voiceAudio.onplaying = () => { pl.textContent = '■'; }; voiceAudio.play().catch(() => { pl.textContent = '▶'; toast('Не удалось воспроизвести', true); }); return; }
   const v = e.target.closest('.vc'); if (!v) return;
-  if (!ME.plan.voicesAll && !FREE_VOICES.includes(v.dataset.v)) return toast('Этот голос — с тарифа Lite. Бесплатно: от Дмитрия до Джузеппе. Прослушать можно кнопкой ▶', true);
+  if (!ME.plan.voicesAll && !FREE_VOICES.includes(v.dataset.v)) return toast('Этот голос — с тарифа Lite. Бесплатно: первые 8 голосов. Прослушать можно кнопкой ▶', true);
   VOICESEL = v.dataset.v; voicePicker(); toast('Голос выбран — нажмите «Сохранить» вверху страницы');
 };
 

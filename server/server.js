@@ -169,7 +169,6 @@ const VOICES = {
   ava: ['en-US-AvaMultilingualNeural', 'Ава', '', '', 'ru'],
   brian: ['en-US-BrianMultilingualNeural', 'Брайан', '', '', 'ru'],
   // с акцентом (многоязычные голоса говорят по-русски)
-  giuseppe: ['it-IT-GiuseppeMultilingualNeural', 'Джузеппе', '', '', 'ru'],
   hyunsu: ['ko-KR-HyunsuMultilingualNeural', 'Хёнсу', '', '', 'ru'],
   // смешные (тот же движок, другая высота и темп)
   chipmunk: ['ru-RU-SvetlanaNeural', 'Бурундук', '+55%', '+12%', 'ru'],
@@ -184,8 +183,8 @@ const VOICES = {
   giant_kk: ['kk-KZ-DauletNeural', 'Алып (қаз)', '-38%', '-12%', 'kk'],
   kid_kk: ['kk-KZ-DauletNeural', 'Бала (қаз)', '+38%', '+6%', 'kk'],
 };
-// голоса до Джузеппе включительно — бесплатно, дальше (Хёнсу и смешные) — с Lite
-const FREE_VOICES = ['dmitry', 'svetlana', 'daulet', 'aigul', 'andrew', 'emma', 'ava', 'brian', 'giuseppe'];
+// голоса до Брайана/Эммы включительно (первые 8) — бесплатно, дальше (Хёнсу и смешные) — с Lite
+const FREE_VOICES = ['dmitry', 'svetlana', 'daulet', 'aigul', 'andrew', 'emma', 'ava', 'brian'];
 const voiceOk = (id, p) => !!(p && p.voicesAll) || FREE_VOICES.includes(id);
 // чуть быстрее «по умолчанию» — Microsoft читает слишком размеренно
 const TTS_BASE_RATE = '+0%'; // ускорение теперь в плеере (KZ.vfx), не в синтезе
@@ -745,7 +744,7 @@ app.put('/api/settings', auth, (req, res) => {
     if (a.typing !== undefined) A.typing = !!a.typing;
     if (a.theme !== undefined) { if (!p.shop && a.theme !== 'default') errors.push('Магазин тем доступен с тарифа Lite'); else if (THEMES.includes(a.theme)) A.theme = a.theme; }
     if (a.tts !== undefined) A.tts = !!a.tts;
-    if (a.tts_voice !== undefined) { if (!VOICES[a.tts_voice]) errors.push('Неизвестный голос'); else if (!voiceOk(a.tts_voice, p)) errors.push('Голос «' + VOICES[a.tts_voice][1] + '» — с тарифа Lite. Бесплатно: от Дмитрия до Джузеппе'); else { A.tts_voice = a.tts_voice; A.tts_lang = VOICES[a.tts_voice][4]; } }
+    if (a.tts_voice !== undefined) { if (!VOICES[a.tts_voice]) errors.push('Неизвестный голос'); else if (!voiceOk(a.tts_voice, p)) errors.push('Голос «' + VOICES[a.tts_voice][1] + '» — с тарифа Lite. Бесплатно: первые 8 голосов'); else { A.tts_voice = a.tts_voice; A.tts_lang = VOICES[a.tts_voice][4]; } }
     if (a.tts_lang !== undefined && a.tts_voice === undefined) { if (!p.ttsAdvanced && a.tts_lang !== 'ru') errors.push('Выбор языка озвучки — тариф Pro'); else if (['ru', 'kk', 'en', 'tr', 'uk'].includes(a.tts_lang)) A.tts_lang = a.tts_lang; }
     if (a.tts_rate !== undefined) A.tts_rate = p.ttsAdvanced ? Math.min(2, Math.max(0.5, +a.tts_rate || 1)) : 1;
     if (a.card && typeof a.card === 'object') {
@@ -1428,7 +1427,7 @@ const pct = r => { const v = Math.round((r - 1) * 100); return (v >= 0 ? '+' : '
 function addPct(a, b) { const v = (parseInt(a) || 0) + (parseInt(b) || 0); return (v >= 0 ? '+' : '') + v + '%'; }
 // у Microsoft иногда «залипает» конкретный голос с настройками по умолчанию — пробуем несколько вариантов
 // запасной голос того же языка и пола — если у Microsoft «залип» конкретный голос, лучше похожий голос, чем робот Google
-const TTS_ALT = { 'it-IT-GiuseppeMultilingualNeural': ['it-IT-AlessioMultilingualNeural', 'it-IT-MarcelloMultilingualNeural', 'it-IT-GiuseppeNeural', 'en-US-AndrewMultilingualNeural'], 'ru-RU-DmitryNeural': 'en-US-BrianMultilingualNeural', 'ru-RU-SvetlanaNeural': 'en-US-AvaMultilingualNeural', 'kk-KZ-DauletNeural': 'kk-KZ-AigulNeural', 'kk-KZ-AigulNeural': 'kk-KZ-DauletNeural' };
+const TTS_ALT = { 'ru-RU-DmitryNeural': 'en-US-BrianMultilingualNeural', 'ru-RU-SvetlanaNeural': 'en-US-AvaMultilingualNeural', 'kk-KZ-DauletNeural': 'kk-KZ-AigulNeural', 'kk-KZ-AigulNeural': 'kk-KZ-DauletNeural' };
 async function edgeTts(text, voiceId, rate) {
   // Синтезируем «чистый» голос, а скорость и эффекты (бурундук, великан…) делает плеер в виджете (KZ.vfx в /w/widget.js).
   // Свой голос пробуем до 5 раз с паузами (Microsoft иногда рвёт русские голоса); если голос отдаёт пустой звук —
