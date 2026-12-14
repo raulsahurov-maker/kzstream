@@ -1433,11 +1433,13 @@ async function edgeTts(text, voiceId, rate) {
   // Microsoft сейчас часто обрывает синтез, если менять высоту/темп (prosody), особенно у русских голосов.
   // Поэтому синтезируем «чистый» голос, а скорость и смешные эффекты (бурундук, великан…) делает сам плеер
   // в виджете — playbackRate (см. KZ.vfx в /w/widget.js). Если голос «залип» — похожий голос того же языка.
-  const tries = [{ plain: true, noBase: true }, { plain: true, noBase: true }, { alt: true, plain: true, noBase: true }];
+  // свой голос пробуем 5 раз с паузами (Microsoft иногда рвёт русские голоса), и только потом — запасной
+  const P = { plain: true, noBase: true }, tries = [P, P, P, P, P, { alt: true, plain: true, noBase: true }];
   rate = 1;
   let err;
-  for (const o of tries) {
-    try { const b = await edgeTtsOnce(text, voiceId, rate, o); const v = VOICES[voiceId] || VOICES.dmitry; b.kzUsed = o.alt && TTS_ALT[v[0]] ? TTS_ALT[v[0]] : v[0]; return b; } catch (e) { err = e; await new Promise(r => setTimeout(r, 300)); }
+  for (let i = 0; i < tries.length; i++) {
+    const o = tries[i];
+    try { const b = await edgeTtsOnce(text, voiceId, rate, o); const v = VOICES[voiceId] || VOICES.dmitry; b.kzUsed = o.alt && TTS_ALT[v[0]] ? TTS_ALT[v[0]] : v[0]; return b; } catch (e) { err = e; console.error('TTS', voiceId, 'попытка', i + 1, e.message); await new Promise(r => setTimeout(r, 250 + 250 * i)); }
   }
   throw err;
 }
