@@ -184,6 +184,9 @@ const VOICES = {
   giant_kk: ['kk-KZ-DauletNeural', 'Алып (қаз)', '-38%', '-12%', 'kk'],
   kid_kk: ['kk-KZ-DauletNeural', 'Бала (қаз)', '+38%', '+6%', 'kk'],
 };
+// голоса до Джузеппе включительно — бесплатно, дальше (Хёнсу и смешные) — с Lite
+const FREE_VOICES = ['dmitry', 'svetlana', 'daulet', 'aigul', 'andrew', 'emma', 'ava', 'brian', 'giuseppe'];
+const voiceOk = (id, p) => !!(p && p.voicesAll) || FREE_VOICES.includes(id);
 // чуть быстрее «по умолчанию» — Microsoft читает слишком размеренно
 const TTS_BASE_RATE = '+0%'; // ускорение теперь в плеере (KZ.vfx), не в синтезе
 // русские слова, которые без «ё» читаются неправильно («четко» → «чётко»)
@@ -340,7 +343,7 @@ function widgetState(u) {
   const p = effectivePlan(u);
   const lastDon = lastDonation(u, s);
   return {
-    nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, layout: ['money', 'coin'].includes(s.alerts.layout) ? 'classic' : p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: TOP_FREE.includes(s.top.style) ? s.top.style : 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
+    nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, tts_voice: voiceOk(s.alerts.tts_voice || 'dmitry', p) ? (s.alerts.tts_voice || 'dmitry') : 'dmitry', layout: ['money', 'coin'].includes(s.alerts.layout) ? 'classic' : p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: TOP_FREE.includes(s.top.style) ? s.top.style : 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
     top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title },
     timer: timerState(s), last: p.shop ? (lastDon || null) : null, last_locked: !p.shop, media: mediaQueue(u),
     // реклама KZStream с промокодом стримера в ТОПе и цели: на Free всегда, на Lite/Pro — по желанию
@@ -742,7 +745,7 @@ app.put('/api/settings', auth, (req, res) => {
     if (a.typing !== undefined) A.typing = !!a.typing;
     if (a.theme !== undefined) { if (!p.shop && a.theme !== 'default') errors.push('Магазин тем доступен с тарифа Lite'); else if (THEMES.includes(a.theme)) A.theme = a.theme; }
     if (a.tts !== undefined) A.tts = !!a.tts;
-    if (a.tts_voice !== undefined) { if (!VOICES[a.tts_voice]) errors.push('Неизвестный голос'); else if (!p.tts && a.tts_voice !== 'dmitry') errors.push('Выбор голоса — с тарифа Lite'); else { A.tts_voice = a.tts_voice; A.tts_lang = VOICES[a.tts_voice][4]; } }
+    if (a.tts_voice !== undefined) { if (!VOICES[a.tts_voice]) errors.push('Неизвестный голос'); else if (!voiceOk(a.tts_voice, p)) errors.push('Голос «' + VOICES[a.tts_voice][1] + '» — с тарифа Lite. Бесплатно: от Дмитрия до Джузеппе'); else { A.tts_voice = a.tts_voice; A.tts_lang = VOICES[a.tts_voice][4]; } }
     if (a.tts_lang !== undefined && a.tts_voice === undefined) { if (!p.ttsAdvanced && a.tts_lang !== 'ru') errors.push('Выбор языка озвучки — тариф Pro'); else if (['ru', 'kk', 'en', 'tr', 'uk'].includes(a.tts_lang)) A.tts_lang = a.tts_lang; }
     if (a.tts_rate !== undefined) A.tts_rate = p.ttsAdvanced ? Math.min(2, Math.max(0.5, +a.tts_rate || 1)) : 1;
     if (a.card && typeof a.card === 'object') {
@@ -1511,7 +1514,8 @@ app.get('/api/tts', async (req, res) => {
   const u = userByToken(req.query.t); if (!u || !effectivePlan(u).tts) return res.status(403).end();
   const text = clampStr(req.query.text, 300);
   const s = getSettings(u);
-  const voice = VOICES[req.query.voice] ? req.query.voice : (s.alerts.tts_voice || 'dmitry');
+  let voice = VOICES[req.query.voice] ? req.query.voice : (s.alerts.tts_voice || 'dmitry');
+  if (!voiceOk(voice, effectivePlan(u))) voice = 'dmitry';
   const rate = Math.min(2, Math.max(0.5, +req.query.rate || 1));
   if (!text) return res.status(400).end();
   try { res.set('Content-Type', 'audio/mpeg').send(await ttsAudio(text, voice, rate)); } catch { res.status(502).end(); }
