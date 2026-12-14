@@ -1428,18 +1428,19 @@ const pct = r => { const v = Math.round((r - 1) * 100); return (v >= 0 ? '+' : '
 function addPct(a, b) { const v = (parseInt(a) || 0) + (parseInt(b) || 0); return (v >= 0 ? '+' : '') + v + '%'; }
 // у Microsoft иногда «залипает» конкретный голос с настройками по умолчанию — пробуем несколько вариантов
 // запасной голос того же языка и пола — если у Microsoft «залип» конкретный голос, лучше похожий голос, чем робот Google
-const TTS_ALT = { 'ru-RU-DmitryNeural': 'en-US-BrianMultilingualNeural', 'ru-RU-SvetlanaNeural': 'en-US-AvaMultilingualNeural', 'kk-KZ-DauletNeural': 'kk-KZ-AigulNeural', 'kk-KZ-AigulNeural': 'kk-KZ-DauletNeural' };
+const TTS_ALT = { 'it-IT-GiuseppeMultilingualNeural': ['it-IT-AlessioMultilingualNeural', 'it-IT-MarcelloMultilingualNeural', 'it-IT-GiuseppeNeural', 'en-US-AndrewMultilingualNeural'], 'ru-RU-DmitryNeural': 'en-US-BrianMultilingualNeural', 'ru-RU-SvetlanaNeural': 'en-US-AvaMultilingualNeural', 'kk-KZ-DauletNeural': 'kk-KZ-AigulNeural', 'kk-KZ-AigulNeural': 'kk-KZ-DauletNeural' };
 async function edgeTts(text, voiceId, rate) {
-  // Microsoft сейчас часто обрывает синтез, если менять высоту/темп (prosody), особенно у русских голосов.
-  // Поэтому синтезируем «чистый» голос, а скорость и смешные эффекты (бурундук, великан…) делает сам плеер
-  // в виджете — playbackRate (см. KZ.vfx в /w/widget.js). Если голос «залип» — похожий голос того же языка.
-  // свой голос пробуем 5 раз с паузами (Microsoft иногда рвёт русские голоса), и только потом — запасной
-  const P = { plain: true, noBase: true }, tries = [P, P, P, P, P, { alt: true, plain: true, noBase: true }];
-  rate = 1;
+  // Синтезируем «чистый» голос, а скорость и эффекты (бурундук, великан…) делает плеер в виджете (KZ.vfx в /w/widget.js).
+  // Свой голос пробуем до 5 раз с паузами (Microsoft иногда рвёт русские голоса); если голос отдаёт пустой звук —
+  // сразу идём к похожим запасным голосам (TTS_ALT).
+  const v = VOICES[voiceId] || VOICES.dmitry;
+  const alts = [].concat(TTS_ALT[v[0]] || []);
+  const names = [v[0], v[0], v[0], v[0], v[0], ...alts];
   let err;
-  for (let i = 0; i < tries.length; i++) {
-    const o = tries[i];
-    try { const b = await edgeTtsOnce(text, voiceId, rate, o); const v = VOICES[voiceId] || VOICES.dmitry; b.kzUsed = o.alt && TTS_ALT[v[0]] ? TTS_ALT[v[0]] : v[0]; return b; } catch (e) { err = e; console.error('TTS', voiceId, 'попытка', i + 1, e.message); await new Promise(r => setTimeout(r, 250 + 250 * i)); }
+  for (let i = 0; i < names.length; i++) {
+    if (i < 5 && err && err.message === 'empty audio') { i = 4; continue; }
+    try { const b = await edgeTtsOnce(text, voiceId, 1, { plain: true, noBase: true, name: names[i] }); b.kzUsed = names[i]; return b; }
+    catch (e) { err = e; console.error('TTS', voiceId, names[i], 'попытка', i + 1, e.message); await new Promise(r => setTimeout(r, i < 5 ? 250 + 250 * i : 200)); }
   }
   throw err;
 }
@@ -1447,7 +1448,7 @@ async function edgeTtsOnce(text, voiceId, rate, o = {}) {
   const v = VOICES[voiceId] || VOICES.dmitry;
   const tts = new MsEdgeTTS();
   try {
-    await tts.setMetadata(o.alt && TTS_ALT[v[0]] ? TTS_ALT[v[0]] : v[0], OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    await tts.setMetadata(o.name || v[0], OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
     const opts = { rate: addPct(addPct(pct(rate), o.plain ? '' : v[3]), o.noBase ? '' : TTS_BASE_RATE) };
     if (v[2] && !o.plain) opts.pitch = v[2];
     const { audioStream } = tts.toStream(text, opts);
