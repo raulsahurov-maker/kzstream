@@ -320,6 +320,8 @@ function topList(u, s) {
   return q(`SELECT name, SUM(amount) total, COUNT(*) cnt FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?
     GROUP BY lower(name) ORDER BY total DESC LIMIT ?`).all(u.id, periodStart(s.top.period), int(s.top.count, 1, 20, 5));
 }
+// три отдельных ТОПа: за день, за месяц, за всё время (свои ссылки ...&p=day|month|all)
+function topsAll(u, s) { return Object.fromEntries(['day', 'month', 'all'].map(k => [k, topList(u, { ...s, top: { ...s.top, period: k } })])); }
 function goalSum(u, s) {
   const r = q(`SELECT COALESCE(SUM(amount),0) s FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`).get(u.id, s.goal.start_at || 0);
   return r.s + (+s.goal.base || 0);
@@ -345,7 +347,7 @@ function widgetState(u) {
   const lastDon = lastDonation(u, s);
   return {
     nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, tts_voice: voiceOk(s.alerts.tts_voice || 'dmitry', p) ? (s.alerts.tts_voice || 'dmitry') : 'dmitry', layout: ['money', 'coin'].includes(s.alerts.layout) ? 'classic' : p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: TOP_FREE.includes(s.top.style) ? s.top.style : 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
-    top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title },
+    top: topList(u, s), tops: topsAll(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title },
     timer: timerState(s), last: p.shop ? (lastDon || null) : null, last_locked: !p.shop, media: mediaQueue(u),
     // реклама KZStream с промокодом стримера в ТОПе и цели: на Free всегда, на Lite/Pro — по желанию
     ad: { top: !p.shop || !!s.top.ad, goal: !p.shop || !!s.goal.ad, code: u.nick.toUpperCase(), off: PROMO_OFF, every: 35 },
@@ -357,7 +359,7 @@ function mediaQueue(u) {
 }
 function pushStats(u) {
   const s = getSettings(u);
-  emit(u.id, 'stats', { top: topList(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title }, timer: timerState(s), media: mediaQueue(u), last: effectivePlan(u).shop ? lastDonation(u, s) : null, last_locked: !effectivePlan(u).shop });
+  emit(u.id, 'stats', { top: topList(u, s), tops: topsAll(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title }, timer: timerState(s), media: mediaQueue(u), last: effectivePlan(u).shop ? lastDonation(u, s) : null, last_locked: !effectivePlan(u).shop });
 }
 
 // ---------- завершение доната ----------
@@ -668,7 +670,7 @@ app.get('/api/me', auth, (req, res) => {
     stats: { ...stats, today, month, year, tests: tests.c, tests_sum: tests.s },
     urls: {
       page: `${b}/d/${u.nick}`, ingest: `${b}/api/ingest/${u.token}`,
-      widgets: Object.fromEntries(['alerts', 'top', 'goal', 'roulette', 'media', 'info', 'timer', 'faceit', 'card', 'promo', 'mprice', 'tiktok', 'lastdon'].map(w => [w, `${b}/w/${w}.html?t=${u.token}`])),
+      widgets: { ...Object.fromEntries(['alerts', 'top', 'goal', 'roulette', 'media', 'info', 'timer', 'faceit', 'card', 'promo', 'mprice', 'tiktok', 'lastdon'].map(w => [w, `${b}/w/${w}.html?t=${u.token}`])), ...Object.fromEntries(['day', 'month', 'all'].map(k => ['top_' + k, `${b}/w/top.html?t=${u.token}&p=${k}`])) },
     },
     pay: { kaspi: PAY_KASPI, name: PAY_NAME, telegram: PAY_TELEGRAM },
     referral: (() => { const L = q('SELECT nick, created_at, paid_months FROM users WHERE ref_by=? ORDER BY id DESC LIMIT 50').all(u.id); return { pct: REF_PCT, off: PROMO_OFF, earned: u.ref_earned || 0, count: q('SELECT COUNT(*) c FROM users WHERE ref_by=?').get(u.id).c, paid: L.filter(x => x.paid_months > 0).length, list: L.map(x => ({ nick: x.nick, at: x.created_at, paid: x.paid_months > 0 })) }; })(),

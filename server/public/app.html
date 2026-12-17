@@ -315,6 +315,7 @@ aside{display:flex;flex-direction:column}
 <link rel="stylesheet" href="/css/glass.css">
 <style>
 /* ===== Музыка и видео — новый интерфейс ===== */
+.tlinks{display:flex;flex-direction:column;gap:8px;margin:4px 0 18px}.tl{display:grid;grid-template-columns:210px 1fr;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}.tl-h{display:flex;flex-direction:column}@media(max-width:800px){.tl{grid-template-columns:1fr}}.tl-h b{font-size:14.5px}.tl-h span{font-size:12px;color:#8a8fa8}.tl .copy-row{display:flex;gap:6px}.tl .copy-row input{flex:1;min-width:0;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
 .va-add{display:flex;gap:8px;flex-wrap:wrap}.va-add .btn{white-space:nowrap}
 .mx{display:flex;flex-direction:column;gap:16px}
 .mx-hero{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;background:linear-gradient(120deg,rgba(255,77,94,.14),rgba(255,122,69,.06) 60%,rgba(255,255,255,.03));border:1px solid rgba(255,120,120,.22);backdrop-filter:blur(18px)}
@@ -666,7 +667,7 @@ aside{display:flex;flex-direction:column}
       </div>
       <div class="card topcfg" style="grid-column:1/-1" data-wsec="top">
         <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: ТОП донатеров</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин</div></div></div><video controls preload="none" playsinline poster="/video/w_top.jpg" src="/video/w_top.mp4"></video></div>
-        <h3>ТОП донатеров <span class="wb free">Бесплатно</span></h3><p class="hint">Конструктор виджета: выберите дизайн, шрифт и размеры — превью меняется сразу. На Free — дизайн «Классика» с небольшим логотипом KZStream.</p>
+        <h3>ТОП донатеров <span class="wb free">Бесплатно</span></h3><p class="hint">Три отдельных ТОПа — у каждого своя ссылка. Добавьте нужные в OBS («Браузер») или TikTok LIVE Studio («Ссылка»). Дизайн ниже общий для всех трёх.</p><div class="tlinks" id="topLinks"></div>
         <div class="top-grid">
           <div>
             <div class="top-prev"><iframe id="topFrame" title="Превью ТОПа"></iframe></div>
@@ -678,7 +679,7 @@ aside{display:flex;flex-direction:column}
             <div class="field"><label>Шрифт <span class="lock" data-need="shop">Lite</span></label><div class="fonts" id="t_fonts"></div></div>
             <div class="row">
               <div class="field"><label>Заголовок</label><input id="t_title" maxlength="40" placeholder="Авто: ТОП ДНЯ / ТОП МЕСЯЦА"></div>
-              <div class="field"><label>Период</label><select id="t_period"><option value="day">День</option><option value="week">Неделя</option><option value="month">Месяц</option><option value="all">Всё время</option></select></div>
+              <div class="field"><label>Период (для превью и старой общей ссылки)</label><select id="t_period"><option value="day">День</option><option value="week">Неделя</option><option value="month">Месяц</option><option value="all">Всё время</option></select></div>
             </div>
             <div class="row">
               <div class="field"><label>Сколько показывать</label><input type="number" id="t_count" min="1" max="10"></div>

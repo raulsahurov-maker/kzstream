@@ -346,7 +346,10 @@ linear-gradient(180deg,var(--b1),var(--b2));
   const demo = new URLSearchParams(location.search).has('demo'); // режим превью в кабинете
   const DEMO = [['Али А.', 15000], ['Арсен О.', 8500], ['Бека ТИГР', 5000], ['Ерстултан К.', 2000], ['Рамазан А.', 1000], ['Дамир С.', 900], ['Аян Т.', 800], ['Тимур Б.', 700], ['Санжар М.', 600], ['Нурик Ж.', 500]].map(([name, total]) => ({ name, total }));
   const STYLES = ['classic', 'glassneon', 'esports', 'darkgold', 'hud', 'vice', 'fire', 'cs2', 'legend', 'newyear', 'xmas', 'royal', 'volt', 'pixel'], FONTS = ['manrope', 'montserrat', 'unbounded', 'oswald', 'rubik', 'inter'], SIZES = ['sm', 'md', 'lg'];
-  const per = { day: 'ТОП ДНЯ', week: 'ТОП НЕДЕЛИ', month: 'ТОП МЕСЯЦА', all: 'ТОП ДОНАТЕРОВ' };
+  const per = { day: 'ТОП ДНЯ', week: 'ТОП НЕДЕЛИ', month: 'ТОП МЕСЯЦА', all: 'ТОП ЗА ВСЁ ВРЕМЯ' };
+  // отдельная ссылка на период: ...&p=day | month | all (иначе — период из настроек)
+  const PER = ['day', 'month', 'all'].includes(new URLSearchParams(location.search).get('p')) ? new URLSearchParams(location.search).get('p') : '';
+  const pickTop = d => PER && d.tops && d.tops[PER] ? d.tops[PER] : d.top;
   const root = document.getElementById('root'), pick = (v, list) => list.includes(v) ? v : list[0];
   let set = {}, top = [];
 
@@ -410,9 +413,9 @@ linear-gradient(180deg,var(--b1),var(--b2));
     draw();
   }
   let PLAN_SHOP = false;
-  on('state', st => { set = st.settings.top; top = st.top; AD = st.ad || AD; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => adOn() && top.length > 0 && !promo, '#root .box'); });
-  on('settings', s => { set = s.top; apply(); });
-  on('stats', d => { top = d.top; draw(); });
+  on('state', st => { set = st.settings.top; if (PER) set = { ...set, period: PER, title: '' }; top = pickTop(st); AD = st.ad || AD; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => adOn() && top.length > 0 && !promo, '#root .box'); });
+  on('settings', s => { set = PER ? { ...s.top, period: PER, title: '' } : s.top; apply(); });
+  on('stats', d => { top = pickTop(d); draw(); });
   // живое превью из кабинета: настройки приходят до сохранения
   if (demo) addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kzTop) { set = { ...set, ...e.data.kzTop }; apply(); } });
   start();

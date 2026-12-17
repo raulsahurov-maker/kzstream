@@ -467,17 +467,18 @@ function render() {
   listEdit('#nicksList', Object.entries(s.nicks || {}).map(([k, v]) => ({ k, v })), [['k', 'Имя в Kaspi'], ['v', 'Ник']]);
   listEdit('#varList', a.variations || [], [['amount', 'Сумма', 'number'], ['gif', 'Гифка (URL)', 'file:image,video'], ['sound', 'Звук (URL)', 'file:audio'], ['text', 'Подпись']]);
   // виджеты
-  const names = { alerts: '🔔 Алерты', top: '🏆 ТОП донатеров', goal: '🎯 Цель сбора', roulette: '🎰 Рулетка', media: '🎵 Музыка и видео', info: 'ℹ️ Info-виджет', timer: '⏱ Таймер', faceit: '🎮 FACEIT', card: '🏦 Виджет банка (Kaspi)', lastdon: '💬 Последний донат' };
-  const need = { alerts: null, top: null, goal: null, roulette: 'roulette', media: null, info: null, timer: null, lastdon: 'shop' };
+  const names = { alerts: '🔔 Алерты', top_day: '🏆 ТОП за день', top_month: '🏆 ТОП за месяц', top_all: '🏆 ТОП за всё время', goal: '🎯 Цель сбора', roulette: '🎰 Рулетка', media: '🎵 Музыка и видео', info: 'ℹ️ Info-виджет', timer: '⏱ Таймер', faceit: '🎮 FACEIT', card: '🏦 Виджет банка (Kaspi)', lastdon: '💬 Последний донат' };
+  const need = { alerts: null, top: null, top_day: null, top_month: null, top_all: null, goal: null, roulette: 'roulette', media: null, info: null, timer: null, lastdon: 'shop' };
   const badge = k => !need[k] ? '<span class="wb free">Бесплатно</span>' : `<span class="wb lite">Lite</span>`;
-  $('#wlinks').innerHTML = Object.entries(ME.urls.widgets).filter(([k]) => names[k]).map(([k, u]) => { if (k === 'card') u += '&k=kaspi'; const locked = need[k] && !p[need[k]];
-    const cfg = { alerts: '#alerts', top: '#w-top', goal: '#w-goal', roulette: '#roulette', media: '#media', info: '#w-info', timer: '#w-timer', faceit: '#faceit', card: '#w-cards', lastdon: '#w-lastdon' }[k];
+  $('#wlinks').innerHTML = Object.keys(names).filter(k => ME.urls.widgets[k]).map(k => [k, ME.urls.widgets[k]]).map(([k, u]) => { if (k === 'card') u += '&k=kaspi'; const locked = need[k] && !p[need[k]];
+    const cfg = { alerts: '#alerts', top: '#w-top', top_day: '#w-top', top_month: '#w-top', top_all: '#w-top', goal: '#w-goal', roulette: '#roulette', media: '#media', info: '#w-info', timer: '#w-timer', faceit: '#faceit', card: '#w-cards', lastdon: '#w-lastdon' }[k];
     return `<div class="wlink ${locked ? 'locked' : ''}"><h4><span>${names[k]} ${badge(k)}</span><span style="display:flex;gap:6px">${cfg ? `<a class="btn btn-ghost btn-sm" href="${cfg}">⚙ Настроить</a>` : ''}${locked ? '<a class="btn btn-ghost btn-sm" href="#billing">🔒 Подключить Lite</a>' : `<a class="btn btn-ghost btn-sm" href="${u}" target="_blank">Открыть ↗</a>`}</span></h4><div class="copy-row"><input readonly value="${u}" id="w_${k}"><button class="btn btn-ghost btn-sm" data-copy="w_${k}">Копировать</button></div></div>`; }).join('');
   val('t_period', s.top.period); val('t_count', s.top.count); val('t_theme', s.top.theme);
   adUi('t_ad', s.top.ad); adUi('g_ad', s.goal.ad);
   val('t_title', s.top.title); val('t_size', s.top.size); val('t_radius', s.top.radius); val('t_opacity', s.top.opacity);
   val('t_bg', s.top.bg || ''); val('t_bgall', !!s.top.bgall); TROW.row = s.top.row || ''; TROW.tx = s.top.rowtx || ''; topCustUi();
   TOPSEL = { style: s.top.style || 'classic', font: s.top.font || 'manrope' }; window.__topPrev = TOPSEL.style; topPickers();
+  if (document.getElementById('topLinks')) $('#topLinks').innerHTML = [['day', '🏆 ТОП за день', 'обнуляется каждый день в 00:00'], ['month', '🏆 ТОП за месяц', 'с 1-го числа месяца'], ['all', '🏆 ТОП за всё время', 'никогда не обнуляется']].map(([k, nm, ds]) => `<div class="tl"><div class="tl-h"><b>${nm}</b><span>${ds}</span></div><div class="copy-row"><input readonly id="w_top_${k}" value="${ME.urls.widgets['top_' + k]}"><button class="btn btn-primary btn-sm" data-copy="w_top_${k}">Копировать</button><a class="btn btn-ghost btn-sm" href="${ME.urls.widgets['top_' + k]}" target="_blank">↗</a></div></div>`).join('');
   if (!$('#topFrame').src) { $('#topFrame').onload = () => setTimeout(postTop, 400); $('#topFrame').src = ME.urls.widgets.top + '&demo'; } else postTop();
   val('g_title', s.goal.title); val('g_target', s.goal.target); val('g_base', s.goal.base); val('g_theme', s.goal.theme);
   GOALSEL = s.goal.style || 'classic'; goalPickers();
