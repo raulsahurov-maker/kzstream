@@ -386,7 +386,9 @@ linear-gradient(180deg,var(--b1),var(--b2));
   }
   // пока донатов нет: каждые 30 сек на 7 сек показываем рекламу KZStream
   let promo = false, AD = null;
-  setInterval(() => { if (demo || top.length) return; promo = true; draw(); const pb = document.getElementById('promoBox'); if (pb) kzAd.inline(pb, AD); setTimeout(() => { promo = false; if (!top.length) draw(); }, kzAd.TOTAL); }, 30000);
+  // одна реклама за раз: пустой ТОП — большая внутри виджета, есть донаты — плашка поверх списка (kzAd)
+  const adOn = () => !!AD && (!PLAN_SHOP || !!set.ad);
+  setInterval(() => { if (demo || top.length || !adOn()) return; promo = true; draw(); const pb = document.getElementById('promoBox'); if (pb) kzAd.inline(pb, AD); setTimeout(() => { promo = false; if (!top.length) draw(); }, kzAd.TOTAL); }, 35000);
   // снежинки для «Нового года»
   document.getElementById('snow').innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;font-size:${8 + (i * 7) % 12}px;animation-duration:${6 + (i * 13) % 9}s;animation-delay:-${(i * 17) % 12}s">❄</i>`).join('');
   function apply() {
@@ -408,7 +410,7 @@ linear-gradient(180deg,var(--b1),var(--b2));
     draw();
   }
   let PLAN_SHOP = false;
-  on('state', st => { set = st.settings.top; top = st.top; AD = st.ad || AD; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => !PLAN_SHOP || !!set.ad, '#root .box'); });
+  on('state', st => { set = st.settings.top; top = st.top; AD = st.ad || AD; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => adOn() && top.length > 0 && !promo, '#root .box'); });
   on('settings', s => { set = s.top; apply(); });
   on('stats', d => { top = d.top; draw(); });
   // живое превью из кабинета: настройки приходят до сохранения
