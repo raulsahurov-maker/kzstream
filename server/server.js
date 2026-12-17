@@ -185,6 +185,8 @@ const VOICES = {
 };
 // голоса до Брайана/Эммы включительно (первые 8) — бесплатно, дальше (Хёнсу и смешные) — с Lite
 const FREE_VOICES = ['dmitry', 'svetlana', 'daulet', 'aigul', 'andrew', 'emma', 'ava', 'brian'];
+// 🎲 «разные голоса» (Lite+): у каждого доната случайный голос из выбранных
+const rndVoice = (s, p) => { const L = (s.alerts.tts_voices || []).filter(v => VOICES[v] && voiceOk(v, p)); return p.voicesAll && L.length > 1 ? L[crypto.randomInt(L.length)] : ''; };
 const voiceOk = (id, p) => !!(p && p.voicesAll) || FREE_VOICES.includes(id);
 // чуть быстрее «по умолчанию» — Microsoft читает слишком размеренно
 const TTS_BASE_RATE = '+0%'; // ускорение теперь в плеере (KZ.vfx), не в синтезе
@@ -207,7 +209,7 @@ function defaults(nick) {
       tiktok: '', extra: '', wall: false, wall_count: 10, wall_msg: true, bg: '', design: 'classic', effect: 'none', effect_layer: 'over',
       devices: { type: 'pc', items: {}, custom: [] }, schedule: { days: [], start: '', end: '' }, cards2: [], blocks: { texts: [], links: [] } },
     alerts: { duration: 6, gif: '', sound: '', volume: 0.8, min_alert: 0, show_msg: true, typing: true, theme: 'default',
-      tts: true, min_tts: 0, tts_lang: 'ru', tts_voice: 'dmitry', tts_rate: 1, tts_read_name: false, variations: [], layout: 'classic', pool: [], pool_min: 0, anims: [], anim_on: false,
+      tts: true, min_tts: 0, tts_lang: 'ru', tts_voice: 'dmitry', tts_voices: [], tts_rate: 1, tts_read_name: false, variations: [], layout: 'classic', pool: [], pool_min: 0, anims: [], anim_on: false,
       card: { img: '', bg: '#0f3b3a', bg2: '#4b2a7a', op: 0.75, grad: true, border: '#ffffff', name: '#ffffff', sum: '#5ef2e6', text: '#ffffff', font: 'unbounded', radius: 28, pos: 'center' } },
     censor: { words: '', strip_links: true },
     nicks: {},
@@ -424,7 +426,7 @@ function finalizeDonation(u, d, opts = {}) {
     }
   }
   const event = {
-    id: d.id, name, amount: d.amount, message: s.alerts.show_msg ? message : '', meme, anim, anim_sound: animSound, meme_mute: !!(memeItem && memeItem.mute), meme_sound: (memeItem && memeItem.sound) || '', meme_dur: (memeItem && +memeItem.dur) || 0, tts_voice: VOICES[opts.voice] ? opts.voice : '',
+    id: d.id, name, amount: d.amount, message: s.alerts.show_msg ? message : '', meme, anim, anim_sound: animSound, meme_mute: !!(memeItem && memeItem.mute), meme_sound: (memeItem && memeItem.sound) || '', meme_dur: (memeItem && +memeItem.dur) || 0, tts_voice: VOICES[opts.voice] ? opts.voice : rndVoice(s, p),
     voice_url: p.voice ? d.voice_url : '', variation, roulette,
     tts: p.tts && s.alerts.tts && d.amount >= (s.alerts.min_tts || 0),
     show: d.amount >= (s.alerts.min_alert || 0), at: now(),
@@ -745,6 +747,8 @@ app.put('/api/settings', auth, (req, res) => {
     if (a.theme !== undefined) { if (!p.shop && a.theme !== 'default') errors.push('Магазин тем доступен с тарифа Lite'); else if (THEMES.includes(a.theme)) A.theme = a.theme; }
     if (a.tts !== undefined) A.tts = !!a.tts;
     if (a.tts_voice !== undefined) { if (!VOICES[a.tts_voice]) errors.push('Неизвестный голос'); else if (!voiceOk(a.tts_voice, p)) errors.push('Голос «' + VOICES[a.tts_voice][1] + '» — с тарифа Lite. Бесплатно: первые 8 голосов'); else { A.tts_voice = a.tts_voice; A.tts_lang = VOICES[a.tts_voice][4]; } }
+    if (a.tts_voices !== undefined) { const L = [...new Set((Array.isArray(a.tts_voices) ? a.tts_voices : []).filter(v => VOICES[v]))].slice(0, 30);
+      if (L.length > 1 && !p.voicesAll) errors.push('Разные голоса — с тарифа Lite'); else A.tts_voices = L; }
     if (a.tts_lang !== undefined && a.tts_voice === undefined) { if (!p.ttsAdvanced && a.tts_lang !== 'ru') errors.push('Выбор языка озвучки — тариф Pro'); else if (['ru', 'kk', 'en', 'tr', 'uk'].includes(a.tts_lang)) A.tts_lang = a.tts_lang; }
     if (a.tts_rate !== undefined) A.tts_rate = p.ttsAdvanced ? Math.min(2, Math.max(0.5, +a.tts_rate || 1)) : 1;
     if (a.card && typeof a.card === 'object') {

@@ -85,11 +85,12 @@ const VFX_D = { _: [1.1, true], chipmunk: [1.5, false], anime: [1.3, false], kid
 function vfxD(a, v, r) { const f = VFX_D[v] || VFX_D._; try { a.preservesPitch = f[1]; a.playbackRate = Math.max(.5, Math.min(3, f[0] * (r || 1))); } catch { } return a; }
 window.vfxD = vfxD;
 window.VOICE_LIST = VOICE_LIST; // и для озвучки чата TikTok
-let VOICESEL = 'dmitry', voiceAudio = null;
+let VOICESEL = 'dmitry', voiceAudio = null, VMIX = false, VSET = new Set();
 const FREE_VOICES = ['dmitry', 'svetlana', 'daulet', 'aigul', 'andrew', 'emma', 'ava', 'brian'];
 function voicePicker() {
   const all = !!(ME && ME.plan && ME.plan.voicesAll);
-  $('#a_voices').innerHTML = VOICE_LIST.map(([id, nm, ds]) => { const lite = !FREE_VOICES.includes(id); return `<div class="vc ${VOICESEL === id ? 'on' : ''} ${lite && !all ? 'lk' : ''}" data-v="${id}"><button type="button" class="play" data-play="${id}" title="Прослушать">▶</button><b>${nm}${lite ? ' <i class="vlite">Lite</i>' : ''}</b><span>${ds}</span></div>`; }).join('');
+  $('#a_voices').innerHTML = VOICE_LIST.map(([id, nm, ds]) => { const lite = !FREE_VOICES.includes(id); return `<div class="vc ${(VMIX ? VSET.has(id) : VOICESEL === id) ? 'on' : ''} ${VMIX ? 'mix' : ''} ${lite && !all ? 'lk' : ''}" data-v="${id}"><button type="button" class="play" data-play="${id}" title="Прослушать">▶</button><b>${nm}${lite ? ' <i class="vlite">Lite</i>' : ''}</b><span>${ds}</span></div>`; }).join('');
+  const mx = document.getElementById('a_vmix'); if (mx) { mx.checked = VMIX; const n = document.getElementById('a_vmix_n'); if (n) n.textContent = VMIX ? `выбрано: ${VSET.size}` : ''; }
 }
 
 // ---------- стиль алерта и «Мои алерты» (главная) ----------
@@ -131,7 +132,7 @@ function alertStyles() {
 }
 function sndOpts(cur) {
   const o = (v, n) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(n)}</option>`;
-  return `<optgroup label="Звуки KZStream">${SFX.map((n, i) => o(`/sfx/s${i + 1}.mp3`, n)).join('')}</optgroup>` + (FILES.some(f => f.mime.startsWith('audio')) ? `<optgroup label="Мои звуки">${FILES.filter(f => f.mime.startsWith('audio')).map(f => o(f.url, f.name)).join('')}</optgroup>` : '');
+  return `<optgroup label="Звуки KZStream">${SFX.map((n, i) => o(`/sfx/s${i + 1}.mp3`, n)).join('')}</optgroup>` + (FILES.some(f => f.mime.startsWith('audio')) ? `<optgroup label="Мои звуки">${FILES.filter(f => f.mime.startsWith('audio')).map(f => o(f.url, f.name)).join('')}</optgroup>` : '') + `<option value="__up">＋ Загрузить свой звук…</option>`;
 }
 function vidAmounts() {
   const P = poolObjs(), byUrl = Object.fromEntries(P.map(x => [x.url, x]));
@@ -459,9 +460,9 @@ function render() {
   ['duration', 'volume', 'min_alert', 'min_tts', 'tts_rate', 'theme'].forEach(k => val('a_' + k, a[k]));
   val('a_gif', a.gif); val('a_sound', a.sound);
   ['show_msg', 'tts'].forEach(k => val('a_' + k, a[k])); val('a_typing', a.typing !== false);
-  VOICESEL = a.tts_voice || 'dmitry'; voicePicker(); vidAmounts(); anList(); fcInit(); cardsInit();
-  if (!$('#tVoice').options.length) $('#tVoice').innerHTML = VOICE_LIST.map(([id, nm, ds]) => `<option value="${id}">${nm} — ${ds}</option>`).join('');
-  val('tVoice', VOICESEL); alertStyles();
+  VOICESEL = a.tts_voice || 'dmitry'; VSET = new Set((a.tts_voices || []).filter(v => VOICE_LIST.some(x => x[0] === v))); VMIX = VSET.size > 1; voicePicker(); vidAmounts(); anList(); fcInit(); cardsInit();
+  if (!$('#tVoice').options.length) $('#tVoice').innerHTML = `<option value="">🎲 Как в настройках озвучки</option>` + VOICE_LIST.map(([id, nm, ds]) => `<option value="${id}">${nm} — ${ds}</option>`).join('');
+  val('tVoice', VMIX ? '' : VOICESEL); alertStyles();
   val('c_words', s.censor.words); val('c_strip_links', s.censor.strip_links);
   listEdit('#nicksList', Object.entries(s.nicks || {}).map(([k, v]) => ({ k, v })), [['k', 'Имя в Kaspi'], ['v', 'Ник']]);
   listEdit('#varList', a.variations || [], [['amount', 'Сумма', 'number'], ['gif', 'Гифка (URL)', 'file:image,video'], ['sound', 'Звук (URL)', 'file:audio'], ['text', 'Подпись']]);
@@ -489,7 +490,7 @@ function render() {
   val('r_enabled', s.roulette.enabled); val('r_sound', s.roulette.sound === true); val('r_min', s.roulette.min); val('r_style', s.roulette.style);
   listEdit('#taskList', s.roulette.tasks.map(v => ({ v })), [['v', 'Задание']]);
   // медиа
-  val('m_enabled', s.media.enabled); val('m_min', s.media.min); val('m_max', s.media.max_sec); val('m_volume', s.media.volume);
+  val('m_enabled', s.media.enabled); val('m_min', s.media.min); val('m_max', s.media.max_sec); val('m_volume', s.media.volume); mVolPct();
   // страница
   const pg = s.page;
   shareBlock(); window.dispatchEvent(new Event('kz:me'));
@@ -516,7 +517,7 @@ function fillFileSelects() {
     const cur = sel.value;
     const own = FILES.filter(f => types.some(t => f.mime.startsWith(t))).map(f => `<option value="${f.url}">${esc(f.name)}</option>`).join('');
     const sfx = types.includes('audio') ? `<optgroup label="🔊 Звуки KZStream">${SFX.map((n, i) => `<option value="/sfx/s${i + 1}.mp3">${n}</option>`).join('')}</optgroup>` : '';
-    sel.innerHTML = `<option value="">— стандартный —</option>` + sfx + (own ? `<optgroup label="📁 Мои файлы">${own}</optgroup>` : '');
+    sel.innerHTML = `<option value="">— стандартный —</option>` + sfx + (own ? `<optgroup label="📁 Мои файлы">${own}</optgroup>` : '') + `<option value="__up">＋ Загрузить свой файл…</option>`;
     sel.value = cur;
   });
 }
@@ -531,7 +532,7 @@ function addRow(box, it = {}) {
   row.innerHTML = box._cols.map(([k, ph, type]) => {
     if (type && type.startsWith('file:')) {
       const types = type.slice(5).split(',');
-      return `<select data-k="${k}"><option value="">${ph}</option>${FILES.filter(f => types.some(t => f.mime.startsWith(t))).map(f => `<option value="${f.url}" ${f.url === it[k] ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>`;
+      return `<select data-k="${k}" data-upt="${types.join(',')}"><option value="">${ph}</option>${FILES.filter(f => types.some(t => f.mime.startsWith(t))).map(f => `<option value="${f.url}" ${f.url === it[k] ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="__up">＋ Загрузить свой файл…</option></select>`;
     }
     return `<input data-k="${k}" placeholder="${ph}" ${type === 'number' ? 'type="number"' : ''} value="${esc(it[k] ?? '')}">`;
   }).join('') + `<button class="btn btn-ghost btn-sm" title="Удалить">✕</button>`;
@@ -544,7 +545,7 @@ const readList = sel => [...$(sel).children].map(r => Object.fromEntries([...r.q
 // ---------- сохранение ----------
 const collectors = {
   alerts: () => ({ alerts: { duration: val('a_duration'), gif: '', sound: '', volume: +val('a_volume'), min_alert: val('a_min_alert'), theme: val('a_theme'),
-    show_msg: val('a_show_msg'), typing: val('a_typing'), tts: val('a_tts'), min_tts: val('a_min_tts'), tts_voice: VOICESEL, tts_rate: +val('a_tts_rate'),
+    show_msg: val('a_show_msg'), typing: val('a_typing'), tts: val('a_tts'), min_tts: val('a_min_tts'), tts_voice: VOICESEL, tts_voices: VMIX ? [...VSET] : [], tts_rate: +val('a_tts_rate'),
     variations: readList('#varList'), ...alertsExtra() } }),
   censor: () => ({ censor: { words: val('c_words'), strip_links: val('c_strip_links') } }),
   nicks: () => ({ nicks: Object.fromEntries(readList('#nicksList').map(r => [r.k, r.v])) }),
@@ -624,6 +625,53 @@ $('#fcOpts').addEventListener('change', fcPost);
 $('#cardsGrid').addEventListener('input', e => { const r = e.target.closest('[data-ck]'); if (r) cardPost(r.dataset.ck); });
 $('#cardsSave').onclick = async () => { const cards = Object.fromEntries(CARD_DEF.map(([k]) => [k, cardVal(k)])); try { const r = await api('/api/settings', { method: 'PUT', body: { cards } }); ME.settings = r.settings; toast('Карточки сохранены — виджеты обновятся сами ✓'); } catch (e) { toast(e.message, true); } };
 $('#fcSave').onclick = async () => { try { const r = await api('/api/settings', { method: 'PUT', body: { faceit: { show: fcShow() } } }); ME.settings = r.settings; toast('Сохранено — виджет обновится сам ✓'); } catch (e) { toast(e.message, true); } };
+function mVolPct() { const e = document.getElementById('m_volPct'); if (e) e.textContent = Math.round(+val('m_volume') * 100) + '%'; }
+if (document.getElementById('m_volume')) $('#m_volume').addEventListener('input', mVolPct);
+if (document.getElementById('a_vmix')) $('#a_vmix').onchange = e => {
+  if (e.target.checked && !ME.plan.voicesAll) { e.target.checked = false; return toast('Разные голоса — с тарифа Lite', true); }
+  VMIX = e.target.checked; if (VMIX && VSET.size < 2) { VSET = new Set([VOICESEL, VOICESEL === 'svetlana' ? 'dmitry' : 'svetlana']); }
+  voicePicker(); toast(VMIX ? 'Отметьте голоса — у каждого доната будет случайный из них' : 'Один голос для всех донатов');
+};
+// «＋ Загрузить свой файл…» в любом списке: загружаем и сразу выбираем
+async function kzUpload(accept, multiple) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept; inp.multiple = !!multiple; inp.hidden = true; document.body.appendChild(inp);
+  const files = await new Promise(r => { inp.onchange = () => r([...inp.files]); inp.oncancel = () => r([]); inp.click(); });
+  const urls = [];
+  for (const f of files) {
+    if (f.size > 8 * 1048576) { toast(f.name + ': больше 8 МБ — сожмите файл', true); continue; }
+    try { toast('Загружаем ' + f.name + '…'); const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(f.name) }, body: f }).then(r => r.json()); if (r.error) throw new Error(r.error); urls.push(r.url); }
+    catch (er) { toast(er.message, true); }
+  }
+  inp.remove(); if (urls.length) FILES = await api('/api/files');
+  return urls;
+}
+const ACC = t => t.split(',').map(x => x + '/*').join(',');
+function vselRefresh() { document.querySelectorAll('#vaList .vsel').forEach(sel => { const cur = sel.value; sel.innerHTML = `<option value="">${sel.options[0].text}</option>` + sndOpts(cur); }); }
+document.addEventListener('focusin', e => { if (e.target.tagName === 'SELECT') e.target.dataset.prev = e.target.value; });
+document.addEventListener('change', async e => {
+  const sel = e.target; if (sel.tagName !== 'SELECT' || sel.value !== '__up') return;
+  e.stopImmediatePropagation(); const prev = sel.dataset.prev || ''; sel.value = prev;
+  const types = sel.classList.contains('vsel') ? 'audio' : (sel.dataset.files || sel.dataset.upt || 'image,video,audio');
+  const [url] = await kzUpload(ACC(types)); if (!url) return;
+  fillFileSelects(); vselRefresh();
+  document.querySelectorAll('[data-upt]').forEach(x => { const c = x.value, ty = x.dataset.upt.split(','); x.innerHTML = `<option value="">${x.options[0].text}</option>` + FILES.filter(f => ty.some(t => f.mime.startsWith(t))).map(f => `<option value="${f.url}">${esc(f.name)}</option>`).join('') + `<option value="__up">＋ Загрузить свой файл…</option>`; x.value = c; });
+  sel.value = url; sel.dispatchEvent(new Event('change', { bubbles: true })); toast('Загружено и выбрано ✓ — не забудьте «Сохранить»');
+}, true);
+// кнопки на карточке мем-алертов: своё видео/гифка и свой звук
+function vaSnap() { return Object.fromEntries([...document.querySelectorAll('#vaList .va')].map(r => [r.dataset.va, { on: r.querySelector('[type=checkbox]').checked, min: r.querySelector('.vmin input').value, snd: r.querySelector('.vsel').value, dur: r.querySelector('.vdur').value, mute: r.querySelector('.vmute')?.classList.contains('off') }])); }
+function vaRestore(m) { document.querySelectorAll('#vaList .va').forEach(r => { const x = m[r.dataset.va]; if (!x) return; r.querySelector('[type=checkbox]').checked = x.on; r.classList.toggle('on', x.on); r.querySelector('.vmin input').value = x.min; r.querySelector('.vdur').value = x.dur; const sel = r.querySelector('.vsel'); sel.value = x.snd; const mb = r.querySelector('.vmute'); if (mb) { mb.classList.toggle('off', !!x.mute); mb.textContent = x.mute ? '🔇 Звук видео выкл' : '🔊 Звук видео вкл'; } }); }
+if (document.getElementById('vaAddMedia')) $('#vaAddMedia').onclick = async () => {
+  const snap = vaSnap(); const urls = await kzUpload('image/*,video/*', true); if (!urls.length) return;
+  vidAmounts(); vaRestore(snap); fillFileSelects();
+  urls.forEach((u, i) => { const r = document.querySelector(`#vaList .va[data-va="${CSS.escape(u)}"]`); if (!r) return; if (ME.plan.shop || (i === 0 && !Object.values(snap).some(x => x.on))) { r.querySelector('[type=checkbox]').checked = true; r.classList.add('on'); } if (i === 0) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.add('as-flash'); });
+  try { alertStyles(); } catch { }
+  toast(`Добавлено: ${urls.length}. Укажите сумму «от … ₸» и нажмите «Сохранить»`);
+};
+if (document.getElementById('vaAddSound')) $('#vaAddSound').onclick = async () => {
+  const urls = await kzUpload('audio/*', true); if (!urls.length) return;
+  vselRefresh(); fillFileSelects();
+  toast(`Звук добавлен (${urls.length}) — выберите его у нужного алерта в списке «Свой звук»`);
+};
 let VA_AU = null;
 $('#vaList').addEventListener('click', e => {
   const m = e.target.closest('.vmute'); if (m) { m.classList.toggle('off'); m.textContent = m.classList.contains('off') ? '🔇 Звук видео выкл' : '🔊 Звук видео вкл'; const r = m.closest('.va'); r.querySelector('[type=checkbox]').checked = true; r.classList.add('on'); return; }
@@ -678,6 +726,8 @@ $('#a_voices').onclick = e => {
   if (pl) { e.stopPropagation(); try { voiceAudio?.pause(); } catch { } pl.textContent = '…'; voiceAudio = new Audio('/api/tts/sample?voice=' + pl.dataset.play); vfxD(voiceAudio, pl.dataset.play, +val('a_tts_rate') || 1); voiceAudio.onended = voiceAudio.onerror = () => { pl.textContent = '▶'; }; voiceAudio.onplaying = () => { pl.textContent = '■'; }; voiceAudio.play().catch(() => { pl.textContent = '▶'; toast('Не удалось воспроизвести', true); }); return; }
   const v = e.target.closest('.vc'); if (!v) return;
   if (!ME.plan.voicesAll && !FREE_VOICES.includes(v.dataset.v)) return toast('Этот голос — с тарифа Lite. Бесплатно: первые 8 голосов. Прослушать можно кнопкой ▶', true);
+  if (VMIX) { const id = v.dataset.v; if (VSET.has(id)) { if (VSET.size <= 2) return toast('Для «разных голосов» нужно минимум 2 голоса', true); VSET.delete(id); } else VSET.add(id);
+    if (!VSET.has(VOICESEL)) VOICESEL = [...VSET][0]; voicePicker(); return toast(`Голосов в разбросе: ${VSET.size} — нажмите «Сохранить»`); }
   VOICESEL = v.dataset.v; voicePicker(); toast('Голос выбран — нажмите «Сохранить» вверху страницы');
 };
 

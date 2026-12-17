@@ -70,7 +70,7 @@
   .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
   .vc{border:2px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--bg2);cursor:pointer;position:relative;transition:.15s}
   .vc:hover{border-color:#3a4060}.vc.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,59,92,.16)}
-  .vc b{display:block;font-size:13.5px;padding-right:32px}.vc .vlite{font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,77,94,.16);color:#ff6b7a;vertical-align:1px}.vc.lk{opacity:.6}.vc span{font-size:11.5px;color:var(--muted)}
+  .vc b{display:block;font-size:13.5px;padding-right:32px}.vmix{display:flex;align-items:center;gap:12px;padding:11px 14px;margin:0 0 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer}.vmix .sw2{display:block}.vmix small{display:block;color:#9aa0b8;font-size:12.5px;margin-top:2px}.vmix small em{font-style:normal;color:#ff8a96;font-weight:700}.vmix .vlite{font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,77,94,.16);color:#ff6b7a}.vc.mix.on::before{content:'✓';position:absolute;left:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#ff4d5e;color:#fff;font:800 12px/20px Onest;text-align:center;z-index:1}.vc .vlite{font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,77,94,.16);color:#ff6b7a;vertical-align:1px}.vc.lk{opacity:.6}.vc span{font-size:11.5px;color:var(--muted)}
   .vc .play{position:absolute;right:7px;top:7px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:11px}
   .vc .play:hover{background:var(--accent)}
   .now-pl{display:none;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;margin-bottom:10px;background:linear-gradient(120deg,rgba(255,59,92,.18),rgba(255,122,69,.08));border:1px solid rgba(255,59,92,.4)}
@@ -313,6 +313,40 @@ aside{display:flex;flex-direction:column}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@800&family=Comfortaa:wght@700&family=Pacifico&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/glass.css">
+<style>
+/* ===== Музыка и видео — новый интерфейс ===== */
+.va-add{display:flex;gap:8px;flex-wrap:wrap}.va-add .btn{white-space:nowrap}
+.mx{display:flex;flex-direction:column;gap:16px}
+.mx-hero{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;background:linear-gradient(120deg,rgba(255,77,94,.14),rgba(255,122,69,.06) 60%,rgba(255,255,255,.03));border:1px solid rgba(255,120,120,.22);backdrop-filter:blur(18px)}
+.mx-hero-t{flex:1;min-width:0}.mx-hero-t b{display:block;font-size:17px;margin-bottom:3px}.mx-hero-t span{color:#a9aec4;font-size:13.5px;line-height:1.4}
+.mx-plan{font-size:12px;font-weight:700;color:#c9cde0;line-height:1.55;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.25);white-space:nowrap}
+.sw-big{width:54px;height:30px}.sw-big i{border-radius:15px}.sw-big i::after{width:24px;height:24px}.sw-big input:checked+i::after{left:27px}
+.mx-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mx-card{padding:18px 20px;border-radius:20px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.mx-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}.mx-h b{font-size:15.5px;flex:1}.mx-h.sm{margin:0 0 10px}.mx-h.sm b{font-size:14px}
+.mx-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:15px;flex:none}
+.mx-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mx-tile{display:block;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);cursor:text;transition:border-color .15s}
+.mx-tile:focus-within{border-color:rgba(255,77,94,.6)}
+.mx-tile span{display:block;font-size:12px;font-weight:700;color:#9aa0b8;margin-bottom:4px}
+.mx-in{display:flex;align-items:baseline;gap:6px}.mx-in input,.mx-in input:focus{all:unset;width:100%;font:800 24px Onest,system-ui,sans-serif!important;color:#fff;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;height:auto!important}.mx-in em{font-style:normal;color:#8a8fa8;font-weight:800}
+.mx-vol{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07)}
+.mx-vol span{font-size:13px;font-weight:700;color:#c9cde0;white-space:nowrap}.mx-vol input{flex:1}.mx-vol b{min-width:42px;text-align:right;font-size:14px}
+.mx-sep{height:1px;background:rgba(255,255,255,.07);margin:16px 0}
+.mx-link{font-size:12.5px;font-weight:700;color:#ff8a96;text-decoration:none}.mx-link:hover{color:#fff}
+.mx-test{display:flex;gap:8px}.mx-test input{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.mx-skip{border:1px solid rgba(255,77,94,.35);background:rgba(255,77,94,.1);color:#ff8a96;font:700 12.5px Onest,system-ui,sans-serif;padding:6px 11px;border-radius:10px;cursor:pointer}
+.mx-skip:disabled{opacity:.35;cursor:default}
+.mx-q:has(.muted:only-child){display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:130px;border:1.5px dashed rgba(255,255,255,.1);border-radius:16px;text-align:center}
+.mx-q:has(.muted:only-child)::before{content:"🎧";font-size:30px;margin-bottom:6px;opacity:.8}
+.mx-note{font-size:12.5px;color:#8a8fa8;margin:12px 0 0;line-height:1.45}
+.mx-steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.mx-steps div{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;background:rgba(255,255,255,.05);font-size:12.5px;font-weight:700;color:#c9cde0}
+.mx-steps i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#ff4d5e;color:#fff;font-size:11px}
+.mx-seg{max-width:420px}
+.mx-url{margin-top:12px}.mx-url input{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.mx-price{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:center}
+@media(max-width:900px){.mx-row,.mx-price{grid-template-columns:1fr}.mx-plan{display:none}}
+</style>
 </head>
 <body>
 <div class="mob-top"><a class="logo" href="/"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>KZStream</a><button class="btn btn-ghost btn-sm" onclick="document.querySelector('aside').classList.toggle('open')">Меню</button></div>
@@ -556,7 +590,7 @@ aside{display:flex;flex-direction:column}
       <div class="card">
         <h3>Озвучка доната <span class="lock" data-need="tts">Lite</span></h3><p class="hint">Голос читает только текст сообщения доната. Нажмите ▶, чтобы прослушать.</p>
         <label class="check"><input type="checkbox" id="a_tts"> Включить озвучку</label>
-        <div class="field"><label>Голос</label><div class="voices" id="a_voices"></div></div>
+        <div class="field"><label>Голос</label><label class="vmix"><span class="sw2"><input type="checkbox" id="a_vmix"><i></i></span><span><b>🎲 Разные голоса</b> <i class="vlite">Lite</i><small>Каждый донат читает случайный голос из отмеченных <em id="a_vmix_n"></em></small></span></label><div class="voices" id="a_voices"></div></div>
         <div class="field"><label>Мин. сумма для озвучки</label><input type="number" id="a_min_tts" min="0"></div>
         <h3 style="margin-top:18px">Продвинутая озвучка <span class="lock" data-need="ttsAdvanced">Pro</span></h3><p class="hint">Скорость речи.</p>
         <div class="field"><label>Скорость</label><input type="range" id="a_tts_rate" min="0.5" max="2" step="0.1"></div>
@@ -569,7 +603,7 @@ aside{display:flex;flex-direction:column}
     <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Алерты и озвучка</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин 10 сек</div></div></div><video controls preload="none" playsinline poster="/video/w_alerts.jpg" src="/video/w_alerts.mp4"></video></div>
     <div id="asSlotAlerts" style="margin-bottom:18px"></div>
     <div class="card" style="margin-bottom:18px" id="vaCard">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>🎬 Мем-алерты по сумме</h3></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>🎬 Мем-алерты по сумме</h3><div class="va-add"><button type="button" class="btn btn-primary btn-sm" id="vaAddMedia">＋ Своё видео / гифка</button><button type="button" class="btn btn-ghost btn-sm" id="vaAddSound">＋ Свой звук</button></div></div>
       <p class="hint">Включите видео и укажите, <b>от скольки тенге</b> оно показывается. При донате выбирается видео с самой большой подходящей суммой: например «Дождь из денег» от 100 ₸, «Чемпион» от 1 000 ₸, «Психопат» от 5 000 ₸. Если у нескольких видео одинаковая сумма — выпадет случайное. Снизу видео — имя донатера и его текст, голос читает только текст. В поле <b>⏱ сек</b> можно задать, сколько секунд показывать гифку или видео (видео будет крутиться по кругу); пусто — до конца видео.</p>
       <div class="va-list" id="vaList"></div>
     </div>
@@ -801,30 +835,48 @@ aside{display:flex;flex-direction:column}
   <section class="page" id="p-media">
     <div class="top"><h1>Музыка и видео по ссылке</h1><button class="btn btn-primary" data-save="media">Сохранить</button></div>
     <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Музыка и видео</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин</div></div></div><video controls preload="none" playsinline poster="/video/w_media.jpg" src="/video/w_media.mp4"></video></div>
-    <div class="grid g2">
-      <div class="card">
-        <p class="hint">Зрители прикладывают ссылку YouTube к донату. Lite — 500 заказов в месяц, Pro — без ограничений.</p>
-        <label class="check"><input type="checkbox" id="m_enabled"> Принимать заказы</label>
-        <div class="row"><div class="field"><label>Мин. сумма, ₸</label><input type="number" id="m_min"></div><div class="field"><label>Макс. длительность, сек</label><input type="number" id="m_max"></div></div>
-        <div class="field"><label>Громкость</label><input type="range" id="m_volume" min="0" max="1" step="0.05"></div>
-        <p class="hint" style="margin-top:6px">Зритель вставляет ссылку YouTube в сообщение к переводу Kaspi — видео само включится в виджете «Музыка и видео» (добавьте его в OBS / TikTok LIVE Studio).</p>
-        <h3 style="margin-top:8px">Проверить</h3>
-        <div class="copy-row"><input id="mTestUrl" placeholder="https://youtu.be/..." value="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><button class="btn btn-ghost" id="mTest">▶ Тест</button></div>
-        <a class="btn btn-ghost btn-sm" id="mOpen" target="_blank" style="margin-top:10px">Открыть плеер ↗</a>
+    <div class="mx">
+      <div class="mx-hero">
+        <label class="sw2 sw-big"><input type="checkbox" id="m_enabled"><i></i></label>
+        <div class="mx-hero-t"><b>Заказ музыки и видео</b><span>Зритель вставляет ссылку YouTube в сообщение к переводу Kaspi — видео само включается в эфире</span></div>
+        <div class="mx-plan">Free — 100 / мес<br>Lite — 500 / мес<br>Pro — без лимита</div>
       </div>
-      <div class="card"><h3>Очередь</h3><p class="hint">Первое видео играет в плеере. «Пропустить» — видео удаляется и сразу включается следующее. ✕ — убрать любое видео из очереди.</p>
-        <div class="now-pl" id="nowPl"></div>
-        <div class="feed" id="mediaQueue"></div>
-        <button class="btn btn-danger" id="mediaSkip" style="margin-top:12px">⏭ Пропустить текущее</button></div>
-      <div class="card" style="grid-column:1/-1"><h3>Плеер</h3><p class="hint">Добавьте ссылку плеера в OBS / TikTok LIVE Studio («Добавить источник» → «Ссылка») — видео будут включаться сами по очереди. Здесь можно включить тот же плеер для проверки (в эфире он не нужен дважды).</p>
-        <div class="field" style="margin-bottom:10px"><label>Вид плеера</label><div class="shape2" id="mLay"><button type="button" data-ml="" class="on">🎬 Видео</button><button type="button" data-ml="bar">🎵 Плашка музыки</button></div></div>
-        <iframe id="mLayPrev" style="width:100%;height:150px;border:0;border-radius:14px;background:#0b0c12;display:none;margin-bottom:10px"></iframe>
-        <div class="copy-row" style="margin-bottom:10px"><input readonly id="mPlayerUrl"><button class="btn btn-ghost" data-copy="mPlayerUrl">Копировать</button><button class="btn btn-ghost" id="mHere">▶ Включить плеер здесь</button></div>
-        <div id="mHereBox" style="display:none;position:relative;aspect-ratio:16/9;max-height:460px;border-radius:16px;overflow:hidden;background:#000"><iframe id="mHereFrame" allow="autoplay; encrypted-media" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>
+
+      <div class="mx-row">
+        <div class="mx-card">
+          <div class="mx-h"><span class="mx-ic">⚙</span><b>Правила заказа</b></div>
+          <div class="mx-tiles">
+            <label class="mx-tile"><span>Минимальная сумма</span><div class="mx-in"><input type="number" id="m_min" min="0"><em>₸</em></div></label>
+            <label class="mx-tile"><span>Длина видео до</span><div class="mx-in"><input type="number" id="m_max" min="10"><em>сек</em></div></label>
+          </div>
+          <div class="mx-vol"><span>🔊 Громкость</span><input type="range" id="m_volume" min="0" max="1" step="0.05"><b id="m_volPct">—</b></div>
+          <div class="mx-sep"></div>
+          <div class="mx-h sm"><b>Проверить ссылку</b><a class="mx-link" id="mOpen" target="_blank">Открыть плеер ↗</a></div>
+          <div class="mx-test"><input id="mTestUrl" placeholder="https://youtu.be/..." value="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><button class="btn btn-primary btn-sm" id="mTest">▶ Тест</button></div>
+        </div>
+
+        <div class="mx-card">
+          <div class="mx-h"><span class="mx-ic">🎵</span><b>Очередь</b><button class="mx-skip" id="mediaSkip" title="Пропустить текущее">⏭ Пропустить</button></div>
+          <div class="now-pl" id="nowPl"></div>
+          <div class="feed mx-q" id="mediaQueue"></div>
+          <p class="mx-note">«Пропустить» убирает текущее видео и сразу включает следующее. ✕ — убрать любое из очереди.</p>
+        </div>
       </div>
-      <div class="card" style="grid-column:1/-1"><h3>🎶 Плашка «Музыка — цена»</h3><p class="hint">Показывает зрителям, сколько стоит заказать музыку: крутящаяся пластинка и минимальная сумма из настроек выше. Добавьте её в OBS / TikTok LIVE Studio как отдельный источник «Ссылка».</p>
-        <iframe id="mpPrev" style="width:100%;max-width:440px;height:130px;border:0;border-radius:14px;background:#0b0c12;margin-bottom:10px;display:block"></iframe>
-        <div class="copy-row"><input readonly id="mPriceUrl"><button class="btn btn-ghost" data-copy="mPriceUrl">Копировать</button></div>
+
+      <div class="mx-card">
+        <div class="mx-h"><span class="mx-ic">📺</span><b>Плеер для эфира</b></div>
+        <div class="mx-steps"><div><i>1</i>Выберите вид</div><div><i>2</i>Скопируйте ссылку</div><div><i>3</i>OBS → «Браузер» или TikTok LIVE Studio → «Ссылка»</div></div>
+        <div class="shape2 mx-seg" id="mLay"><button type="button" data-ml="" class="on">🎬 Видео</button><button type="button" data-ml="bar">🎵 Плашка музыки</button></div>
+        <iframe id="mLayPrev" style="width:100%;height:150px;border:0;border-radius:14px;background:#0b0c12;display:none;margin:10px 0 0"></iframe>
+        <div class="copy-row mx-url"><input readonly id="mPlayerUrl"><button class="btn btn-primary" data-copy="mPlayerUrl">Копировать</button><button class="btn btn-ghost" id="mHere">▶ Проверить здесь</button></div>
+        <div id="mHereBox" style="display:none;position:relative;aspect-ratio:16/9;max-height:460px;border-radius:16px;overflow:hidden;background:#000;margin-top:12px"><iframe id="mHereFrame" allow="autoplay; encrypted-media" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>
+      </div>
+
+      <div class="mx-card mx-price">
+        <div><div class="mx-h"><span class="mx-ic">🎶</span><b>Плашка «Музыка — цена»</b></div>
+          <p class="mx-note" style="margin:0 0 12px">Крутящаяся пластинка и минимальная сумма заказа. Добавьте отдельным источником в OBS или TikTok LIVE Studio.</p>
+          <div class="copy-row mx-url" style="margin:0"><input readonly id="mPriceUrl"><button class="btn btn-ghost" data-copy="mPriceUrl">Копировать</button></div></div>
+        <iframe id="mpPrev" style="width:100%;height:130px;border:0;border-radius:14px;background:#0b0c12;display:block"></iframe>
       </div>
     </div>
   </section>

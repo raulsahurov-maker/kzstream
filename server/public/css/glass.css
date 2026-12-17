@@ -78,3 +78,4 @@ table th{color:var(--dim)}
 /* вместо «шаблонного» шрифта с завитками — везде спокойный Onest */
 [style*="Montserrat Alternates"]{font-family:Onest,Inter,system-ui,sans-serif!important}
 .field[hidden]{display:none!important}
+.mx .mx-in input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.mx .mx-in input:focus{border-radius:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}
