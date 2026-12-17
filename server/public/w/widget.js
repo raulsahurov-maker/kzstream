@@ -35,47 +35,63 @@ window.KZ_VFX = {
   chipmunk_kk: [1.5, false], giant_kk: [0.74, false], kid_kk: [1.3, false],
 };
 window.kzVfx = (a, voice, userRate) => { const f = KZ_VFX[voice] || KZ_VFX._; try { a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = f[1]; a.playbackRate = Math.max(.5, Math.min(3, f[0] * (+userRate || 1))); } catch { } return a; };
-// реклама KZStream с промокодом стримера (ТОП дня, цель сбора): плашка поверх виджета на 8 сек каждые N сек
+// реклама KZStream с промокодом стримера (ТОП дня, цель сбора): 3 слайда внутри виджета —
+// «KZStream — лучший донат-сервис в Казахстане» → «Промокод НИК» → «−N% скидка при активации»
 window.kzAd = (() => {
   let data = null, onFn = () => false, el = null, timer = null, hideT = null, target = null;
+  const SLIDE = 2700, TOTAL = SLIDE * 3 + 300;
   function css() {
     if (document.getElementById('kzAdCss')) return;
+    if (!document.querySelector('link[href*="Oswald"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap'; document.head.appendChild(l); }
     const st = document.createElement('style'); st.id = 'kzAdCss';
     st.textContent = `.kzad{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9999;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .45s}
 .kzad.on{opacity:1}
-.kzad .b{flex:none;display:flex;align-items:center;gap:.7em;padding:.7em 1.1em;border-radius:.9em;font-family:'Montserrat Alternates',Montserrat,sans-serif;color:#fff;
- background:linear-gradient(135deg,rgba(20,10,22,.94),rgba(40,12,24,.94));border:2px solid rgba(255,90,110,.7);box-shadow:0 0 24px rgba(255,59,92,.45),0 10px 30px rgba(0,0,0,.5);
- font-size:20px;white-space:nowrap;transform-origin:center;transform:scale(calc(var(--k,1)*.85)) translateY(10px);transition:transform .55s cubic-bezier(.2,1.4,.4,1)}
-.kzad.on .b{transform:scale(var(--k,1))}
-.kzad .lg{flex:none;width:2.3em;height:2.3em;border-radius:.6em;background:linear-gradient(135deg,#ff3b5c,#ff7a45);display:grid;place-items:center;box-shadow:0 0 18px rgba(255,59,92,.6);animation:kzadP 1.6s ease-in-out infinite}
-.kzad .lg svg{width:1.1em;height:1.1em}
-@keyframes kzadP{50%{transform:scale(1.08)}}
-.kzad .t{line-height:1.15}.kzad .t1{font-weight:900;font-size:1.1em}
-.kzad .t1 span{background:linear-gradient(120deg,#ff3b5c,#ff7a45,#ffc84a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.kzad .t2{font-weight:700;font-size:.72em;opacity:.9;font-family:Montserrat,sans-serif}
-.kzad .cd{display:inline-block;margin-top:.3em;padding:.15em .55em;border-radius:.4em;background:#ffc84a;color:#1b1206;font-weight:900;font-size:.8em;letter-spacing:.06em;white-space:nowrap}`;
+.kzslides{position:relative;flex:none;width:18em;height:5.6em;font-size:20px;font-family:Oswald,'Arial Narrow',Arial,sans-serif;color:#fff;text-transform:uppercase;border-radius:.7em;overflow:hidden;
+ background:linear-gradient(135deg,rgba(18,10,22,.95),rgba(42,12,26,.95));border:2px solid rgba(255,90,110,.75);box-shadow:0 0 24px rgba(255,59,92,.45),0 10px 30px rgba(0,0,0,.5);transform:scale(var(--k,1))}
+.kzslides::after{content:"";position:absolute;inset:-30% auto -30% -40%;width:30%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:kzsh 2.7s ease-in-out infinite}
+@keyframes kzsh{0%{left:-40%}60%,100%{left:130%}}
+.kzs{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12em;text-align:center;padding:0 .6em;opacity:0;transform:translateY(40%)}
+.kzad.on .kzs{animation:kzsIn ${SLIDE}ms cubic-bezier(.2,1,.3,1) both}
+.kzad.on .kzs:nth-child(2){animation-delay:${SLIDE}ms}.kzad.on .kzs:nth-child(3){animation-delay:${SLIDE * 2}ms;animation-fill-mode:backwards;animation-name:kzsLast}
+@keyframes kzsIn{0%{opacity:0;transform:translateY(40%)}14%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-40%)}}
+@keyframes kzsLast{0%{opacity:0;transform:translateY(40%)}14%,100%{opacity:1;transform:none}}
+.kzs .lg{display:flex;align-items:center;gap:.35em;font-weight:700;font-size:1.55em;line-height:1;letter-spacing:.02em}
+.kzs .lg i{width:1.05em;height:1.05em;border-radius:.28em;background:linear-gradient(135deg,#ff3b5c,#ff7a45);display:grid;place-items:center;box-shadow:0 0 14px rgba(255,59,92,.6)}
+.kzs .lg i svg{width:.55em;height:.55em}
+.kzs .gr{background:linear-gradient(120deg,#ff4d6a,#ff8a4c,#ffc84a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kzs small{font-size:.72em;font-weight:500;letter-spacing:.06em;color:#e9e3ef;line-height:1.15}
+.kzs .cd{font-weight:700;font-size:1.6em;line-height:1;letter-spacing:.06em;padding:.12em .5em;border-radius:.25em;background:#ffc84a;color:#1b1206;box-shadow:0 0 18px rgba(255,200,74,.45);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kzs .pc{font-weight:700;font-size:2.3em;line-height:1}`;
     document.head.appendChild(st);
   }
-  const E = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function html(d) {
+    d = d || data || {};
+    return `<div class="kzslides">
+<div class="kzs"><div class="lg"><i><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l10.5-6.5z"/></svg></i><span class="gr">KZStream</span></div><small>лучший донат-сервис в Казахстане</small></div>
+<div class="kzs"><small>промокод стримера</small><div class="cd">${esc(d.code || 'KZSTREAM')}</div></div>
+<div class="kzs"><div class="pc gr">−${+d.off || 20}%</div><small>скидка при активации промокода</small></div></div>`;
+  }
   function show() {
     if (!data || !onFn()) return;
     css();
     if (!el) { el = document.createElement('div'); el.className = 'kzad'; document.body.appendChild(el); }
-    el.innerHTML = `<div class="b"><div class="lg"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l10.5-6.5z"/></svg></div><div class="t"><div class="t1"><span>KZStream</span> — лучший донат-сервис в Казахстане</div><div class="t2">Донаты через Kaspi прямо в эфир · kzstream.online</div><div class="cd" style="margin-top:.3em">ПРОМОКОД ${E(data.code)} · −${+data.off || 20}%</div></div></div>`;
+    el.classList.remove('on'); el.innerHTML = html();
     // плашка помещается ровно внутрь виджета (цель сбора, ТОП) и масштабируется под его размер
     const t = target && document.querySelector(target), r = t && t.getBoundingClientRect();
     const R = r && r.width > 40 && r.height > 20 ? r : { left: 0, top: 0, width: innerWidth, height: innerHeight };
     Object.assign(el.style, { left: R.left + 'px', top: R.top + 'px', width: R.width + 'px', height: R.height + 'px' });
-    const b = el.firstElementChild, wide = R.width / R.height > 3.2;
-    b.querySelector('.t').style.display = wide ? 'flex' : ''; b.querySelector('.t').style.alignItems = 'center'; b.querySelector('.t').style.gap = wide ? '.8em' : '';
-    if (wide) b.querySelector('.t2').style.display = 'none'; else { b.style.whiteSpace = 'normal'; b.style.width = '17em'; }
-    el.style.setProperty('--k', Math.min(R.width * .96 / b.offsetWidth, R.height * .9 / b.offsetHeight, 2.2));
-    requestAnimationFrame(() => el.classList.add('on'));
-    clearTimeout(hideT); hideT = setTimeout(() => el && el.classList.remove('on'), 8000);
+    const b = el.firstElementChild;
+    el.style.setProperty('--k', Math.min(R.width * .94 / b.offsetWidth, R.height * .88 / b.offsetHeight, 2.4));
+    void el.offsetWidth; el.classList.add('on');
+    clearTimeout(hideT); hideT = setTimeout(() => el && el.classList.remove('on'), TOTAL);
   }
   return {
     set(d, on, sel) { data = d; onFn = on; if (sel) target = sel; if (!timer && d) timer = setInterval(show, Math.max(15, +d.every || 35) * 1000); if (!onFn() && el) el.classList.remove('on'); },
     show,
+    // те же 3 слайда внутри блока (пустой ТОП): вставить html и запустить
+    inline(box, d) { css(); box.innerHTML = `<div class="kzad on" style="position:relative;width:100%;height:auto;opacity:1;padding:.4em 0">${html(d)}</div>`; },
+    TOTAL,
   };
 })();
 window.KZ = (() => {

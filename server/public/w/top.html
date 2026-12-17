@@ -371,7 +371,7 @@ linear-gradient(180deg,var(--b1),var(--b2));
     list.innerHTML = rows.length
       ? rows.map((t, i) => { const k = key(t.name), p = prev.get(k), was = old.has(k) && p;
           return `<div class="row ${i === 0 ? 'first' : ''} ${was ? 'keep' : ''} ${was && i < p.pos ? 'up' : ''}" data-k="${esc(k)}" style="animation-delay:${was ? 0 : i * .06}s"><div class="l"><span class="pos">${i + 1}</span><span class="lv">${lvSvg(Math.max(1, 10 - i))}</span><span class="nm">${esc(t.name)}</span></div><span class="sm">${fmt(was ? p.total : t.total)}</span></div>`; }).join('')
-      : `<div class="empty">${promo ? PROMO : '<span class="e1">Пока донатов нет — станьте первым!</span>'}</div>`;
+      : `<div class="empty">${promo ? '<div id="promoBox"></div>' : '<span class="e1">Пока донатов нет — станьте первым!</span>'}</div>`;
     rows.forEach((t, i) => shown.set(key(t.name), { pos: i, total: +t.total || 0 }));
     const moved = [];
     list.querySelectorAll('.row[data-k]').forEach(r => {
@@ -385,9 +385,8 @@ linear-gradient(180deg,var(--b1),var(--b2));
     if (moved.length) { void list.offsetHeight; requestAnimationFrame(() => moved.forEach(r => { r.classList.add('mv'); r.style.translate = '0 0'; })); }
   }
   // пока донатов нет: каждые 30 сек на 7 сек показываем рекламу KZStream
-  const PROMO = `<div class="promo"><div class="pl"><span class="pm"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><span class="pt">KZStream</span></div><div class="ps">Лучший донат-сервис для TikTok Live</div></div>`;
-  let promo = false;
-  setInterval(() => { if (demo || top.length) return; promo = true; draw(); setTimeout(() => { promo = false; if (!top.length) draw(); }, 7000); }, 30000);
+  let promo = false, AD = null;
+  setInterval(() => { if (demo || top.length) return; promo = true; draw(); const pb = document.getElementById('promoBox'); if (pb) kzAd.inline(pb, AD); setTimeout(() => { promo = false; if (!top.length) draw(); }, kzAd.TOTAL); }, 30000);
   // снежинки для «Нового года»
   document.getElementById('snow').innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;font-size:${8 + (i * 7) % 12}px;animation-duration:${6 + (i * 13) % 9}s;animation-delay:-${(i * 17) % 12}s">❄</i>`).join('');
   function apply() {
@@ -409,7 +408,7 @@ linear-gradient(180deg,var(--b1),var(--b2));
     draw();
   }
   let PLAN_SHOP = false;
-  on('state', st => { set = st.settings.top; top = st.top; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => !PLAN_SHOP || !!set.ad, '#root .box'); });
+  on('state', st => { set = st.settings.top; top = st.top; AD = st.ad || AD; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => !PLAN_SHOP || !!set.ad, '#root .box'); });
   on('settings', s => { set = s.top; apply(); });
   on('stats', d => { top = d.top; draw(); });
   // живое превью из кабинета: настройки приходят до сохранения
