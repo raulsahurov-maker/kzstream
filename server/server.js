@@ -225,10 +225,13 @@ function defaults(nick) {
     hotkeys: [], webhooks: [],
   };
 }
+const own = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, k)) ? o[k] : undefined;
+const BAD_KEY = k => k === '__proto__' || k === 'constructor' || k === 'prototype';
 function deepMerge(base, over) {
   if (Array.isArray(base) || typeof base !== 'object' || base === null) return over === undefined ? base : over;
   const out = { ...base };
   for (const k of Object.keys(over || {})) {
+    if (BAD_KEY(k)) continue;
     out[k] = (k in base && typeof base[k] === 'object' && base[k] !== null && !Array.isArray(base[k]))
       ? deepMerge(base[k], over[k]) : over[k];
   }
@@ -339,7 +342,7 @@ function lastDonation(u, s) {
   const d = q(`SELECT id, name, amount, message, done_at FROM donations WHERE user_id=? AND status='done' AND hidden=0 ORDER BY done_at DESC LIMIT 1`).get(u.id);
   if (!d) return null;
   s = s || getSettings(u);
-  return { id: d.id, name: (s.nicks && s.nicks[d.name]) || d.name, amount: d.amount, message: s.alerts.show_msg ? censor(d.message || '', s) : '', at: d.done_at };
+  return { id: d.id, name: (typeof own(s.nicks, d.name) === 'string' && own(s.nicks, d.name)) || d.name, amount: d.amount, message: s.alerts.show_msg ? censor(d.message || '', s) : '', at: d.done_at };
 }
 function widgetState(u) {
   const s = getSettings(u);
@@ -377,7 +380,7 @@ function finalizeDonation(u, d, opts = {}) {
     if (alias && !d.name) name = alias[1];
   }
   let renamed = '';
-  if (!d.name && d.sender && s.renames) { const rn = s.renames[String(d.sender).toLowerCase()]; if (rn) { renamed = d.sender; name = rn; } }
+  if (!d.name && d.sender && s.renames) { const rn = own(s.renames, String(d.sender).toLowerCase()); if (typeof rn === 'string' && rn) { renamed = d.sender; name = rn; } }
   name = clampStr(name, 32) || 'Аноним';
   // если в «сообщении» оказалось только имя отправителя — это не сообщение (не показываем и не озвучиваем)
   { const nm = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); if (d.message && (nm(d.message) === nm(d.sender) || nm(d.message) === nm(name))) d.message = ''; }
@@ -486,6 +489,27 @@ const needsVerify = (u) => VERIFY_ON && !u.email_verified;
 const app = express();
 app.set('trust proxy', true);
 app.disable('x-powered-by');
+// ===== безопасность: заголовки браузеру =====
+const EMBED_OK = /^\/(w|u|pf|alerts-lib|media|video|img|fonts|js|css)(\/|$)/; // виджеты и файлы можно встраивать (OBS, TikTok LIVE Studio)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');               // браузер не «угадывает» тип файла (нельзя выдать скрипт за картинку)
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  if (req.secure || req.get('x-forwarded-proto') === 'https') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  if (!EMBED_OK.test(req.path)) { res.setHeader('X-Frame-Options', 'SAMEORIGIN'); res.setHeader('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"); } // кабинет нельзя вставить в чужой сайт (кликджекинг)
+  next();
+});
+// запросы, меняющие данные, принимаем только с нашего сайта (защита от CSRF): чужой сайт не сможет
+// от имени вошедшего стримера поменять настройки, вывести деньги или удалить донаты
+app.use((req, res, next) => {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS' || !req.path.startsWith('/api/') || !readCookie(req, 'sid')) return next();
+  const o = req.get('origin') || '', sfs = req.get('sec-fetch-site') || '';
+  if (!o && sfs !== 'cross-site') return next(); // программы и приложения (без браузера) Origin не шлют
+  let oh = ''; try { oh = new URL(o).host.toLowerCase(); } catch { }
+  const okHosts = [String(req.get('host') || '').toLowerCase()]; try { okHosts.push(new URL(SITE_URL).host.toLowerCase()); } catch { }
+  if ((o && !okHosts.includes(oh)) || (!o && sfs === 'cross-site')) return res.status(403).json({ error: 'Запрос с чужого сайта отклонён' });
+  next();
+});
 app.use(express.json({ limit: '1mb' }));
 
 // ===== переезд на kzstream.online =====
@@ -521,7 +545,7 @@ function readCookie(req, name) {
 function auth(req, res, next) {
   const sid = readCookie(req, 'sid');
   const s = sid && q('SELECT * FROM sessions WHERE id=?').get(sid);
-  const u = s && userById(s.user_id);
+  const u = s && sessionAlive(s) && userById(s.user_id);
   if (!u) return res.status(401).json({ error: 'Требуется вход' });
   if (needsVerify(u)) return res.status(403).json({ error: 'Подтвердите email', verify: true, email: u.email });
   req.user = u; next();
@@ -530,15 +554,19 @@ function auth(req, res, next) {
 function authAny(req, res, next) {
   const sid = readCookie(req, 'sid');
   const s = sid && q('SELECT * FROM sessions WHERE id=?').get(sid);
-  const u = s && userById(s.user_id);
+  const u = s && sessionAlive(s) && userById(s.user_id);
   if (!u) return res.status(401).json({ error: 'Требуется вход' });
   req.user = u; next();
 }
+const SESSION_MS = 60 * 864e5;
+function sessionAlive(s) { if (now() - (s.created_at || 0) < SESSION_MS) return true; q('DELETE FROM sessions WHERE id=?').run(s.id); return false; }
+const passOk = (p, u) => { try { const a = Buffer.from(hashPass(String(p || ''), u.salt), 'hex'), b = Buffer.from(String(u.pass || ''), 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); } catch { return false; } };
+const SECURE_COOKIE = /^https:/.test(SITE_URL) && process.env.NODE_ENV !== 'development' ? '; Secure' : '';
 function admin(req, res, next) { auth(req, res, () => req.user.is_admin ? next() : res.status(403).json({ error: 'Нет доступа' })); }
 function startSession(res, uid) {
   const sid = rnd(32);
   q('INSERT INTO sessions(id,user_id,created_at) VALUES(?,?,?)').run(sid, uid, now());
-  res.setHeader('Set-Cookie', `sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 60}`);
+  res.setHeader('Set-Cookie', `sid=${sid}; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE}; Max-Age=${60 * 60 * 24 * 60}`);
 }
 
 // --- регистрация / вход ---
@@ -601,8 +629,9 @@ app.post('/api/verify/change-email', authAny, async (req, res) => {
 app.post('/api/login', (req, res) => {
   if (limited('login:' + req.ip, 20, 600e3)) return res.status(429).json({ error: 'Слишком много попыток, подождите 10 минут' });
   const login = clampStr(req.body.email, 120);
+  if (limited('loginu:' + login.toLowerCase(), 10, 900e3)) return res.status(429).json({ error: 'Слишком много попыток входа в этот аккаунт — подождите 15 минут' });
   const u = q('SELECT * FROM users WHERE email=? OR nick=?').get(login.toLowerCase(), login);
-  if (!u || hashPass(String(req.body.password || ''), u.salt) !== u.pass) return res.status(401).json({ error: 'Неверный email или пароль' });
+  if (!u || !passOk(req.body.password, u)) return res.status(401).json({ error: 'Неверный email или пароль' });
   startSession(res, u.id);
   res.json({ ok: true, verify: needsVerify(u), email: u.email });
 });
@@ -642,14 +671,16 @@ app.post('/api/password/reset', (req, res) => {
 });
 app.post('/api/logout', (req, res) => {
   const sid = readCookie(req, 'sid'); if (sid) q('DELETE FROM sessions WHERE id=?').run(sid);
-  res.setHeader('Set-Cookie', 'sid=; Path=/; Max-Age=0'); res.json({ ok: true });
+  res.setHeader('Set-Cookie', `sid=; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE}; Max-Age=0`); res.json({ ok: true });
 });
 app.post('/api/password', auth, (req, res) => {
   const u = req.user;
-  if (hashPass(String(req.body.old || ''), u.salt) !== u.pass) return res.status(400).json({ error: 'Текущий пароль неверный' });
+  if (limited('pwd:' + u.id, 10, 900e3)) return res.status(429).json({ error: 'Слишком много попыток, подождите 15 минут' });
+  if (!passOk(req.body.old, u)) return res.status(400).json({ error: 'Текущий пароль неверный' });
   if (String(req.body.new || '').length < 6) return res.status(400).json({ error: 'Новый пароль минимум 6 символов' });
   const salt = rnd(16);
-  q('UPDATE users SET pass=?, salt=? WHERE id=?').run(hashPass(req.body.new, salt), salt, u.id);
+  q('UPDATE users SET pass=?, salt=? WHERE id=?').run(hashPass(String(req.body.new), salt), salt, u.id);
+  q('DELETE FROM sessions WHERE user_id=? AND id!=?').run(u.id, readCookie(req, 'sid') || ''); // выходим на всех других устройствах
   res.json({ ok: true });
 });
 
@@ -793,7 +824,7 @@ app.put('/api/settings', auth, (req, res) => {
   if (b.censor) { s.censor.words = clampStr(b.censor.words, 3000); s.censor.strip_links = !!b.censor.strip_links; }
   if (b.nicks) {
     if (!p.nicks) errors.push('Ники донатерам — с тарифа Lite');
-    else s.nicks = Object.fromEntries(Object.entries(b.nicks).slice(0, 200).map(([k, v]) => [clampStr(k, 60), clampStr(v, 32)]).filter(([k, v]) => k && v));
+    else s.nicks = Object.fromEntries(Object.entries(b.nicks).slice(0, 200).map(([k, v]) => [clampStr(k, 60), clampStr(v, 32)]).filter(([k, v]) => k && v && !BAD_KEY(k)));
   }
   if (b.goal) {
     s.goal.title = clampStr(b.goal.title ?? s.goal.title, 80);
@@ -970,7 +1001,7 @@ app.post('/api/donations/rename', auth, (req, res) => {
     const st = getSettings(u); st.renames = st.renames || {};
     const keys = new Set(rows.map(r => String(r.orig_name || r.name || '').toLowerCase()).filter(Boolean));
     if (d.sender) keys.add(String(d.sender).toLowerCase());
-    for (const k of keys) { if (nn && nn.toLowerCase() !== k) st.renames[k] = nn; else delete st.renames[k]; }
+    for (const k of keys) { if (BAD_KEY(k)) continue; if (nn && nn.toLowerCase() !== k) st.renames[k] = nn; else delete st.renames[k]; }
     const ks = Object.keys(st.renames); if (ks.length > 500) for (const k of ks.slice(0, ks.length - 500)) delete st.renames[k];
     saveSettings(u, st);
   }
@@ -1212,8 +1243,9 @@ app.get('/api/donate/status/:id', (req, res) => {
 app.post('/api/app/login', (req, res) => {
   if (limited('applogin:' + req.ip, 20, 600e3)) return res.status(429).json({ error: 'Слишком много попыток, подождите 10 минут' });
   const login = clampStr(req.body.email, 120);
+  if (limited('loginu:' + login.toLowerCase(), 10, 900e3)) return res.status(429).json({ error: 'Слишком много попыток входа в этот аккаунт — подождите 15 минут' });
   const u = q('SELECT * FROM users WHERE email=? OR nick=?').get(login.toLowerCase(), login);
-  if (!u || hashPass(String(req.body.password || ''), u.salt) !== u.pass) return res.status(401).json({ error: 'Неверный email или пароль' });
+  if (!u || !passOk(req.body.password, u)) return res.status(401).json({ error: 'Неверный email или пароль' });
   if (needsVerify(u)) return res.status(403).json({ error: 'Сначала подтвердите email: войдите на сайте и введите код из письма' });
   const b = baseUrl(req);
   res.json({ ok: true, nick: u.nick, token: u.token, ingest: `${b}/api/ingest/${u.token}`, plan: effectivePlan(u).name,
@@ -1340,7 +1372,7 @@ app.get('/api/w/:token/faceit', async (req, res) => {
   try { res.json({ player: withTrack(await faceit.getPlayer(s.faceit.nick)), show: s.faceit.show }); } catch (e) { res.status(502).json({ error: e.message, show: s.faceit.show }); }
 });
 // диагностика доступа к FACEIT (без личных данных)
-app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.getPlayer(req.query.nick || 'donk', true); res.json({ ok: true, key: faceit.hasKey(), ...d, id: undefined, avatar: undefined, debug: faceit.debug() }); } catch (e) { res.json({ ok: false, key: faceit.hasKey(), error: e.message }); } });
+app.get('/api/faceit/check', async (req, res, next) => { if (limited('fcchk:' + req.ip, 10, 60e3)) return res.status(429).json({ error: 'Подождите минуту' }); next(); }, async (req, res) => { try { const d = await faceit.getPlayer(req.query.nick || 'donk', true); res.json({ ok: true, key: faceit.hasKey(), ...d, id: undefined, avatar: undefined, debug: faceit.debug() }); } catch (e) { res.json({ ok: false, key: faceit.hasKey(), error: e.message }); } });
 
 // версия программы для Windows — по ней программа предлагает обновиться
 const WIN_APP_VERSION = '2.3.8';
@@ -1363,7 +1395,9 @@ function markDev(u, via) {
   s.dev_seen[via] = now(); saveSettings(fresh, s);
 }
 function ingest(req, res) {
+  if (limited('ingip:' + req.ip, 120, 60e3)) return res.status(429).json({ error: 'Слишком много запросов' });
   const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Неверная ссылка подключения' });
+  if (limited('ing:' + u.id, 60, 60e3)) return res.status(429).json({ error: 'Слишком много запросов' });
   const src = { ...req.query, ...(typeof req.body === 'object' ? req.body : {}) };
   const title = clampStr(src.title, 300), text = clampStr(src.text ?? src.body ?? src.message, 1000);
   const via = devVia(req, src);
@@ -1406,7 +1440,7 @@ app.get('/api/w/:token/today', (req, res) => {
   const s = getSettings(u), tz = 5 * 3600e3, T = Date.now(), dayStart = Math.floor((T + tz) / 864e5) * 864e5 - tz;
   const tot = q(`SELECT COALESCE(SUM(amount),0) s, COUNT(*) c FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`).get(u.id, dayStart);
   const list = q(`SELECT id, name, amount, message, done_at FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=? ORDER BY done_at DESC LIMIT 50`).all(u.id, dayStart)
-    .map(d => ({ id: d.id, name: (s.nicks && s.nicks[d.name]) || d.name, amount: d.amount, message: s.alerts.show_msg ? censor(d.message || '', s) : '', at: d.done_at }));
+    .map(d => ({ id: d.id, name: (typeof own(s.nicks, d.name) === 'string' && own(s.nicks, d.name)) || d.name, amount: d.amount, message: s.alerts.show_msg ? censor(d.message || '', s) : '', at: d.done_at }));
   res.json({ total: tot.s, count: tot.c, list, day_end: dayStart + 864e5 });
 });
 app.get('/api/w/:token/stream', (req, res) => {
@@ -1489,7 +1523,8 @@ app.get('/api/tts/debug', admin, async (req, res) => {
 // проверка озвучки: какие голоса сейчас работают (без звука)
 let ttsStatus = null;
 app.get('/api/tts/status', async (req, res) => {
-  if (!ttsStatus || now() - ttsStatus.at > 600e3 || 'fresh' in req.query) {
+  const fresh = 'fresh' in req.query && !limited('ttsfresh', 1, 120e3); // принудительная проверка — не чаще раза в 2 минуты
+  if (!ttsStatus || now() - ttsStatus.at > 600e3 || fresh) {
     const voices = {};
     for (const id of Object.keys(VOICES)) { voices[id] = await edgeTts('Проверка связи', id, 1).then(b => ({ bytes: b.length, voice: b.kzUsed, ok: b.kzUsed === VOICES[id][0] })).catch(e => 'ошибка: ' + e.message); await new Promise(r => setTimeout(r, 400)); }
     ttsStatus = { at: now(), voices };
@@ -1520,6 +1555,7 @@ async function ttsAudio(text, voiceId, rate) {
 }
 app.get('/api/tts', async (req, res) => {
   const u = userByToken(req.query.t); if (!u || !effectivePlan(u).tts) return res.status(403).end();
+  if (limited('tts:' + u.id, 90, 60e3)) return res.status(429).end();
   const text = clampStr(req.query.text, 300);
   const s = getSettings(u);
   let voice = VOICES[req.query.voice] ? req.query.voice : (s.alerts.tts_voice || 'dmitry');
