@@ -987,8 +987,12 @@ setInterval(sizePickers, 1500);
     setTimeout(() => { try { fitPreviews(); } catch { } document.querySelectorAll(`[data-wsec="${t}"] iframe`).forEach(f => { try { f.contentWindow.dispatchEvent(new Event('resize')); } catch { } }); }, 60);
   }
   bar.addEventListener('click', e => { const b = e.target.closest('[data-wt]'); if (b) { show(b.dataset.wt); bar.scrollIntoView({ block: 'nearest' }); } });
-  const TITLES = { links: 'Все ссылки виджетов', top: 'ТОП дня', goal: 'Цель сбора', lastdon: 'Последний донат', info: 'Info-виджет', timer: 'Таймер', cards: 'Карточки: банки и соцсети' };
-  window.kzWShow = t => { show(t); const h = document.getElementById('wTitle'); if (h) h.textContent = TITLES[t] || TITLES.links; };
+  const TITLES = { links: 'Все ссылки виджетов', top: 'ТОП донатеров', goal: 'Цель сбора', lastdon: 'Последний донат', info: 'Info-виджет', timer: 'Таймер', cards: 'Карточки: банки и соцсети' };
+  // кнопка «Сохранить» всегда вверху (липкая): нажимает кнопку сохранения открытого виджета
+  const saveBtn = t => document.querySelector(`[data-wsec="${t}"] [data-save], [data-wsec="${t}"] #cardsSave`);
+  const ws = document.getElementById('wSave');
+  if (ws) ws.onclick = () => { const b = saveBtn(ws.dataset.t); if (b) b.click(); };
+  window.kzWShow = t => { show(t); const h = document.getElementById('wTitle'); if (h) h.textContent = TITLES[t] || TITLES.links; if (ws) { ws.dataset.t = t; ws.hidden = !saveBtn(t); } };
   show('links');
 })();
 

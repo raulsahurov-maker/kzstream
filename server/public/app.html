@@ -371,7 +371,7 @@ aside{display:flex;flex-direction:column}
       <a href="#alerts"><span>🔔</span>Алерты<i class="mb free">Free</i></a>
       <a href="#tts"><span>🗣</span>Озвучка<i class="mb free">Free</i></a>
       <a href="#anims"><span>✨</span>Анимации<i class="mb" style="background:#ff3b5c;color:#fff">NEW</i><i class="mb free mb2">Free</i></a>
-      <a href="#w-top"><span>🏆</span>ТОП дня<i class="mb free">Free</i></a>
+      <a href="#w-top"><span>🏆</span>ТОП донатеров<i class="mb free">Free</i></a>
       <a href="#w-goal"><span>🎯</span>Цель сбора<i class="mb free">Free</i></a>
       <a href="#w-lastdon"><span>💬</span>Последний донат<i class="mb">Lite</i></a>
       <a href="#w-info"><span>📰</span>Info-виджет<i class="mb free">Free</i></a>
@@ -643,10 +643,10 @@ aside{display:flex;flex-direction:column}
 
   <!-- ВИДЖЕТЫ -->
   <section class="page" id="p-widgets">
-    <div class="top"><h1 id="wTitle">Все ссылки виджетов</h1></div>
+    <div class="top savebar"><h1 id="wTitle">Все ссылки виджетов</h1><button class="btn btn-primary" id="wSave" hidden>💾 Сохранить</button></div>
     <div class="card" style="margin-bottom:18px" data-wsec="links"><h3>Как добавить в TikTok LIVE Studio или OBS</h3><p class="hint" style="margin:0"><b>TikTok LIVE Studio:</b> «Добавить источник» → «Ссылка» (Link) → вставьте ссылку виджета → «Добавить».<br><b>OBS Studio:</b> «Источники» → «+» → «Браузер» → вставьте ссылку в поле URL, ширина 1920, высота 1080 → «ОК».<br> Растяните виджет на нужное место кадра. Алерты и рулетку лучше растянуть на весь экран, ТОП и цель сбора поставить сбоку. Перед эфиром отправьте тестовый донат на главной.</p></div>
     <div class="wtabs" id="wtabs" hidden>
-      <button data-wt="links">🔗 Все ссылки</button><button data-wt="top">🏆 ТОП дня</button><button data-wt="goal">🎯 Цель сбора</button>
+      <button data-wt="links">🔗 Все ссылки</button><button data-wt="top">🏆 ТОП донатеров</button><button data-wt="goal">🎯 Цель сбора</button>
       <button data-wt="cards">🏦 Карточки: банки и соцсети</button><button data-wt="info">📰 Info-виджет</button><button data-wt="timer">⏱ Таймер</button><button data-wt="lastdon">💬 Последний донат</button>
     </div>
     <div class="grid g2" id="wlinks" data-wsec="links"></div>
@@ -790,7 +790,7 @@ aside{display:flex;flex-direction:column}
 
   <!-- РУЛЕТКА -->
   <section class="page" id="p-roulette">
-    <div class="top"><h1>Рулетка с заданиями <span class="lock" data-need="roulette">Lite</span></h1><button class="btn btn-primary" data-save="roulette">Сохранить</button></div>
+    <div class="top savebar"><h1>Рулетка с заданиями <span class="lock" data-need="roulette">Lite</span></h1><button class="btn btn-primary" data-save="roulette">Сохранить</button></div>
     <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Рулетка</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин 10 сек</div></div></div><video controls preload="none" playsinline poster="/video/w_roulette.jpg" src="/video/w_roulette.mp4"></video></div>
     <div class="grid g2">
       <div class="card">
@@ -834,7 +834,7 @@ aside{display:flex;flex-direction:column}
   </section>
 
   <section class="page" id="p-media">
-    <div class="top"><h1>Музыка и видео по ссылке</h1><button class="btn btn-primary" data-save="media">Сохранить</button></div>
+    <div class="top savebar"><h1>Музыка и видео по ссылке</h1><button class="btn btn-primary" data-save="media">Сохранить</button></div>
     <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Музыка и видео</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин</div></div></div><video controls preload="none" playsinline poster="/video/w_media.jpg" src="/video/w_media.mp4"></video></div>
     <div class="mx">
       <div class="mx-hero">
