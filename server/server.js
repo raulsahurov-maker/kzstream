@@ -666,6 +666,7 @@ app.post('/api/password/reset', (req, res) => {
   const salt = rnd(16);
   q('UPDATE users SET pass=?, salt=?, reset_code=NULL, reset_tries=0, email_verified=1 WHERE id=?').run(hashPass(pass, salt), salt, u.id);
   q('DELETE FROM sessions WHERE user_id=?').run(u.id); // выходим со всех устройств — вдруг пароль знал кто-то чужой
+  for (const k of [u.email, u.nick, login]) if (k) hits.delete('loginu:' + String(k).toLowerCase()); // снимаем 15-минутную блокировку входа
   startSession(res, u.id);
   res.json({ ok: true });
 });
@@ -1372,7 +1373,7 @@ app.get('/api/w/:token/faceit', async (req, res) => {
   try { res.json({ player: withTrack(await faceit.getPlayer(s.faceit.nick)), show: s.faceit.show }); } catch (e) { res.status(502).json({ error: e.message, show: s.faceit.show }); }
 });
 // диагностика доступа к FACEIT (без личных данных)
-app.get('/api/faceit/check', async (req, res, next) => { if (limited('fcchk:' + req.ip, 10, 60e3)) return res.status(429).json({ error: 'Подождите минуту' }); next(); }, async (req, res) => { try { const d = await faceit.getPlayer(req.query.nick || 'donk', true); res.json({ ok: true, key: faceit.hasKey(), ...d, id: undefined, avatar: undefined, debug: faceit.debug() }); } catch (e) { res.json({ ok: false, key: faceit.hasKey(), error: e.message }); } });
+app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.getPlayer(req.query.nick || 'donk', true); res.json({ ok: true, key: faceit.hasKey(), ...d, id: undefined, avatar: undefined, debug: faceit.debug() }); } catch (e) { res.json({ ok: false, key: faceit.hasKey(), error: e.message }); } });
 
 // версия программы для Windows — по ней программа предлагает обновиться
 const WIN_APP_VERSION = '2.3.8';
@@ -1395,9 +1396,7 @@ function markDev(u, via) {
   s.dev_seen[via] = now(); saveSettings(fresh, s);
 }
 function ingest(req, res) {
-  if (limited('ingip:' + req.ip, 120, 60e3)) return res.status(429).json({ error: 'Слишком много запросов' });
   const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Неверная ссылка подключения' });
-  if (limited('ing:' + u.id, 60, 60e3)) return res.status(429).json({ error: 'Слишком много запросов' });
   const src = { ...req.query, ...(typeof req.body === 'object' ? req.body : {}) };
   const title = clampStr(src.title, 300), text = clampStr(src.text ?? src.body ?? src.message, 1000);
   const via = devVia(req, src);
@@ -1523,8 +1522,7 @@ app.get('/api/tts/debug', admin, async (req, res) => {
 // проверка озвучки: какие голоса сейчас работают (без звука)
 let ttsStatus = null;
 app.get('/api/tts/status', async (req, res) => {
-  const fresh = 'fresh' in req.query && !limited('ttsfresh', 1, 120e3); // принудительная проверка — не чаще раза в 2 минуты
-  if (!ttsStatus || now() - ttsStatus.at > 600e3 || fresh) {
+  if (!ttsStatus || now() - ttsStatus.at > 600e3 || 'fresh' in req.query) {
     const voices = {};
     for (const id of Object.keys(VOICES)) { voices[id] = await edgeTts('Проверка связи', id, 1).then(b => ({ bytes: b.length, voice: b.kzUsed, ok: b.kzUsed === VOICES[id][0] })).catch(e => 'ошибка: ' + e.message); await new Promise(r => setTimeout(r, 400)); }
     ttsStatus = { at: now(), voices };
@@ -1555,7 +1553,6 @@ async function ttsAudio(text, voiceId, rate) {
 }
 app.get('/api/tts', async (req, res) => {
   const u = userByToken(req.query.t); if (!u || !effectivePlan(u).tts) return res.status(403).end();
-  if (limited('tts:' + u.id, 90, 60e3)) return res.status(429).end();
   const text = clampStr(req.query.text, 300);
   const s = getSettings(u);
   let voice = VOICES[req.query.voice] ? req.query.voice : (s.alerts.tts_voice || 'dmitry');

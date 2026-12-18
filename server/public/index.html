@@ -829,10 +829,15 @@
       const body=Object.fromEntries(new FormData(form)); if(url==='/api/register'){try{body.ref=localStorage.kzRef||''}catch{}}
       const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const j=await r.json().catch(()=>({}));
-      if(!r.ok) throw new Error(j.error||'Ошибка, попробуйте ещё раз');
+      if(!r.ok){ const er=new Error(j.error||'Ошибка, попробуйте ещё раз'); er.locked=r.status===429&&url==='/api/login'; er.login=body.email||''; throw er; }
       if(j.verify){ openVerify(j.email, j.mail_error); btn.disabled=false; return; }
       goApp();
-    }catch(err){errEl.textContent=err.message;errEl.style.display='block'}
+    }catch(err){errEl.textContent=err.message;errEl.style.display='block';
+      // вход заблокирован на 15 минут — сразу предлагаем сбросить пароль кодом из почты
+      if(err.locked){ const b=document.createElement('button'); b.type='button'; b.className='btn btn-primary'; b.style.cssText='display:block;width:100%;margin-top:10px;white-space:normal;line-height:1.3'; b.textContent='🔑 Сбросить пароль кодом из почты';
+        b.onclick=()=>{ view('forgot'); const f=$('#fLogin'); if(f&&err.login) f.value=err.login; if(f&&f.value) askCode(); };
+        errEl.appendChild(b); }
+    }
     btn.disabled=false;
   }
   function goApp(){ const plan=$('#planName').textContent.toLowerCase(); location.href='/app'+(plan&&plan!=='free'?'#billing':''); }
