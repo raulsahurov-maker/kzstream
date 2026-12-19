@@ -58,14 +58,44 @@ async function viaPublic(nick) {
   };
 }
 
+// ник без учёта регистра: «monesy» → «mONESY». FACEIT ищет точный ник с учётом регистра, поэтому при «не найден»
+// спрашиваем поиск FACEIT и берём игрока, у которого ник совпадает без учёта больших/маленьких букв
+async function resolveNick(nick) {
+  const low = nick.toLowerCase();
+  const tries = [];
+  if (KEY) tries.push(async () => (await j(`https://open.faceit.com/data/v4/search/players?nickname=${encodeURIComponent(nick)}&game=cs2&limit=50`, { Authorization: 'Bearer ' + KEY })).items || []);
+  tries.push(async () => (await j(`https://www.faceit.com/api/searcher/v1/players?query=${encodeURIComponent(nick)}&offset=0&limit=50`)).payload || []);
+  tries.push(async () => (await j(`https://www.faceit.com/api/searcher/v1/players?query=${encodeURIComponent(nick)}&offset=0&limit=50&game=cs2`)).payload || []);
+  for (const t of tries) {
+    try { const m = (await t()).find(x => String(x.nickname || '').toLowerCase() === low); if (m) return m.nickname; } catch { }
+  }
+  return null;
+}
+// из ссылки на профиль достаём ник: faceit.com/ru/players/NICK/stats → NICK
+function cleanNick(v) {
+  v = String(v || '').trim();
+  const m = v.match(/faceit\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?players(?:-modal)?\/([^\/?#\s]+)/i);
+  if (m) v = decodeURIComponent(m[1]);
+  return v.replace(/^@/, '').trim();
+}
+
 async function getPlayer(nick, fresh = false) {
-  nick = String(nick || '').trim();
+  nick = cleanNick(nick);
   if (!nick || !/^[\w.\-]{2,32}$/.test(nick)) { const e = new Error('Неверный ник FACEIT'); e.code = 400; throw e; }
   const key = nick.toLowerCase(), c = cache.get(key);
   if (c && !fresh && Date.now() - c.at < 5 * 60e3) return c.data;
   let data, errs = [];
+  let real = nick, resolved = false;
   for (const fn of KEY ? [viaOfficial, viaPublic] : [viaPublic]) {
-    try { data = await fn(nick); break; } catch (e) { if (e.code === 404) throw e; errs.push(e.message); }
+    try { data = await fn(real); break; } catch (e) {
+      if (e.code === 404 && !resolved) { // не нашли точный ник — ищем без учёта регистра и пробуем ещё раз
+        resolved = true; const r = await resolveNick(nick);
+        if (r && r !== real) { real = r; try { data = await fn(real); break; } catch (e2) { if (e2.code === 404) throw e2; errs.push(e2.message); continue; } }
+        throw e;
+      }
+      if (e.code === 404) throw e;
+      errs.push(e.message);
+    }
   }
   if (!data) { if (c) return c.data; throw new Error('FACEIT сейчас недоступен: ' + errs.join('; ')); }
   if (c && data.kd == null && c.data.kd != null) for (const k of ['kd', 'wr', 'hs', 'matches', 'streak', 'adr', 'last']) data[k] = c.data[k];
