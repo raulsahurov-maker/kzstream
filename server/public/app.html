@@ -317,6 +317,7 @@ aside{display:flex;flex-direction:column}
 /* ===== Музыка и видео — новый интерфейс ===== */
 .tlinks{display:flex;flex-direction:column;gap:8px;margin:4px 0 18px}.tl{display:grid;grid-template-columns:210px 1fr;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}.tl-h{display:flex;flex-direction:column}@media(max-width:800px){.tl{grid-template-columns:1fr}}.tl-h b{font-size:14.5px}.tl-h span{font-size:12px;color:#8a8fa8}.tl .copy-row{display:flex;gap:6px}.tl .copy-row input{flex:1;min-width:0;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
 #impBar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 16px;background:linear-gradient(90deg,#7c3aed,#ff4d5e);color:#fff;font-size:14px;font-weight:600;text-align:center}#impBar button{border:0;border-radius:9px;padding:6px 12px;background:#fff;color:#1a1020;font:700 13px Onest,system-ui,sans-serif;cursor:pointer}
+#muteAll.on{background:#ff4d5e;color:#fff;border-color:#ff4d5e}
 .va-add{display:flex;gap:8px;flex-wrap:wrap}.va-add .btn{white-space:nowrap}
 .mx{display:flex;flex-direction:column;gap:16px}
 .mx-hero{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;background:linear-gradient(120deg,rgba(255,77,94,.14),rgba(255,122,69,.06) 60%,rgba(255,255,255,.03));border:1px solid rgba(255,120,120,.22);backdrop-filter:blur(18px)}
@@ -601,7 +602,7 @@ aside{display:flex;flex-direction:column}
     </div>
   </section>
   <section class="page" id="p-alerts">
-    <div class="top savebar"><h1>Алерты</h1><button class="btn btn-primary" data-save="alerts">💾 Сохранить всё</button></div>
+    <div class="top savebar"><h1>Алерты</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" id="muteAll" title="Звуки алертов и звук видео не будут играть в эфире. Озвучка текста остаётся.">🔇 Отключить все звуки</button><button class="btn btn-primary" data-save="alerts">💾 Сохранить всё</button></div></div>
     <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: Алерты и озвучка</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин 10 сек</div></div></div><video controls preload="none" playsinline poster="/video/w_alerts.jpg" src="/video/w_alerts.mp4"></video></div>
     <div id="asSlotAlerts" style="margin-bottom:18px"></div>
     <div class="card" style="margin-bottom:18px" id="vaCard">

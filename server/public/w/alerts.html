@@ -77,8 +77,9 @@
   on('skip', d => { if (d && d.all && busy) aborted = true; if (skipFn) skipFn(); });
 
   function wait(ms) { if (aborted) return Promise.resolve(); return new Promise(r => { const t = setTimeout(r, ms); skipFn = () => { clearTimeout(t); r(); }; }); }
-  function playAudio(src, vol, fx) {
+  function playAudio(src, vol, fx, voice) {
     if (aborted) return Promise.resolve();
+    if (S.mute_all && !fx && !voice) return Promise.resolve(); // 🔇 «отключить все звуки» — звуки алертов не играют, озвучка остаётся
     return new Promise(res => {
       const a = new Audio(src); a.volume = vol ?? S.volume; a.muted = MUTE; if (fx) kzVfx(a, fx[0], fx[1]);
       const done = () => { skipFn = null; res(); };
@@ -137,6 +138,7 @@
     return new Promise(res => {
       const cap = setTimeout(done, 20000);
       function done() { clearTimeout(cap); skipFn = null; res(); }
+      if (S.mute_all) el.dataset.mute = '1';
       el.volume = el.dataset.mute === '1' ? 0 : S.volume; el.muted = MUTE || el.dataset.mute === '1'; el.onended = done; el.onerror = done;
       skipFn = () => { el.pause(); done(); };
       el.play().catch(() => { el.muted = true; el.play().catch(() => {}); document.getElementById('unmute').style.display = 'block'; setTimeout(done, 6000); });
@@ -207,7 +209,7 @@
     const L = v ? 'classic' : (S.layout || 'classic');
     const mediaSrc = v?.gif || (L === 'meme' ? (d.meme || S.gif) : S.gif);
     let t0 = Date.now(), el;
-    const say = async () => { if (d.voice_url) await playAudio(d.voice_url, 1); if (d.tts) { const txt = noName(cleanTts(d.message), d.name); if (txt) await speak(txt, d.tts_voice); } };
+    const say = async () => { if (d.voice_url) await playAudio(d.voice_url, 1, null, true); if (d.tts) { const txt = noName(cleanTts(d.message), d.name); if (txt) await speak(txt, d.tts_voice); } };
 
     let animStop = null;
     if (d.anim && !v && window.KZANIM && KZANIM.A[d.anim]) {
@@ -215,7 +217,7 @@
       stage.innerHTML = '<div class="an-root"></div>'; el = stage.firstElementChild;
       // звук: встроенный (синтез под анимацию), свой файл (играет один раз) или без звука
       let own = null;
-      const snd = d.anim_sound === 'none' || MUTE ? () => {} : d.anim_sound ? (() => { if (own) return; own = new Audio(d.anim_sound); own.volume = S.volume; own.play().catch(() => {}); }) : (k => { try { SYN[k] && SYN[k](); } catch { } });
+      const snd = d.anim_sound === 'none' || MUTE || S.mute_all ? () => {} : d.anim_sound ? (() => { if (own) return; own = new Audio(d.anim_sound); own.volume = S.volume; own.play().catch(() => {}); }) : (k => { try { SYN[k] && SYN[k](); } catch { } });
       KZANIM.setOnNote(n => typeIn(n));
       if (d.anim_after === 'alert') {
         // сначала анимация, потом — обычный алерт стримера (классика / карточка / видео-алерт…)
@@ -241,16 +243,18 @@
       const vid = el.querySelector('video');
       if (vid) {
         // звук видео-алерта: можно выключить звук самого видео и/или включить свой звук
-        if (d.meme_mute) { vid.dataset.mute = '1'; vid.muted = true; vid.volume = 0; }
+        // свой звук и звук видео вместе не играют: есть свой звук — видео без звука
+        if (d.meme_mute || d.meme_sound || S.mute_all) { vid.dataset.mute = '1'; vid.muted = true; vid.volume = 0; }
         const own = d.meme_sound ? playAudio(d.meme_sound) : null;
         if (d.meme_dur > 0) { // своя длительность показа: видео крутится по кругу и обрезается по времени
           vid.loop = true; vid.volume = vid.dataset.mute === '1' ? 0 : S.volume; vid.muted = MUTE || vid.dataset.mute === '1';
           vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
-          await Promise.all([holdFor(d.meme_dur), (async () => { if (own) await own; await say(); })()]);
+          await Promise.all([holdFor(d.meme_dur), own]);
+          if (d.tts || d.voice_url) { vid.muted = true; vid.volume = 0; await say(); } // озвучка — после алерта, видео тихо крутится
           vid.pause();
         } else { await playVideo(vid); if (own) await own; await say(); }
       }
-      else if (d.meme_dur > 0) { await Promise.all([holdFor(d.meme_dur), (async () => { if (d.meme_sound) await playAudio(d.meme_sound); await say(); })()]); }
+      else if (d.meme_dur > 0) { await Promise.all([holdFor(d.meme_dur), d.meme_sound ? playAudio(d.meme_sound) : null]); await say(); }
       else if (d.meme_sound) { await playAudio(d.meme_sound); await say(); }
       else if (d.meme) { await say(); } // гифка/картинка из видео-алертов без своего звука — без звука
       else { await playAudio(v?.sound || S.sound || DEF_SOUND); await say(); }

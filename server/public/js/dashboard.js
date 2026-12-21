@@ -435,7 +435,7 @@ addEventListener('hashchange', route);
 
 // ---------- загрузка профиля ----------
 async function load() {
-  ME = await api('/api/me'); window.KZME = ME;
+  ME = await api('/api/me'); window.KZME = ME; setTimeout(() => { try { muteAllUi(); } catch { } }, 0);
   // режим «админ настраивает кабинет пользователя»
   if (ME.imp && !document.getElementById('impBar')) {
     const b = document.createElement('div'); b.id = 'impBar';
@@ -680,12 +680,23 @@ if (document.getElementById('vaAddSound')) $('#vaAddSound').onclick = async () =
   vselRefresh(); fillFileSelects();
   toast(`Звук добавлен (${urls.length}) — выберите его у нужного алерта в списке «Свой звук»`);
 };
+function muteAllUi() { const b = document.getElementById('muteAll'); if (!b) return; const on = !!(ME && ME.settings.alerts.mute_all); b.classList.toggle('on', on); b.textContent = on ? '🔊 Включить звуки' : '🔇 Отключить все звуки'; }
+if (document.getElementById('muteAll')) $('#muteAll').onclick = async () => {
+  const on = !ME.settings.alerts.mute_all;
+  try { await api('/api/settings', { method: 'PUT', body: { alerts: { mute_all: on } } }); ME.settings.alerts.mute_all = on; muteAllUi(); toast(on ? '🔇 Звуки алертов выключены — в эфире будет только озвучка текста' : '🔊 Звуки алертов снова включены'); }
+  catch (e) { toast(e.message, true); }
+};
 let VA_AU = null;
 $('#vaList').addEventListener('click', e => {
-  const m = e.target.closest('.vmute'); if (m) { m.classList.toggle('off'); m.textContent = m.classList.contains('off') ? '🔇 Звук видео выкл' : '🔊 Звук видео вкл'; const r = m.closest('.va'); r.querySelector('[type=checkbox]').checked = true; r.classList.add('on'); return; }
+  const m = e.target.closest('.vmute'); if (m) { m.classList.toggle('off'); m.textContent = m.classList.contains('off') ? '🔇 Звук видео выкл' : '🔊 Звук видео вкл'; const r = m.closest('.va'); r.querySelector('[type=checkbox]').checked = true; r.classList.add('on');
+    // включили звук видео — свой звук выключаем (чтобы не было двойного звука)
+    if (!m.classList.contains('off')) { const sl = r.querySelector('.vsel'); if (sl && sl.value) { sl.value = ''; toast('Звук видео включён — свой звук отключён'); } }
+    return; }
   const p = e.target.closest('.vplay'); if (p) { const v = p.closest('.va').querySelector('.vsel').value; if (VA_AU) { VA_AU.pause(); VA_AU = null; } if (!v) return toast('Выберите свой звук в списке'); VA_AU = new Audio(v); VA_AU.volume = .8; VA_AU.play().catch(() => { }); }
 });
-$('#vaList').addEventListener('change', e => { if ((e.target.classList.contains('vsel') || e.target.classList.contains('vdur')) && e.target.value) { const r = e.target.closest('.va'); r.querySelector('[type=checkbox]').checked = true; r.classList.add('on'); } });
+$('#vaList').addEventListener('change', e => { if ((e.target.classList.contains('vsel') || e.target.classList.contains('vdur')) && e.target.value) { const r = e.target.closest('.va'); r.querySelector('[type=checkbox]').checked = true; r.classList.add('on');
+  // выбрали свой звук — звук видео выключаем
+  if (e.target.classList.contains('vsel') && e.target.value !== '__up') { const mb = r.querySelector('.vmute'); if (mb && !mb.classList.contains('off')) { mb.classList.add('off'); mb.textContent = '🔇 Звук видео выкл'; toast('Свой звук включён — звук видео отключён'); } } } });
 $('#vaList').addEventListener('mouseover', e => { const v = e.target.closest('.va')?.querySelector('video'); if (v) v.play().catch(() => {}); });
 $('#vaList').addEventListener('mouseout', e => { const v = e.target.closest('.va')?.querySelector('video'); if (v) { v.pause(); } });
 $('#vaList').addEventListener('change', e => { const r = e.target.closest('.va'); if (!r) return; if (e.target.type === 'number' && e.target.value !== '') r.querySelector('[type=checkbox]').checked = true; r.classList.toggle('on', r.querySelector('[type=checkbox]').checked); });
