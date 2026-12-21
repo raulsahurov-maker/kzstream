@@ -156,7 +156,7 @@ const ANIM_IDS = ['gift', 'letter', 'chest', 'case', 'fireworks'];
 // новогодний подарок — бесплатно, кейс CS2 — Pro, остальные анимации — с Lite
 const ANIM_PLAN = { gift: 'free', letter: 'lite', chest: 'lite', fireworks: 'lite', case: 'pro' };
 const animOk = (id, p) => { const need = ANIM_PLAN[id] || 'lite'; return need === 'free' || (need === 'lite' && p.shop) || (need === 'pro' && p.id === 'pro'); };
-const ALERT_LAYOUTS = ['classic', 'meme', 'money', 'coin', 'card'], ALERT_FREE = ['classic', 'meme', 'card'];
+const ALERT_LAYOUTS = ['classic', 'meme', 'money', 'coin', 'card', 'bills'], ALERT_FREE = ['classic', 'meme', 'card', 'bills'];
 const CARD_FONTS = ['unbounded', 'manrope', 'montserrat', 'russo', 'rubik', 'comfortaa', 'oswald', 'lobster', 'caveat', 'pixel'];
 // голоса озвучки (Microsoft Neural — те же, что на FreeTTS). [голос, название, высота, скорость, язык для запасного варианта]
 // [голос Microsoft, название, высота (pitch), скорость (к базовой), язык]
@@ -1441,6 +1441,17 @@ function ingest(req, res) {
     return res.json({ ok: true, duplicate: true });
   const parsed = parseNotification({ title, text });
   let result = 'ignored', event = null;
+  // тот же перевод мог прийти второй раз с другого устройства / пуш + SMS / повтор уведомления:
+  // тот же отправитель + та же сумма + то же сообщение за 90 секунд = один донат (иначе алерт ×2 и ТОП ×2)
+  if (parsed && !/^w?test-/.test(String(src.key || ''))) {
+    const norm = v => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const dup = q(`SELECT id, sender, message FROM donations WHERE user_id=? AND amount=? AND source='kaspi' AND created_at>? ORDER BY id DESC LIMIT 5`).all(u.id, parsed.amount, now() - 90e3)
+      .find(d => norm(d.sender) === norm(parsed.sender) && (norm(d.message) === norm(parsed.message) || !norm(d.message) || !norm(parsed.message)));
+    if (dup) {
+      q('INSERT INTO ingest_log(user_id,hash,text,result,created_at) VALUES(?,?,?,?,?)').run(u.id, hash, `${title} | ${text}`.slice(0, 500), 'duplicate', now());
+      return res.json({ ok: true, duplicate: true });
+    }
+  }
   if (parsed) {
     const r = q(`INSERT INTO donations(user_id,name,sender,amount,message,media_url,source,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)`)
       .run(u.id, '', parsed.sender, parsed.amount, parsed.message, parsed.media_url, /^w?test-/.test(String(src.key || '')) ? 'test' : 'kaspi', 'pending', now());
@@ -1664,7 +1675,19 @@ require('./tgbot')(app, { q, admin, siteUrl: () => SITE_URL, owner: process.env.
 require('./tiktok')(app, { auth, q, getSettings, saveSettings, userById, userByToken, emit, emitSpeaker, baseUrl, censor, canTts: u => !!effectivePlan(u).tts, isLite: u => !!effectivePlan(u).shop, ttHours: u => effectivePlan(u).ttHours ?? 1, watched: uid => [...(channels.get(uid) || [])].length > 0, onWatch: f => { watchHooks.push(f); }, admin});
 app.use((req, res) => res.status(404).sendFile(path.join(PUB, '404.html')));
 
-const listen = () => app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`));
+// разово: прячем уже пришедшие дубли донатов (тот же отправитель, сумма и сообщение за 90 с) — они удваивали ТОП
+function hideDupDonations() {
+  try {
+    const rows = q(`SELECT id, user_id, sender, amount, message, created_at FROM donations WHERE source='kaspi' AND status='done' AND hidden=0 AND created_at>? ORDER BY user_id, created_at`).all(now() - 60 * 864e5);
+    const norm = v => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim(); let n = 0;
+    for (let i = 1; i < rows.length; i++) {
+      const a = rows[i], b = rows.slice(Math.max(0, i - 5), i).reverse().find(x => x.user_id === a.user_id && x.amount === a.amount && norm(x.sender) === norm(a.sender) && a.created_at - x.created_at <= 90e3 && norm(x.message) === norm(a.message));
+      if (b) { q('UPDATE donations SET hidden=1 WHERE id=?').run(a.id); n++; }
+    }
+    if (n) console.log('Скрыто дублей донатов:', n);
+  } catch (e) { console.error('dup cleanup', e.message); }
+}
+const listen = () => { hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
 
 // Не даём бесплатному серверу Render «засыпать»: каждые 10 минут обращаемся к своему публичному адресу.
 // (Render усыпляет сервис после 15 минут без входящих запросов, и первый вход потом грузится ~1 минуту.)

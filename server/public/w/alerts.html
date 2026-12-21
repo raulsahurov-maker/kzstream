@@ -29,6 +29,22 @@
   .cap .tx{margin-top:6px;font-size:22px;font-weight:700;line-height:1.35;word-wrap:break-word}
   /* ДЕНЕЖНЫЙ ДОЖДЬ */
   #rain{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+  /* 💵 «Купюры»: 5 банкнот вылетают снизу и веером ложатся вокруг суммы */
+  .bills{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;opacity:1}
+  .bills .fan{position:relative;width:560px;height:300px}
+  .bill{position:absolute;left:50%;top:50%;width:300px;height:150px;margin:-75px 0 0 -150px;border-radius:10px;overflow:hidden;opacity:0;
+    background:radial-gradient(circle at 74% 50%,rgba(255,255,255,.55) 0 26px,transparent 27px),
+      repeating-radial-gradient(circle at 74% 50%,rgba(120,90,200,.22) 0 3px,transparent 3px 9px),
+      linear-gradient(115deg,#bfe3f2 0%,#d9c9f2 38%,#f2c9de 70%,#c9e4f2 100%);
+    border:3px solid rgba(255,255,255,.85);box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 0 0 7px rgba(110,80,190,.25);color:#4a2f8a;font-family:Montserrat Alternates,sans-serif}
+  .bill::before{content:"";position:absolute;left:14px;top:14px;right:14px;bottom:14px;border:2px dashed rgba(110,80,190,.35);border-radius:6px}
+  .bill .bv{position:absolute;left:18px;bottom:10px;font-weight:800;font-size:44px;letter-spacing:-.02em;color:#6a3fb8;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+  .bill .bt{position:absolute;right:42px;top:30px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:40px;color:#6a3fb8;background:rgba(255,255,255,.65);border:2px solid rgba(110,80,190,.45)}
+  .bill .bl{position:absolute;left:20px;top:16px;font-weight:800;font-size:13px;letter-spacing:.18em;color:#6a3fb8;opacity:.8}
+  .bills .box{margin-top:-10px;z-index:2;opacity:0;transform:translateY(30px) scale(.9);transition:.5s cubic-bezier(.2,1.35,.4,1)}
+  .bills.done .box{opacity:1;transform:none}
+  .bills.hide{opacity:0;transition:.4s}
   .money-card{z-index:2}
   .money-card .big{font-family:Montserrat Alternates;font-weight:800;font-size:64px;line-height:1;background:linear-gradient(180deg,#fff6c8,#ffc84a 45%,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7a4a00) drop-shadow(0 10px 24px rgba(0,0,0,.6));animation:pulse .9s ease-in-out infinite alternate}
   @keyframes pulse{to{transform:scale(1.06)}}
@@ -88,6 +104,19 @@
       a.play().catch(() => { document.getElementById('unmute').style.display = 'block'; res('blocked'); });
     });
   }
+  // звук алерта: озвучка начинается сразу, как звук закончился — но не позже чем через 2.5 с (длинный звук плавно приглушаем)
+  function alertSound(src) {
+    if (aborted || S.mute_all) return Promise.resolve();
+    return new Promise(res => {
+      const a = new Audio(src); a.volume = S.volume; a.muted = MUTE; let fin = false;
+      const done = () => { if (fin) return; fin = true; skipFn = null; res(); };
+      a.onended = done; a.onerror = done; skipFn = () => { a.pause(); done(); };
+      a.play().catch(() => { document.getElementById('unmute').style.display = 'block'; done(); });
+      setTimeout(() => { if (fin) return; const v0 = a.volume; let k = 0; const iv = setInterval(() => { k++; a.volume = Math.max(0, v0 * (1 - k / 8)); if (k >= 8) { clearInterval(iv); a.pause(); } }, 50); done(); }, 2500);
+    });
+  }
+  // озвучку заранее «прогреваем» на сервере, чтобы она началась без паузы
+  function ttsWarm(d) { try { if (!d.tts) return; const txt = noName(cleanTts(d.message), d.name); if (!txt) return; const vv = d.tts_voice || S.tts_voice || 'dmitry'; fetch(`/api/tts?t=${encodeURIComponent(token)}&voice=${vv}&text=${encodeURIComponent(chunks(txt)[0])}`).catch(() => {}); } catch { } }
   function chunks(text) {
     const out = []; let cur = '';
     for (const w of text.split(/\s+/)) { if ((cur + ' ' + w).length > 290) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; }
@@ -209,6 +238,7 @@
     const L = v ? 'classic' : (S.layout || 'classic');
     const mediaSrc = v?.gif || (L === 'meme' ? (d.meme || S.gif) : S.gif);
     let t0 = Date.now(), el;
+    ttsWarm(d);
     const say = async () => { if (d.voice_url) await playAudio(d.voice_url, 1, null, true); if (d.tts) { const txt = noName(cleanTts(d.message), d.name); if (txt) await speak(txt, d.tts_voice); } };
 
     let animStop = null;
@@ -236,7 +266,7 @@
     else if (L === 'card') {
       stage.innerHTML = cardHtml(d, S.card); stage.style.alignItems = { top: 'flex-start', bottom: 'flex-end' }[(S.card || {}).pos] || 'center';
       el = stage.firstElementChild; typeIn(el); await new Promise(r => setTimeout(r, 60)); requestAnimationFrame(() => el.classList.add('show'));
-      await playAudio(v?.sound || S.sound || DEF_SOUND); await say();
+      await alertSound(v?.sound || S.sound || DEF_SOUND); await say();
     } else if (L === 'meme' && mediaSrc) {
       stage.innerHTML = `<div class="meme">${isVid(mediaSrc) ? `<video class="mv" src="${esc(mediaSrc)}" playsinline preload="auto"></video>` : `<img class="mv" src="${esc(mediaSrc)}">`}<div class="cap">${capHtml(d)}</div></div>`;
       el = stage.firstElementChild; typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
@@ -258,6 +288,19 @@
       else if (d.meme_sound) { await playAudio(d.meme_sound); await say(); }
       else if (d.meme) { await say(); } // гифка/картинка из видео-алертов без своего звука — без звука
       else { await playAudio(v?.sound || S.sound || DEF_SOUND); await say(); }
+    } else if (L === 'bills') {
+      const val = fmt(d.amount).replace(/\s?₸/, '');
+      stage.innerHTML = `<div class="bills"><div class="fan">${Array.from({ length: 5 }, () => `<div class="bill"><div class="bl">ДОНАТ</div><div class="bt">₸</div><div class="bv">${esc(val)}</div></div>`).join('')}</div><div class="box">${capHtml(d).replace('class="nm"', 'class="title"').replace('class="tx"', 'class="msg"')}</div></div>`;
+      el = stage.firstElementChild; typeIn(el);
+      const B = [...el.querySelectorAll('.bill')], fin = [[-150, 20, -24], [-75, -18, -11], [0, -34, 0], [75, -18, 11], [150, 20, 24]];
+      B.forEach((b, i) => { const [x, y, r] = fin[i], sx = (i - 2) * 260, sr = (i % 2 ? 1 : -1) * (140 + i * 40);
+        b.animate([{ opacity: 0, transform: `translate(${sx}px,620px) rotate(${sr}deg) scale(.7)` }, { opacity: 1, offset: .15 },
+          { opacity: 1, transform: `translate(${x * .6}px,${y - 150}px) rotate(${r - sr * .15}deg) scale(1.08)`, offset: .62 },
+          { opacity: 1, transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(1)` }], { duration: 950, delay: i * 140, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
+        b.animate([{ transform: `translate(${x}px,${y}px) rotate(${r}deg)` }, { transform: `translate(${x}px,${y - 6}px) rotate(${r + (i % 2 ? 2 : -2)}deg)` }, { transform: `translate(${x}px,${y}px) rotate(${r}deg)` }], { duration: 1800, delay: 950 + i * 140, iterations: Infinity, easing: 'ease-in-out' }); });
+      const snd = alertSound(v?.sound || S.sound || DEF_SOUND);
+      await wait(1250); el.classList.add('done'); sparks(el.querySelector('.box'));
+      await snd; await say();
     } else if (L === 'money') {
       stage.innerHTML = `<div class="alert money-card"><div class="big">+${fmt(d.amount)}</div><div class="box" style="margin-top:18px">${capHtml(d).replace('class="nm"', 'class="title"').replace('class="tx"', 'class="msg"')}</div></div>`;
       el = stage.firstElementChild; typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
@@ -275,7 +318,7 @@
         ${d.message ? `<div class="msg">${esc(prettyMsg(d.message))}</div>` : ''}</div></div>`;
       el = stage.firstElementChild; typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
       sparks(el.querySelector('.box'));
-      await playAudio(v?.sound || S.sound || DEF_SOUND); await say();
+      await alertSound(v?.sound || S.sound || DEF_SOUND); await say();
     }
     const left = (d.anim ? Math.max(4000, S.duration * 1000) : d.meme_dur > 0 && L === 'meme' ? 0 : S.duration * 1000) - (Date.now() - t0);
     if (left > 0 && !aborted) await wait(left);

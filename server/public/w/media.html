@@ -79,23 +79,30 @@
   const post = (path, body) => fetch('/api/w/' + token + '/media/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
   function note(t) { const m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(note.t); note.t = setTimeout(() => m.style.display = 'none', 3500); }
 
-  window.onYouTubeIframeAPIReady = () => {
+  // Для КАЖДОГО заказа создаём новый плеер YouTube: повторный loadVideoById в одном плеере иногда «зависает»
+  // («перезапустите устройство / обновите страницу»), особенно в OBS и TikTok LIVE Studio.
+  const PV = { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1, iv_load_policy: 3, fs: 0 };
+  let tries = 0;
+  function makePlayer(videoId) {
+    try { if (player && player.destroy) player.destroy(); } catch { }
+    const box = $('pbox'); box.innerHTML = '<div id="player"></div>';
     player = new YT.Player('player', {
-      width: 1280, height: 720, playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1, iv_load_policy: 3, fs: 0 },
+      width: 1280, height: 720, videoId, playerVars: PV,
       events: {
-        onReady: () => { ready = true; next(); },
+        onReady: () => { try { player.setVolume(vol()); if (unlocked) player.unMute(); player.playVideo(); } catch { } },
         onStateChange: e => {
           if (e.data === YT.PlayerState.PLAYING && cur) {
-            clearTimeout(watchT);
+            clearTimeout(watchT); tries = 0;
             if (!startedAt) { startedAt = Date.now(); const t = (player.getVideoData() || {}).title || ''; setTitle(t || 'Видео по донату'); post('playing', { id: cur.id, title: t }); }
             if (!unlocked) { try { player.unMute(); player.setVolume(vol()); } catch { } setTimeout(() => { try { if (player.isMuted()) showTap(); else unlocked = true; } catch { } }, 600); }
           }
           if (e.data === YT.PlayerState.ENDED) finish('played');
         },
-        // 2/5/100/101/150 — видео удалено, приватное или автор запретил встраивание
+        // 2/5/100/101/150/152/153 — видео удалено, приватное, 18+ или автор запретил встраивание
         onError: e => { note([101, 150].includes(e.data) ? 'Автор запретил показ этого видео на других сайтах — пропускаем' : 'Видео недоступно — пропускаем'); finish('played'); },
       } });
-  };
+  }
+  window.onYouTubeIframeAPIReady = () => { ready = true; next(); };
   const vol = () => Math.round((S?.volume ?? .6) * 100);
   function showTap() { const t = $('tap'); t.style.display = 'grid'; t.onclick = () => { t.style.display = 'none'; unlocked = true; try { player.unMute(); player.setVolume(vol()); player.playVideo(); } catch { } }; }
   function next() {
@@ -105,17 +112,29 @@
     cur = item; startedAt = 0;
     setTitle('Загрузка…'); if (BAR) { $('dn').textContent = item.name || 'Аноним'; barTick(0, 0); const cv = $('cv'); cv.className = 'cv img'; cv.textContent = ''; cv.style.backgroundImage = `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`; } $('who').innerHTML = `ЗАКАЗАЛ: <span>${KZ.esc(item.name || 'Аноним')}</span>`; $('amt').textContent = item.amount ? fmt(item.amount) : '';
     $('wrap').classList.add('on'); fit();
-    try { player.setVolume(vol()); player.loadVideoById({ videoId: id, startSeconds: 0 }); player.playVideo(); } catch { }
+    try { makePlayer(id); } catch { }
     // если браузер не дал включить со звуком — включаем без звука и просим один клик
     clearTimeout(watchT);
-    watchT = setTimeout(() => { try { if (cur && player.getPlayerState() !== YT.PlayerState.PLAYING) { player.mute(); player.playVideo(); setTimeout(() => { if (cur && player.getPlayerState() === YT.PlayerState.PLAYING) showTap(); }, 1200); } } catch { } }, 2500);
+    const vidId = id;
+    watchT = setTimeout(function wd() { try {
+      if (!cur || cur.id !== item.id) return;
+      const st = player && player.getPlayerState ? player.getPlayerState() : -1;
+      if (st === YT.PlayerState.PLAYING) return;
+      if (st === YT.PlayerState.BUFFERING || st === YT.PlayerState.CUED || st === -1 || st === YT.PlayerState.UNSTARTED) {
+        if (!unlocked) { player.mute(); player.playVideo(); setTimeout(() => { try { if (cur && player.getPlayerState() === YT.PlayerState.PLAYING) showTap(); } catch { } }, 1200); }
+      }
+      // 12 с не играет — пересоздаём плеер, ещё через 12 с — пропускаем заказ
+      watchT = setTimeout(() => { if (!cur || cur.id !== item.id) return; try { if (player.getPlayerState() === YT.PlayerState.PLAYING) return; } catch { }
+        if (tries++ < 1) { makePlayer(vidId); watchT = setTimeout(() => { try { if (cur && cur.id === item.id && player.getPlayerState() !== YT.PlayerState.PLAYING) { note('Видео не запускается — пропускаем'); finish('played'); } } catch { finish('played'); } }, 12000); }
+        else { note('Видео не запускается — пропускаем'); finish('played'); } }, 9000);
+    } catch { } }, 3000);
     clearTimeout(limitT); limitT = setTimeout(() => finish('played'), (S.max_sec || 180) * 1000 + 4000);
     clearInterval(tick); tick = setInterval(() => { try { const d = Math.min(player.getDuration() || 0, S.max_sec || 180); if (d) $('bar').style.width = Math.min(100, player.getCurrentTime() / d * 100) + '%'; barTick(player.getCurrentTime(), d); } catch { } }, 1000);
   }
   function finish(how) {
     clearTimeout(limitT); clearTimeout(watchT); clearInterval(tick); $('bar').style.width = 0;
     if (!cur) return; const id = cur.id; cur = null; gone.add(id);
-    try { player.stopVideo(); } catch { }
+    try { player.stopVideo(); } catch { } tries = 0;
     queue = queue.filter(q => q.id !== id);
     if (how === 'played') post('done', { id });
     if (!queue.some(q => !gone.has(q.id))) { if (BAR) idle(); else $('wrap').classList.remove('on'); }
