@@ -143,7 +143,7 @@
     }
   }
   function mediaEl(src) {
-    if (!src) return '<img class="media fly" src="/alerts-lib/flymoney.webp" alt="">';
+    if (!src) return '<div class="def">💸</div>';
     if (/\.(mp4|webm)$/i.test(src)) return `<video class="media" src="${esc(src)}" autoplay muted loop playsinline></video>`;
     return `<img class="media" src="${esc(src)}">`;
   }

@@ -121,9 +121,6 @@ const poolObjs = () => (ME.settings.alerts.pool || []).map(x => typeof x === 'st
 const poolUrls = () => poolObjs().map(x => x.url);
 const ALERT_LIB = [
   ['money-rain', 'Дождь из денег'], ['champion', 'Чемпион'], ['psycho', 'Психопат'], ['mentalist', 'Ментал'],
-  // гифки KZStream (без звука — звук выбирают отдельно): [файл, название, 1 = картинка]
-  ['cat', 'Кот подмигивает', 1], ['bars', 'Барс и тенге', 1], ['gun', 'Денежная пушка', 1], ['pig', 'Копилка', 1], ['rocket', 'Ракета', 1], ['dance', 'Танцующая монета', 1],
-  ['safe', 'Сейф', 1], ['cheers', 'За донат!', 1], ['count', 'Веер купюр', 1], ['rahmet', 'Рахмет', 1], ['flymoney', 'Летающие деньги', 1],
 ];
 const libUrl = ([id, , img]) => `/alerts-lib/${id}.${img ? 'webp' : 'mp4'}`;
 function alertStyles() {
@@ -523,8 +520,7 @@ function render() {
   if (!pg.kaspi && !sessionStorage.kaspiHint) { sessionStorage.kaspiHint = 1; toast('Укажите номер Kaspi: «Личная страница» → «Карты»'); }
 }
 
-const SFX = ['Короткий кач', 'Плавный вайб', 'Мягкий грув', 'Тяжёлый бас', 'Медленный бит', 'Чёткий ритм',
-  'Монетки', 'Касса', 'Фанфары', '8-бит победа', 'Бас-дроп', 'Домбра', 'Магия', 'Барабанная дробь', 'Новый уровень', 'Клубный хаус', 'Ретро-бонус', 'Гонг'];
+const SFX = ['Короткий кач', 'Плавный вайб', 'Мягкий грув', 'Тяжёлый бас', 'Медленный бит', 'Чёткий ритм'];
 function fillFileSelects() {
   $$('[data-files]').forEach(sel => {
     const types = sel.dataset.files.split(',');

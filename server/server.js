@@ -414,7 +414,7 @@ function finalizeDonation(u, d, opts = {}) {
   let meme = '', memeItem = null;
   // видео-алерты по сумме: подходят те, у кого «от N ₸» ≤ суммы; берём самый «дорогой» уровень, среди равных — случайное
   const pool = (s.alerts.pool || []).filter(x => x && !String(x.url || x).startsWith('/alerts-lib/meme-')).map(x => typeof x === 'string' ? { url: x, min: 0 } : x).slice(0, p.shop ? 30 : 1);
-  const fit = pool.filter(x => d.amount >= (+x.min || 0));
+  const fit = pool.filter(x => d.amount >= (+x.min || 0) && (!String(x.url).startsWith('/alerts-lib/') || fs.existsSync(path.join(__dirname, 'public', String(x.url)))));
   if (!variation && s.alerts.layout === 'meme' && fit.length && d.amount >= (s.alerts.pool_min || 0)) {
     const top = Math.max(...fit.map(x => +x.min || 0)), best = fit.filter(x => (+x.min || 0) === top);
     memeItem = best[crypto.randomInt(best.length)]; meme = memeItem.url;
