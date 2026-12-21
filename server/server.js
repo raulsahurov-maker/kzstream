@@ -803,7 +803,7 @@ app.put('/api/settings', auth, (req, res) => {
     if (a.layout !== undefined) { if (!ALERT_LAYOUTS.includes(a.layout)) errors.push('Неизвестный стиль алерта'); else if (!p.shop && !ALERT_FREE.includes(a.layout)) errors.push('Этот стиль алерта доступен с тарифа Lite'); else A.layout = a.layout; }
     if (Array.isArray(a.pool)) {
       // каждое видео: { url, min } — «от скольки тенге» показывать
-      const okUrl = x => /^\/u\/\d+\//.test(x) || /^\/alerts-lib\/[\w-]+\.mp4$/.test(x) || /^https?:\/\//.test(x);
+      const okUrl = x => /^\/u\/\d+\//.test(x) || /^\/alerts-lib\/[\w-]+\.(mp4|webp)$/.test(x) || /^https?:\/\//.test(x);
       const okSnd = v => /^\/sfx\/s\d+\.mp3$/.test(v) || /^\/u\/\d+\//.test(v) ? v : '';
       const pool = a.pool.map(x => typeof x === 'string' ? { url: x, min: 0 } : { url: clampStr(x && x.url, 300), min: int(x && x.min, 0, 1e7, 0), mute: !!(x && x.mute), sound: okSnd(clampStr(x && x.sound, 300)), dur: int(x && x.dur, 0, 120, 0) })
         .map(x => ({ ...x, url: clampStr(x.url, 300) })).filter(x => okUrl(x.url));

@@ -20,6 +20,8 @@
 
   /* МЕМ: своё видео/гифка, снизу имя и текст */
   .meme{display:flex;flex-direction:column;align-items:center;opacity:0;transform:scale(.8);transition:.5s cubic-bezier(.2,1.35,.4,1)}
+  .meme .mv.cut{box-shadow:none;border-radius:0;height:min(52vh,460px);max-height:none;object-fit:contain;margin-bottom:6px}
+  .media.fly{width:230px;max-width:none;max-height:none;margin:-40px 0 -52px;image-rendering:pixelated;border-radius:0}
   .meme.show{opacity:1;transform:none}.meme.hide{opacity:0;transform:scale(.92);transition:.35s}
   .meme .mv{max-width:min(620px,80vw);max-height:56vh;border-radius:18px;display:block;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.08)}
   .cap{margin-top:14px;text-align:center;max-width:min(760px,90vw);padding:12px 26px 14px;border-radius:18px;background:var(--w-bg);position:relative;box-shadow:0 12px 40px rgba(0,0,0,.45)}
@@ -141,7 +143,7 @@
     }
   }
   function mediaEl(src) {
-    if (!src) return '<div class="def">💸</div>';
+    if (!src) return '<img class="media fly" src="/alerts-lib/flymoney.webp" alt="">';
     if (/\.(mp4|webm)$/i.test(src)) return `<video class="media" src="${esc(src)}" autoplay muted loop playsinline></video>`;
     return `<img class="media" src="${esc(src)}">`;
   }
@@ -267,7 +269,7 @@
       el = stage.firstElementChild; typeIn(el); await new Promise(r => setTimeout(r, 60)); requestAnimationFrame(() => el.classList.add('show'));
       await showFor(S.duration, v?.sound || S.sound || DEF_SOUND); await say();
     } else if (L === 'meme' && mediaSrc) {
-      stage.innerHTML = `<div class="meme">${isVid(mediaSrc) ? `<video class="mv" src="${esc(mediaSrc)}" playsinline preload="auto"></video>` : `<img class="mv" src="${esc(mediaSrc)}">`}<div class="cap">${capHtml(d)}</div></div>`;
+      stage.innerHTML = `<div class="meme">${isVid(mediaSrc) ? `<video class="mv" src="${esc(mediaSrc)}" playsinline preload="auto"></video>` : `<img class="mv ${mediaSrc.startsWith('/alerts-lib/') ? 'cut' : ''}" src="${esc(mediaSrc)}">`}<div class="cap">${capHtml(d)}</div></div>`;
       el = stage.firstElementChild; typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
       const vid = el.querySelector('video');
       if (vid) {

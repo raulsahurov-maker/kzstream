@@ -97,7 +97,7 @@ function voicePicker() {
 const ALERT_STYLES = [
   { id: 'card', name: 'Карточка с фото', desc: 'Своё фото, прозрачность, цвета и шрифт', free: true, pv: `<div style="display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:12px;background:linear-gradient(110deg,rgba(15,59,58,.85),rgba(75,42,122,.85));border:1px solid rgba(255,255,255,.3)"><i style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#5ef2e6,#4b2a7a)"></i><div style="text-align:left;line-height:1.1"><b style="font-size:9px;color:#fff">Аружан <span style="color:#5ef2e6">555 ₸</span></b><br><span style="font-size:8px;color:#fff">Привет!</span></div></div>` },
   { id: 'bills', name: 'Купюры 💵', desc: 'Вылетают 5 купюр и ложатся веером', free: true, pv: `<div style="position:relative;height:74px;width:100%"><i style="position:absolute;left:12%;top:18px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;transform:rotate(-22deg)"></i><i style="position:absolute;left:29%;top:8px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;transform:rotate(-10deg)"></i><i style="position:absolute;left:calc(50% - 31px);top:4px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;display:grid;place-items:center;font:800 11px sans-serif;color:#6a3fb8">₸</i><i style="position:absolute;right:29%;top:8px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;transform:rotate(10deg)"></i><i style="position:absolute;right:12%;top:18px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;transform:rotate(22deg)"></i><b style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:12px">Али А. — 5 000 ₸</b></div>` },
-  { id: 'classic', name: 'Классика KZStream', desc: 'Гифка + карточка с именем', free: true, pv: `<div style="padding:6px 10px;border-radius:8px;border:1.5px solid #ff3b5c;background:#0e0f1a;font:800 9px Montserrat Alternates;color:#fff">Әлихан — <span style="color:#ff7a45">1 000 ₸</span></div>` },
+  { id: 'classic', name: 'Классика KZStream', desc: 'Летающие деньги + карточка с именем', free: true, pv: `<div style="text-align:center"><img src="/alerts-lib/flymoney.webp" alt="" style="width:64px;margin:-10px auto -14px;display:block;image-rendering:pixelated"><div style="padding:6px 10px;border-radius:8px;border:1.5px solid #ff3b5c;background:#0e0f1a;font:800 9px Montserrat Alternates;color:#fff">Али А. — <span style="color:#ff7a45">1 000 ₸</span></div></div>` },
 ];
 // «Сохранить» сверху сохраняет всё на странице алертов: настройки, видео-алерты по сумме и карточку с фото
 function alertsExtra() {
@@ -121,13 +121,17 @@ const poolObjs = () => (ME.settings.alerts.pool || []).map(x => typeof x === 'st
 const poolUrls = () => poolObjs().map(x => x.url);
 const ALERT_LIB = [
   ['money-rain', 'Дождь из денег'], ['champion', 'Чемпион'], ['psycho', 'Психопат'], ['mentalist', 'Ментал'],
+  // гифки KZStream (без звука — звук выбирают отдельно): [файл, название, 1 = картинка]
+  ['cat', 'Кот подмигивает', 1], ['bars', 'Барс и тенге', 1], ['gun', 'Денежная пушка', 1], ['pig', 'Копилка', 1], ['rocket', 'Ракета', 1], ['dance', 'Танцующая монета', 1],
+  ['safe', 'Сейф', 1], ['cheers', 'За донат!', 1], ['count', 'Веер купюр', 1], ['rahmet', 'Рахмет', 1], ['flymoney', 'Летающие деньги', 1],
 ];
+const libUrl = ([id, , img]) => `/alerts-lib/${id}.${img ? 'webp' : 'mp4'}`;
 function alertStyles() {
   const a = ME.settings.alerts, L = a.layout || 'classic', pool = poolUrls();
   const mine = FILES.filter(f => /^(video|image)\//.test(f.mime));
   $('#myAlerts').innerHTML = mine.map(f => `<div class="ma ${pool.includes(f.url) ? 'on' : ''}" data-ma="${f.url}">${f.mime.startsWith('video') ? `<video src="${f.url}#t=0.5" muted preload="metadata"></video>` : `<img src="${f.url}">`}<span class="ck">${pool.includes(f.url) ? '✓' : ''}</span><span class="nmm">${esc(f.name)}</span></div>`).join('') || '<div class="muted" style="font-size:13px;grid-column:1/-1">Загрузите своё видео или гифку — например, мем. При донате оно появится, снизу будет имя донатера и его текст, а голос прочитает сообщение.</div>';
-  $('#libAlerts').innerHTML = ALERT_LIB.map(([id, nm]) => { const url = `/alerts-lib/${id}.mp4`, on = pool.includes(url);
-    return `<div class="ma ${on ? 'on' : ''}" data-ma="${url}"><video src="${url}" poster="/alerts-lib/${id}.jpg" muted loop playsinline preload="none"></video><span class="ck">${on ? '✓' : ''}</span><span class="nmm">${nm}</span></div>`; }).join('');
+  $('#libAlerts').innerHTML = ALERT_LIB.map(l => { const [id, nm, img] = l, url = libUrl(l), on = pool.includes(url);
+    return `<div class="ma ${on ? 'on' : ''}" data-ma="${url}">${img ? `<img class="ct" src="${url}" loading="lazy" alt="">` : `<video src="${url}" poster="/alerts-lib/${id}.jpg" muted loop playsinline preload="none"></video>`}<span class="ck">${on ? '✓' : ''}</span><span class="nmm">${nm}</span></div>`; }).join('');
   acardUi(); alMode();
   $('#asGrid').innerHTML = ALERT_STYLES.map(st => `<div class="as ${L === st.id ? 'on' : ''}" data-as="${st.id}"><div class="ap">${st.pv}</div>${!st.free && !ME.plan.shop ? '<span class="tg">🔒 Lite</span>' : ''}<b>${st.name}</b><span>${st.desc}</span></div>`).join('');
 }
@@ -137,10 +141,10 @@ function sndOpts(cur) {
 }
 function vidAmounts() {
   const P = poolObjs(), byUrl = Object.fromEntries(P.map(x => [x.url, x]));
-  const items = [...ALERT_LIB.map(([id, nm]) => ({ url: `/alerts-lib/${id}.mp4`, poster: `/alerts-lib/${id}.jpg`, nm, lib: true })),
+  const items = [...ALERT_LIB.map(l => ({ url: libUrl(l), poster: l[2] ? '' : `/alerts-lib/${l[0]}.jpg`, img: !!l[2], nm: l[1], lib: true })),
     ...FILES.filter(f => /^(video|image)\//.test(f.mime)).map(f => ({ url: f.url, nm: f.name, img: !f.mime.startsWith('video') }))];
   $('#vaList').innerHTML = items.map(it => { const on = !!byUrl[it.url], min = on ? byUrl[it.url].min || 0 : '';
-    return `<div class="va ${on ? 'on' : ''}" data-va="${esc(it.url)}"><div class="vth">${it.img ? `<img src="${esc(it.url)}">` : `<video src="${esc(it.url)}" ${it.poster ? `poster="${it.poster}"` : ''} muted loop playsinline preload="${it.poster ? 'none' : 'metadata'}"></video>`}</div>
+    return `<div class="va ${on ? 'on' : ''}" data-va="${esc(it.url)}"><div class="vth">${it.img ? `<img ${it.lib ? 'class="ct"' : ''} loading="lazy" src="${esc(it.url)}">` : `<video src="${esc(it.url)}" ${it.poster ? `poster="${it.poster}"` : ''} muted loop playsinline preload="${it.poster ? 'none' : 'metadata'}"></video>`}</div>
       <div class="vnm"><b>${esc(it.nm)}</b><span>${it.lib ? 'Готовый алерт KZStream' : 'Ваш файл'}</span></div>
       <label class="vmin">от <input type="number" min="0" step="100" value="${min}" placeholder="0"> ₸</label>
       <label class="sw2"><input type="checkbox" ${on ? 'checked' : ''}><i></i></label>
@@ -519,7 +523,8 @@ function render() {
   if (!pg.kaspi && !sessionStorage.kaspiHint) { sessionStorage.kaspiHint = 1; toast('Укажите номер Kaspi: «Личная страница» → «Карты»'); }
 }
 
-const SFX = ['Звук доната 1', 'Звук доната 2', 'Звук доната 3', 'Звук доната 4', 'Звук доната 5', 'Звук доната 6'];
+const SFX = ['Короткий кач', 'Плавный вайб', 'Мягкий грув', 'Тяжёлый бас', 'Медленный бит', 'Чёткий ритм',
+  'Монетки', 'Касса', 'Фанфары', '8-бит победа', 'Бас-дроп', 'Домбра', 'Магия', 'Барабанная дробь', 'Новый уровень', 'Клубный хаус', 'Ретро-бонус', 'Гонг'];
 function fillFileSelects() {
   $$('[data-files]').forEach(sel => {
     const types = sel.dataset.files.split(',');
