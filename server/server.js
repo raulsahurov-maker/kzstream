@@ -80,6 +80,7 @@ const MIGRATIONS = [
   ['ALTER TABLE users ADD COLUMN ref_by INTEGER DEFAULT 0', null],
   ['ALTER TABLE donations ADD COLUMN orig_name TEXT DEFAULT \'\'', null],
   ['ALTER TABLE users ADD COLUMN ref_earned INTEGER DEFAULT 0', null],
+  ['ALTER TABLE sessions ADD COLUMN imp_by INTEGER DEFAULT 0', null],
 ];
 for (const [alter, after] of MIGRATIONS) { try { db.exec(alter); if (after) db.exec(after); } catch { /* поле уже есть */ } }
 // обёртка: убираем служебное поле _metadata, которое добавляет libsql
@@ -547,6 +548,7 @@ function auth(req, res, next) {
   const s = sid && q('SELECT * FROM sessions WHERE id=?').get(sid);
   const u = s && sessionAlive(s) && userById(s.user_id);
   if (!u) return res.status(401).json({ error: 'Требуется вход' });
+  req.sess = s;
   if (needsVerify(u)) return res.status(403).json({ error: 'Подтвердите email', verify: true, email: u.email });
   req.user = u; next();
 }
@@ -556,12 +558,13 @@ function authAny(req, res, next) {
   const s = sid && q('SELECT * FROM sessions WHERE id=?').get(sid);
   const u = s && sessionAlive(s) && userById(s.user_id);
   if (!u) return res.status(401).json({ error: 'Требуется вход' });
-  req.user = u; next();
+  req.sess = s; req.user = u; next();
 }
-const SESSION_MS = 60 * 864e5;
-function sessionAlive(s) { if (now() - (s.created_at || 0) < SESSION_MS) return true; q('DELETE FROM sessions WHERE id=?').run(s.id); return false; }
+const SESSION_MS = 60 * 864e5, IMP_MS = 3 * 3600e3; // вход админа в чужой кабинет живёт 3 часа
+function sessionAlive(s) { if (now() - (s.created_at || 0) < (s.imp_by ? IMP_MS : SESSION_MS)) return true; q('DELETE FROM sessions WHERE id=?').run(s.id); return false; }
 const passOk = (p, u) => { try { const a = Buffer.from(hashPass(String(p || ''), u.salt), 'hex'), b = Buffer.from(String(u.pass || ''), 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); } catch { return false; } };
 const SECURE_COOKIE = /^https:/.test(SITE_URL) && process.env.NODE_ENV !== 'development' ? '; Secure' : '';
+const noImp = (req, res, next) => req.sess && req.sess.imp_by ? res.status(403).json({ error: 'В режиме настройки из админки это недоступно — только сам пользователь может это сделать' }) : next();
 function admin(req, res, next) { auth(req, res, () => req.user.is_admin ? next() : res.status(403).json({ error: 'Нет доступа' })); }
 function startSession(res, uid) {
   const sid = rnd(32);
@@ -674,7 +677,7 @@ app.post('/api/logout', (req, res) => {
   const sid = readCookie(req, 'sid'); if (sid) q('DELETE FROM sessions WHERE id=?').run(sid);
   res.setHeader('Set-Cookie', `sid=; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE}; Max-Age=0`); res.json({ ok: true });
 });
-app.post('/api/password', auth, (req, res) => {
+app.post('/api/password', auth, noImp, (req, res) => {
   const u = req.user;
   if (limited('pwd:' + u.id, 10, 900e3)) return res.status(429).json({ error: 'Слишком много попыток, подождите 15 минут' });
   if (!passOk(req.body.old, u)) return res.status(400).json({ error: 'Текущий пароль неверный' });
@@ -693,7 +696,8 @@ app.get('/api/me', auth, (req, res) => {
   const month = q(`SELECT COALESCE(SUM(amount),0) s FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`).get(u.id, periodStart('month')).s;
   const year = q(`SELECT COALESCE(SUM(amount),0) s FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`).get(u.id, periodStart('year')).s;
   const tests = q(`SELECT COUNT(*) c, COALESCE(SUM(amount),0) s FROM donations WHERE user_id=? AND source='test'`).get(u.id);
-  res.json({
+  const imp = req.sess && req.sess.imp_by ? (userById(req.sess.imp_by) || {}).nick || 'админ' : '';
+  res.json({ imp,
     id: u.id, nick: u.nick, email: u.email, is_admin: !!u.is_admin, token: u.token,
     plan: publicPlan(u), plan_raw: u.plan, plan_until: u.plan_until, vip: u.paid_months >= 10, paid_months: u.paid_months,
     freeze_available: effectivePlan(u).freezeDays > 0 && now() - u.freeze_used_at > 30 * 864e5,
@@ -1095,7 +1099,7 @@ app.get('/api/stats/public', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60').json(PUB_STATS);
 });
 // чек оплаты: фото/скрин из галереи или PDF — хранится в базе, видит только админ
-app.post('/api/pay/receipt', auth, express.raw({ type: '*/*', limit: '12mb' }), (req, res) => {
+app.post('/api/pay/receipt', auth, noImp, express.raw({ type: '*/*', limit: '12mb' }), (req, res) => {
   const u = req.user, mime = String(req.headers['content-type'] || '').split(';')[0];
   if (!/^(image\/(gif|png|jpeg|webp|heic|heif)|application\/pdf)$/.test(mime)) return res.status(400).json({ error: 'Чек: фото, скриншот или PDF' });
   const size = req.body?.length || 0; if (!size) return res.status(400).json({ error: 'Пустой файл' });
@@ -1113,7 +1117,7 @@ const cleanReceipt = (v, uid) => {
   if (new RegExp('^/pf/' + uid + '/receipt-[\\w-]+\\.(jpg|png|gif|webp|heic|heif|pdf)$').test(v)) return v;
   return /^https?:\/\/\S+$/i.test(v) ? v : '';
 };
-app.post('/api/pay', auth, (req, res) => {
+app.post('/api/pay', auth, noImp, (req, res) => {
   const pending = q(`SELECT id FROM payments WHERE user_id=? AND status='pending'`).get(req.user.id);
   if (pending) return res.status(409).json({ error: 'У вас уже есть заявка на проверке' });
   if (req.body.kind === 'balance') { // пополнение баланса
@@ -1130,7 +1134,7 @@ app.post('/api/pay', auth, (req, res) => {
   res.json({ ok: true });
 });
 // оплата тарифа с баланса — сразу, без проверки
-app.post('/api/pay/balance', auth, (req, res) => {
+app.post('/api/pay/balance', auth, noImp, (req, res) => {
   const u = req.user, plan = PLANS[req.body.plan], months = int(req.body.months, 1, 12, 1);
   if (!plan || plan.id === 'free') return res.status(400).json({ error: 'Выберите тариф' });
   const pr = planPrice(u, plan, months);
@@ -1199,6 +1203,33 @@ app.post('/api/admin/payments/:id', admin, (req, res) => {
   res.json({ ok: true });
 });
 // админ: выдать пользователю новый пароль (старый узнать нельзя — хранится только хеш)
+// ===== Админ настраивает кабинет пользователя («⚙ Настроить» в админке) =====
+// Админ получает отдельную сессию пользователя (на 3 часа), его собственная сессия сохраняется в куке asid —
+// «Вернуться в админку» возвращает её. В таком режиме нельзя менять пароль и проводить оплаты от имени пользователя.
+app.post('/api/admin/users/:id/impersonate', admin, (req, res) => {
+  const u = userById(+req.params.id); if (!u) return res.status(404).json({ error: 'Пользователь не найден' });
+  if (u.id === req.user.id) return res.status(400).json({ error: 'Это ваш аккаунт' });
+  const sid = rnd(32), mine = readCookie(req, 'sid');
+  q('INSERT INTO sessions(id,user_id,created_at,imp_by) VALUES(?,?,?,?)').run(sid, u.id, now(), req.user.id);
+  console.log(`ADMIN ${req.user.nick} открыл кабинет ${u.nick} (#${u.id})`);
+  res.setHeader('Set-Cookie', [
+    `sid=${sid}; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE}; Max-Age=${3 * 3600}`,
+    `asid=${mine}; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE}; Max-Age=${3 * 3600}`,
+  ]);
+  res.json({ ok: true, nick: u.nick });
+});
+app.post('/api/admin/return', (req, res) => {
+  const sid = readCookie(req, 'sid'), asid = readCookie(req, 'asid');
+  const cur = sid && q('SELECT * FROM sessions WHERE id=?').get(sid), adm = asid && q('SELECT * FROM sessions WHERE id=?').get(asid);
+  const au = adm && sessionAlive(adm) && userById(adm.user_id);
+  if (cur && cur.imp_by) q('DELETE FROM sessions WHERE id=?').run(cur.id);
+  if (!au || !au.is_admin || (cur && cur.imp_by && cur.imp_by !== au.id)) {
+    res.setHeader('Set-Cookie', [`sid=; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE}; Max-Age=0`, `asid=; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE}; Max-Age=0`]);
+    return res.json({ ok: true, relogin: true });
+  }
+  res.setHeader('Set-Cookie', [`sid=${asid}; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE}; Max-Age=${60 * 60 * 24 * 60}`, `asid=; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE}; Max-Age=0`]);
+  res.json({ ok: true });
+});
 app.post('/api/admin/users/:id/password', admin, (req, res) => {
   const u = userById(+req.params.id); if (!u) return res.status(404).json({ error: 'Пользователь не найден' });
   const pw = String(req.body.password || '').trim() || Array.from(crypto.randomBytes(8), b => 'abcdefghkmnpqrstuvwxyz23456789'[b % 30]).join('');

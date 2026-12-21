@@ -436,6 +436,13 @@ addEventListener('hashchange', route);
 // ---------- загрузка профиля ----------
 async function load() {
   ME = await api('/api/me'); window.KZME = ME;
+  // режим «админ настраивает кабинет пользователя»
+  if (ME.imp && !document.getElementById('impBar')) {
+    const b = document.createElement('div'); b.id = 'impBar';
+    b.innerHTML = `🛡️ Вы настраиваете кабинет <b>@${esc(ME.nick)}</b> как админ — все изменения сохраняются у этого пользователя <button type="button" id="impBack">← Вернуться в админку</button>`;
+    document.body.prepend(b); document.body.classList.add('imp');
+    $('#impBack').onclick = async () => { try { const r = await api('/api/admin/return', { method: 'POST', body: {} }); location.href = r.relogin ? '/#login' : '/admin'; } catch (e) { location.href = '/admin'; } };
+  }
   FILES = await api('/api/files');
   render();
 }
