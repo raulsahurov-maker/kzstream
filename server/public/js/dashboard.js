@@ -691,6 +691,11 @@ if (document.getElementById('muteAll')) $('#muteAll').onclick = async () => {
 let CAPBG = 'none';
 function capBgUi() { document.querySelectorAll('#a_capbg [data-cb]').forEach(b => b.classList.toggle('on', b.dataset.cb === CAPBG)); }
 if (document.getElementById('a_capbg')) $('#a_capbg').onclick = e => { const b = e.target.closest('[data-cb]'); if (!b) return; CAPBG = b.dataset.cb; capBgUi(); saveAlerts({ cap_bg: CAPBG }, 'Фон подписи: ' + b.textContent.trim() + ' ✓'); };
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-treset]'); if (!b) return;
+  const nm = b.textContent.trim(); if (!confirm(`Сбросить «${nm}»? ТОП начнётся с нуля, сами донаты не удаляются.`)) return;
+  try { await api('/api/top/reset', { method: 'POST', body: { period: b.dataset.treset } }); toast(`${nm} сброшен ✓`); } catch (er) { toast(er.message, true); }
+});
 let VA_AU = null;
 $('#vaList').addEventListener('click', e => {
   const m = e.target.closest('.vmute'); if (m) { m.classList.toggle('off'); m.textContent = m.classList.contains('off') ? '🔇 Звук видео выкл' : '🔊 Звук видео вкл'; const r = m.closest('.va'); r.querySelector('[type=checkbox]').checked = true; r.classList.add('on');

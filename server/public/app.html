@@ -319,6 +319,7 @@ aside{display:flex;flex-direction:column}
 #impBar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 16px;background:linear-gradient(90deg,#7c3aed,#ff4d5e);color:#fff;font-size:14px;font-weight:600;text-align:center}#impBar button{border:0;border-radius:9px;padding:6px 12px;background:#fff;color:#1a1020;font:700 13px Onest,system-ui,sans-serif;cursor:pointer}
 #muteAll.on{background:#ff4d5e;color:#fff;border-color:#ff4d5e}
 .cbg{display:flex;flex-wrap:wrap;gap:6px}.cbg button{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border-radius:10px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#d6d9ea;font:600 13px Onest,system-ui,sans-serif;cursor:pointer}.cbg button i{width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,.3)}.cbg button.on{border-color:#ff4d5e;background:rgba(255,77,94,.14);color:#fff}
+.treset{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 0 18px}.treset span{font-size:13px;color:#9aa0b8;font-weight:700}
 .va-add{display:flex;gap:8px;flex-wrap:wrap}.va-add .btn{white-space:nowrap}
 .mx{display:flex;flex-direction:column;gap:16px}
 .mx-hero{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;background:linear-gradient(120deg,rgba(255,77,94,.14),rgba(255,122,69,.06) 60%,rgba(255,255,255,.03));border:1px solid rgba(255,120,120,.22);backdrop-filter:blur(18px)}
@@ -683,7 +684,7 @@ aside{display:flex;flex-direction:column}
       </div>
       <div class="card topcfg" style="grid-column:1/-1" data-wsec="top">
         <div class="vtut"><div class="vtut-h"><span class="vtut-ic">▶</span><div><b>Видеоинструкция: ТОП донатеров</b><div class="muted" style="font-size:13px">Как настроить и поставить в TikTok LIVE Studio · 1 мин</div></div></div><video controls preload="none" playsinline poster="/video/w_top.jpg" src="/video/w_top.mp4"></video></div>
-        <h3>ТОП донатеров <span class="wb free">Бесплатно</span></h3><p class="hint">Три отдельных ТОПа — у каждого своя ссылка. Добавьте нужные в OBS («Браузер») или TikTok LIVE Studio («Ссылка»). Дизайн ниже общий для всех трёх.</p><div class="tlinks" id="topLinks"></div>
+        <h3>ТОП донатеров <span class="wb free">Бесплатно</span></h3><p class="hint">Три отдельных ТОПа — у каждого своя ссылка. Добавьте нужные в OBS («Браузер») или TikTok LIVE Studio («Ссылка»). Дизайн ниже общий для всех трёх.</p><div class="tlinks" id="topLinks"></div><div class="treset"><span>Сбросить:</span><button type="button" class="btn btn-ghost btn-sm" data-treset="day">ТОП дня</button><button type="button" class="btn btn-ghost btn-sm" data-treset="month">ТОП месяца</button><button type="button" class="btn btn-ghost btn-sm" data-treset="all">ТОП за всё время</button></div>
         <div class="top-grid">
           <div>
             <div class="top-prev"><iframe id="topFrame" title="Превью ТОПа"></iframe></div>

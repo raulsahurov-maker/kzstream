@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private LinearLayout root;
     private TextView todaySum, todayCount, log, planText;
-    private LinearLayout checks, lastList;
+    private LinearLayout checks, lastList, updateBox;
     private final Runnable refresher = new Runnable() {
         @Override public void run() { refreshMain(); ui.postDelayed(this, 15000); }
     };
@@ -170,6 +170,10 @@ public class MainActivity extends Activity {
         hv.addView(planText);
         head.addView(hv);
         root.addView(head);
+        updateBox = new LinearLayout(this);
+        updateBox.setOrientation(LinearLayout.VERTICAL);
+        root.addView(updateBox);
+        checkUpdate();
 
         LinearLayout st = card();
         st.addView(text("Статус", 16, Color.WHITE, true));
@@ -194,6 +198,19 @@ public class MainActivity extends Activity {
         lastList.addView(text("Загрузка…", 13, MUTED, false));
         last.addView(lastList);
         root.addView(last);
+
+        // ===== Управление эфиром =====
+        LinearLayout live = card();
+        live.addView(text("Управление эфиром", 16, Color.WHITE, true));
+        live.addView(text("Срабатывает сразу в OBS и TikTok LIVE Studio", 12, MUTED, false));
+        live.addView(button("⏭  Пропустить донат (алерт)", true, v -> skip("alert", "Алерт пропущен")));
+        live.addView(button("🎵  Пропустить музыку / видео", true, v -> skip("media", null)));
+        live.addView(text("Сбросить ТОП донатеров", 14, Color.WHITE, true));
+        live.addView(text("Донаты не удаляются — ТОП просто начнётся заново", 12, MUTED, false));
+        live.addView(button("🏆  Сбросить ТОП дня", false, v -> resetTop("day", "ТОП дня")));
+        live.addView(button("🏆  Сбросить ТОП месяца", false, v -> resetTop("month", "ТОП месяца")));
+        live.addView(button("🏆  Сбросить ТОП за всё время", false, v -> resetTop("all", "ТОП за всё время")));
+        root.addView(live);
 
         LinearLayout act = card();
         act.addView(text("Действия", 16, Color.WHITE, true));
@@ -263,6 +280,50 @@ public class MainActivity extends Activity {
                 if (!msg.isEmpty()) row.addView(text(msg, 13, MUTED, false));
                 lastList.addView(row);
             }
+        }));
+    }
+
+    private void skip(String what, String okMsg) {
+        String token = Sender.prefs(this).getString("token", "");
+        if (token.isEmpty()) return;
+        try {
+            JSONObject b = new JSONObject();
+            b.put("what", what);
+            Sender.request("POST", Sender.server(this) + "/api/app/" + token + "/skip", b, (code, j) -> ui.post(() -> {
+                if (code != 200) { toast(j.optString("error", "Не получилось, проверьте интернет")); return; }
+                if ("media".equals(what)) toast(j.optBoolean("skipped") ? "Видео пропущено — включается следующее" : "Очередь музыки пустая");
+                else toast(okMsg);
+            }));
+        } catch (Exception ignored) { }
+    }
+
+    private void resetTop(String period, String name) {
+        new android.app.AlertDialog.Builder(this).setTitle("Сбросить " + name + "?")
+                .setMessage("ТОП начнётся с нуля. Сами донаты не удаляются.")
+                .setPositiveButton("Сбросить", (d, w) -> {
+                    String token = Sender.prefs(this).getString("token", "");
+                    try {
+                        JSONObject b = new JSONObject();
+                        b.put("period", period);
+                        Sender.request("POST", Sender.server(this) + "/api/app/" + token + "/top-reset", b, (code, j) -> ui.post(() ->
+                                toast(code == 200 ? name + " сброшен ✓" : j.optString("error", "Не получилось, проверьте интернет"))));
+                    } catch (Exception ignored) { }
+                }).setNegativeButton("Отмена", null).show();
+    }
+
+    private void checkUpdate() {
+        Sender.request("GET", Sender.server(this) + "/api/app/version", null, (code, j) -> ui.post(() -> {
+            if (code != 200 || updateBox == null) return;
+            int mine = 0;
+            try { mine = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception ignored) { }
+            if (j.optInt("android", 0) <= mine) return;
+            final String url = j.optString("android_url", Sender.server(this) + "/update/KZStream.apk");
+            LinearLayout c = card();
+            c.addView(text("Доступно обновление приложения", 15, Color.WHITE, true));
+            c.addView(text("Если установка не начнётся — сначала удалите старое приложение, потом установите новое и войдите снова", 12, MUTED, false));
+            c.addView(button("⬇  Скачать обновление", true, v -> open(url)));
+            updateBox.removeAllViews();
+            updateBox.addView(c);
         }));
     }
 

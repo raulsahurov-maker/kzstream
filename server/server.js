@@ -320,9 +320,11 @@ function periodStart(period) {
   if (period === 'year') return new Date(d.getFullYear(), 0, 1).getTime();
   return 0;
 }
+// «Сбросить ТОП»: донаты не удаляются, ТОП просто считается с момента сброса (s.top_reset[period])
+const topFrom = (s, period) => Math.max(periodStart(period), +((s.top_reset || {})[period === 'week' || period === 'year' ? 'all' : period] || 0));
 function topList(u, s) {
   return q(`SELECT name, SUM(amount) total, COUNT(*) cnt FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?
-    GROUP BY lower(name) ORDER BY total DESC LIMIT ?`).all(u.id, periodStart(s.top.period), int(s.top.count, 1, 20, 5));
+    GROUP BY lower(name) ORDER BY total DESC LIMIT ?`).all(u.id, topFrom(s, s.top.period), int(s.top.count, 1, 20, 5));
 }
 // три отдельных ТОПа: за день, за месяц, за всё время (свои ссылки ...&p=day|month|all)
 function topsAll(u, s) { return Object.fromEntries(['day', 'month', 'all'].map(k => [k, topList(u, { ...s, top: { ...s.top, period: k } })])); }
@@ -1296,6 +1298,23 @@ app.post('/api/app/:token/skip', (req, res) => {
   }
   emit(u.id, 'skip', { all: what === 'alert' }); res.json({ ok: true });
 });
+function topReset(u, period) {
+  const s = getSettings(u); s.top_reset = s.top_reset || {};
+  const P = period === 'all_periods' ? ['day', 'month', 'all'] : [period];
+  for (const k of P) s.top_reset[k] = now();
+  saveSettings(u, s); pushStats(u);
+}
+const TOP_P = ['day', 'month', 'all', 'all_periods'];
+// сброс ТОПа из приложения (Android / Windows)
+app.post('/api/app/:token/top-reset', (req, res) => {
+  const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Сессия устарела' });
+  if (!TOP_P.includes(req.body?.period)) return res.status(400).json({ error: 'Неизвестный ТОП' });
+  topReset(u, req.body.period); res.json({ ok: true });
+});
+app.post('/api/top/reset', auth, (req, res) => {
+  if (!TOP_P.includes(req.body?.period)) return res.status(400).json({ error: 'Неизвестный ТОП' });
+  topReset(req.user, req.body.period); res.json({ ok: true });
+});
 // диагностика iPhone-Bluetooth из программы для Windows: последние шаги подключения у каждого стримера (видно в админке)
 const DIAG = new Map();
 // программа для Windows шлёт «я работаю» каждые 15 сек; нет сигнала 50 сек — значит закрыта
@@ -1410,7 +1429,8 @@ app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.
 
 // версия программы для Windows — по ней программа предлагает обновиться
 const WIN_APP_VERSION = '2.3.8';
-app.get('/api/app/version', (req, res) => res.json({ windows: WIN_APP_VERSION, url: `${baseUrl(req)}/update/KZStream-Setup.exe`, setup: `${baseUrl(req)}/update/KZStream-Setup.exe`,
+const ANDROID_APP_VERSION = 2; // versionCode в android/app/build.gradle
+app.get('/api/app/version', (req, res) => res.json({ android: ANDROID_APP_VERSION, android_url: `${baseUrl(req)}/update/KZStream.apk`, windows: WIN_APP_VERSION, url: `${baseUrl(req)}/update/KZStream-Setup.exe`, setup: `${baseUrl(req)}/update/KZStream-Setup.exe`,
   notes: 'Окно «iPhone по Bluetooth» теперь прокручивается и помещается на любом экране' }));
 
 // --- приём уведомлений от приложений (Android / Windows / iPhone) ---
