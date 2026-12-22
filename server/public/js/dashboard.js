@@ -29,7 +29,7 @@ const FONT_CSS = { manrope: 'Onest', montserrat: 'Montserrat', unbounded: 'Monts
 let TOPSEL = { style: 'classic', font: 'manrope' };
 function topPickers() {
   const locked = !ME.plan.shop;
-  $('#t_styles').innerHTML = TOP_DESIGNS.map(d => `<div class="dz ${TOPSEL.style === d.id ? 'on' : ''} ${locked && !TOP_FREE_D.includes(d.id) ? 'locked' : ''}" data-s="${d.id}"><div class="pv pvimg"><img src="/img/top/pv/${d.id}.webp?v=3" alt="" loading="lazy"></div><div class="nm">${d.name} ${TOP_FREE_D.includes(d.id) ? '<i class="tfree">Бесплатно</i>' : '<i class="tlite">Lite</i>'}</div><div class="ds">${d.desc}</div></div>`).join('');
+  $('#t_styles').innerHTML = TOP_DESIGNS.map(d => `<div class="dz ${TOPSEL.style === d.id ? 'on' : ''} ${locked && !TOP_FREE_D.includes(d.id) ? 'locked' : ''}" data-s="${d.id}"><div class="pv pvimg"><img src="/img/top/pv/${d.id}.webp?v=4" alt="" loading="lazy"></div><div class="nm">${d.name} ${TOP_FREE_D.includes(d.id) ? '<i class="tfree">Бесплатно</i>' : '<i class="tlite">Lite</i>'}</div><div class="ds">${d.desc}</div></div>`).join('');
   $('#t_fonts').innerHTML = TOP_FONTS.map(([id, nm]) => `<button type="button" class="${TOPSEL.font === id ? 'on' : ''}" data-f="${id}" style="font-family:${FONT_CSS[id]},sans-serif">${nm}${locked && id !== 'manrope' ? ' 🔒' : ''}</button>`).join('');
   $('#t_br_field').style.display = TOPSEL.style === 'brasil' ? '' : 'none';
   $('#t_theme_field').style.display = TOPSEL.style === 'classic' ? '' : 'none';
@@ -498,7 +498,7 @@ function render() {
   val('t_period', s.top.period); val('t_count', s.top.count); val('t_theme', s.top.theme);
   adUi('t_ad', s.top.ad); adUi('g_ad', s.goal.ad);
   val('t_title', s.top.title); val('t_size', s.top.size); val('t_radius', s.top.radius); val('t_opacity', s.top.opacity);
-  val('t_ic', s.top.ic || ''); val('t_ft', s.top.ft || ''); val('t_bg', s.top.bg || ''); val('t_bgall', !!s.top.bgall); TROW.row = s.top.row || ''; TROW.tx = s.top.rowtx || ''; topCustUi();
+  val('t_lb', s.top.lb || ''); val('t_ft', s.top.ft || ''); val('t_bg', s.top.bg || ''); val('t_bgall', !!s.top.bgall); TROW.row = s.top.row || ''; TROW.tx = s.top.rowtx || ''; topCustUi();
   TOPSEL = { style: s.top.style || 'classic', font: s.top.font || 'manrope' }; window.__topPrev = TOPSEL.style; topPickers();
   if (document.getElementById('topLinks')) $('#topLinks').innerHTML = [['day', '🏆 ТОП за день', 'обнуляется каждый день в 00:00'], ['month', '🏆 ТОП за месяц', 'с 1-го числа месяца'], ['all', '🏆 ТОП за всё время', 'никогда не обнуляется']].map(([k, nm, ds]) => `<div class="tl"><div class="tl-h"><b>${nm}</b><span>${ds}</span></div><div class="copy-row"><input readonly id="w_top_${k}" value="${ME.urls.widgets['top_' + k]}"><button class="btn btn-primary btn-sm" data-copy="w_top_${k}">Копировать</button><a class="btn btn-ghost btn-sm" href="${ME.urls.widgets['top_' + k]}" target="_blank">↗</a></div></div>`).join('');
   if (!$('#topFrame').src) { $('#topFrame').onload = () => setTimeout(postTop, 400); $('#topFrame').src = ME.urls.widgets.top + '&demo'; } else postTop();
@@ -572,7 +572,7 @@ const collectors = {
     variations: readList('#varList'), ...alertsExtra() } }),
   censor: () => ({ censor: { words: val('c_words'), strip_links: val('c_strip_links') } }),
   nicks: () => ({ nicks: Object.fromEntries(readList('#nicksList').map(r => [r.k, r.v])) }),
-  top: () => ({ top: { period: val('t_period'), count: val('t_count'), theme: val('t_theme'), style: TOPSEL.style, font: TOPSEL.font, title: val('t_title'), size: val('t_size'), radius: +val('t_radius'), opacity: +val('t_opacity'), bg: val('t_bg'), ic: val('t_ic'), ft: val('t_ft'), bgall: val('t_bgall'), row: TROW.row, rowtx: TROW.tx, ...(ME.plan.shop ? { ad: val('t_ad') } : {}) } }),
+  top: () => ({ top: { period: val('t_period'), count: val('t_count'), theme: val('t_theme'), style: TOPSEL.style, font: TOPSEL.font, title: val('t_title'), size: val('t_size'), radius: +val('t_radius'), opacity: +val('t_opacity'), bg: val('t_bg'), lb: val('t_lb'), ft: val('t_ft'), bgall: val('t_bgall'), row: TROW.row, rowtx: TROW.tx, ...(ME.plan.shop ? { ad: val('t_ad') } : {}) } }),
   goal: () => {
     const t = +val('g_target');
     if (!t || t < 1 || t > 2000000) throw new Error('Цель сбора — от 1 до 2 000 000 ₸');
@@ -746,12 +746,11 @@ $('#shareNative').onclick = async () => { const url = ME.urls.page;
 $('#shareQrDl').onclick = () => { const a = document.createElement('a'); a.download = `KZStream-QR-${ME.nick}.png`; a.href = $('#shareQr').toDataURL('image/png'); a.click(); };
 document.addEventListener('change', async e => {
   const inp = e.target.closest('[data-up]'); if (!inp || !inp.files[0]) return;
-  let f = inp.files[0]; inp.value = '';
+  const f = inp.files[0]; inp.value = '';
   if (!/^image\//.test(f.type)) return toast('Нужна картинка: JPG, PNG, GIF или WEBP', true);
   if (f.size > 8 * 1048576) return toast('Картинка больше 8 МБ', true);
   try {
     toast('Загружаем…');
-    if (inp.dataset.up === 't_ic') f = await cutWhite(f);
     const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': f.type, 'X-Filename': encodeURIComponent(f.name) }, body: f }).then(r => r.json());
     if (r.error) throw new Error(r.error);
     FILES = await api('/api/files'); fillFileSelects();
@@ -1057,34 +1056,13 @@ document.addEventListener('input', e => { if (e.target.id !== 'm_min') return; c
 // ---------- ТОП: своё фото фона и цвета строк ----------
 var TROW = { row: '', tx: '' };
 const ROW_COLORS = ['#c0142a', '#ff3b5c', '#ff7a1a', '#ffb800', '#2bd67b', '#00b3a4', '#2f8cff', '#7c5cff', '#c13cff', '#ff4fa3', '#1b1d26', '#ffffff'];
-// значок у заголовка: белый фон вокруг рисунка делаем прозрачным (заливка от краёв, белое внутри рисунка остаётся)
-async function cutWhite(f) {
-  if (/gif/.test(f.type)) return f;
-  try {
-    const im = await createImageBitmap(f), k = Math.min(1, 400 / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
-    const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h);
-    const D = x.getImageData(0, 0, w, h), d = D.data, min = i => Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]), white = i => d[i * 4 + 3] > 250 && min(i) > 238;
-    if (![0, w - 1, (h - 1) * w, h * w - 1].every(white)) return f;
-    const seen = new Uint8Array(w * h), st = [];
-    const push = i => { if (!seen[i] && d[i * 4 + 3] && min(i) > 60) { seen[i] = 1; st.push(i); } };
-    for (let i = 0; i < w; i++) { push(i); push((h - 1) * w + i); } for (let j = 0; j < h; j++) { push(j * w); push(j * w + w - 1); }
-    while (st.length) {
-      const i = st.pop(), m = min(i), px = i % w, solid = m > 238;
-      if (solid) { if (px) push(i - 1); if (px < w - 1) push(i + 1); if (i >= w) push(i - w); if (i < w * (h - 1)) push(i + w); d[i * 4 + 3] = 0; }
-      else if (Math.max(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) - m < 24) { d[i * 4 + 3] = 255 - m; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 0; } // сглаженный край
-    }
-    x.putImageData(D, 0, 0);
-    const b = await new Promise(r => c.toBlob(r, 'image/png'));
-    return b ? new File([b], f.name.replace(/\.\w+$/, '') + '.png', { type: 'image/png' }) : f;
-  } catch { return f; }
-}
 const TX_COLORS = ['#ffffff', '#111111', '#ffd23f', '#25f4ee'];
 function topCustUi() {
   const q = s => document.querySelector(s); if (!q('#t_rows')) return;
   q('#t_rows').innerHTML = '<button type="button" class="def ' + (!TROW.row ? 'on' : '') + '" data-rc="">Как в дизайне</button>' + ROW_COLORS.map(c => `<button type="button" data-rc="${c}" class="${TROW.row === c ? 'on' : ''}" style="background:${c}"></button>`).join('');
   q('#t_txs').innerHTML = '<button type="button" class="def ' + (!TROW.tx ? 'on' : '') + '" data-tc="">Авто</button>' + TX_COLORS.map(c => `<button type="button" data-tc="${c}" class="${TROW.tx === c ? 'on' : ''}" style="background:${c}"></button>`).join('');
   if (TROW.row) q('#t_row').value = TROW.row;
-  for (const [i, p] of [['#t_ic', '#ticPrev'], ['#t_ft', '#tftPrev']]) { const u = q(i).value, x = q(p); x.style.background = u ? `#ffcc00 center/${i === '#t_ic' ? 'contain' : 'cover'} no-repeat url("${u}")` : ''; x.querySelector('span').style.display = u ? 'none' : ''; }
+  for (const [i, p] of [['#t_lb', '#tlbPrev'], ['#t_ft', '#tftPrev']]) { const u = q(i).value, x = q(p); x.style.background = u ? `center/cover no-repeat url("${u}")` : ''; x.querySelector('span').style.display = u ? 'none' : ''; }
   const b = q('#t_bg').value, pv = q('#tbgPrev');
   pv.style.background = b ? `center/cover no-repeat url("${b}")` : ''; pv.querySelector('span').style.display = b ? 'none' : '';
 }

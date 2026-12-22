@@ -216,7 +216,7 @@ function defaults(nick) {
     censor: { words: '', strip_links: true },
     nicks: {},
     goal: { title: 'Цель сбора', target: 100000, base: 0, start_at: Date.now(), theme: 'default', style: 'classic', bg: '' },
-    top: { period: 'month', count: 5, theme: 'default', style: 'classic', font: 'manrope', title: '', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '', ic: '', ft: '' },
+    top: { period: 'month', count: 5, theme: 'default', style: 'classic', font: 'manrope', title: '', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '', lb: '', ft: '' },
     roulette: { enabled: true, min: 500, style: 'wheel',
       tasks: ['Спеть песню', 'Катка без прицела', '10 отжиманий', 'Говорить с акцентом', 'Ответить на 3 вопроса', 'Танец 15 сек'] },
     media: { enabled: true, min: 100, max_sec: 180, volume: 0.6 },
@@ -862,8 +862,8 @@ app.put('/api/settings', auth, (req, res) => {
     if (b.top.opacity !== undefined) s.top.opacity = Math.min(1, Math.max(0.3, +b.top.opacity || 0.9));
     // свой фон (фото) и цвет строк
     if (b.top.bg !== undefined) { const v = clampStr(b.top.bg, 500); s.top.bg = /^(https?:\/\/|\/u\/)/.test(v) ? v : ''; }
-    // значок у заголовка и картинка снизу (дизайн «Brasil»)
-    for (const k of ['ic', 'ft']) if (b.top[k] !== undefined) { const v = clampStr(b.top[k], 500); s.top[k] = /^(https?:\/\/|\/u\/)/.test(v) ? v : ''; }
+    // фон за донатерами и картинка снизу (дизайн «Brasil»)
+    for (const k of ['lb', 'ft']) if (b.top[k] !== undefined) { const v = clampStr(b.top[k], 500); s.top[k] = /^(https?:\/\/|\/u\/)/.test(v) ? v : ''; }
     if (b.top.bgall !== undefined) s.top.bgall = !!b.top.bgall;
     if (b.top.row !== undefined) s.top.row = /^#[0-9a-f]{6}$/i.test(b.top.row) ? b.top.row : '';
     if (b.top.rowtx !== undefined) s.top.rowtx = /^#[0-9a-f]{6}$/i.test(b.top.rowtx) ? b.top.rowtx : '';
