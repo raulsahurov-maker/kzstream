@@ -31,7 +31,7 @@ function topPickers() {
   const locked = !ME.plan.shop;
   $('#t_styles').innerHTML = TOP_DESIGNS.map(d => `<div class="dz ${TOPSEL.style === d.id ? 'on' : ''} ${locked && !TOP_FREE_D.includes(d.id) ? 'locked' : ''}" data-s="${d.id}"><div class="pv pvimg"><img src="/img/top/pv/${d.id}.webp?v=3" alt="" loading="lazy"></div><div class="nm">${d.name} ${TOP_FREE_D.includes(d.id) ? '<i class="tfree">Бесплатно</i>' : '<i class="tlite">Lite</i>'}</div><div class="ds">${d.desc}</div></div>`).join('');
   $('#t_fonts').innerHTML = TOP_FONTS.map(([id, nm]) => `<button type="button" class="${TOPSEL.font === id ? 'on' : ''}" data-f="${id}" style="font-family:${FONT_CSS[id]},sans-serif">${nm}${locked && id !== 'manrope' ? ' 🔒' : ''}</button>`).join('');
-  $('#t_ft_box').style.display = TOPSEL.style === 'brasil' ? '' : 'none';
+  $('#t_br_field').style.display = TOPSEL.style === 'brasil' ? '' : 'none';
   $('#t_theme_field').style.display = TOPSEL.style === 'classic' ? '' : 'none';
 }
 window.postTop = postTop;
