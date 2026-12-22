@@ -318,6 +318,7 @@ aside{display:flex;flex-direction:column}
 .tlinks{display:flex;flex-direction:column;gap:8px;margin:4px 0 18px}.tl{display:grid;grid-template-columns:210px 1fr;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}.tl-h{display:flex;flex-direction:column}@media(max-width:800px){.tl{grid-template-columns:1fr}}.tl-h b{font-size:14.5px}.tl-h span{font-size:12px;color:#8a8fa8}.tl .copy-row{display:flex;gap:6px}.tl .copy-row input{flex:1;min-width:0;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
 #impBar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 16px;background:linear-gradient(90deg,#7c3aed,#ff4d5e);color:#fff;font-size:14px;font-weight:600;text-align:center}#impBar button{border:0;border-radius:9px;padding:6px 12px;background:#fff;color:#1a1020;font:700 13px Onest,system-ui,sans-serif;cursor:pointer}
 #muteAll.on{background:#ff4d5e;color:#fff;border-color:#ff4d5e}
+.cbg{display:flex;flex-wrap:wrap;gap:6px}.cbg button{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border-radius:10px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#d6d9ea;font:600 13px Onest,system-ui,sans-serif;cursor:pointer}.cbg button i{width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,.3)}.cbg button.on{border-color:#ff4d5e;background:rgba(255,77,94,.14);color:#fff}
 .va-add{display:flex;gap:8px;flex-wrap:wrap}.va-add .btn{white-space:nowrap}
 .mx{display:flex;flex-direction:column;gap:16px}
 .mx-hero{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;background:linear-gradient(120deg,rgba(255,77,94,.14),rgba(255,122,69,.06) 60%,rgba(255,255,255,.03));border:1px solid rgba(255,120,120,.22);backdrop-filter:blur(18px)}
@@ -621,6 +622,19 @@ aside{display:flex;flex-direction:column}
           <div class="field"><label>Мин. сумма для алерта</label><input type="number" id="a_min_alert" min="0"></div>
           <div class="field"><label>Тема оформления <span class="lock" data-need="shop">Lite</span></label><select id="a_theme" data-themes></select></div>
         </div>
+        <div class="field"><label>Фон под именем и сообщением</label><div class="cbg" id="a_capbg">
+          <button type="button" data-cb="none" title="Прозрачный — только текст"><i style="background:repeating-conic-gradient(#666 0 25%,#333 0 50%) 0 0/10px 10px"></i>Прозрачный</button>
+          <button type="button" data-cb="theme"><i style="background:linear-gradient(120deg,#ff3b5c,#ff7a45)"></i>Как тема</button>
+          <button type="button" data-cb="dark"><i style="background:#16141f"></i>Тёмный</button>
+          <button type="button" data-cb="black"><i style="background:#000"></i>Чёрный</button>
+          <button type="button" data-cb="red"><i style="background:#96102a"></i>Красный</button>
+          <button type="button" data-cb="blue"><i style="background:#14328c"></i>Синий</button>
+          <button type="button" data-cb="purple"><i style="background:#46198c"></i>Фиолетовый</button>
+          <button type="button" data-cb="green"><i style="background:#0a5f3c"></i>Зелёный</button>
+          <button type="button" data-cb="gold"><i style="background:#6e4e0a"></i>Золотой</button>
+          <button type="button" data-cb="pink"><i style="background:#8c145a"></i>Розовый</button>
+          <button type="button" data-cb="white"><i style="background:#fff"></i>Белый</button>
+        </div></div>
         <label class="check"><input type="checkbox" id="a_show_msg"> Показывать сообщение донатера</label>
         <label class="check"><input type="checkbox" id="a_typing"> ⌨️ Сообщение печатается по буквам</label>
       </div>

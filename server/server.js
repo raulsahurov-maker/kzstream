@@ -813,6 +813,7 @@ app.put('/api/settings', auth, (req, res) => {
     if (a.pool_min !== undefined) A.pool_min = int(a.pool_min, 0, 1e7, 0);
     if (a.anim_on !== undefined) A.anim_on = !!a.anim_on;
     if (a.mute_all !== undefined) A.mute_all = !!a.mute_all;
+    if (a.cap_bg !== undefined) A.cap_bg = ['none', 'theme', 'dark', 'black', 'red', 'blue', 'purple', 'green', 'gold', 'pink', 'white'].includes(a.cap_bg) ? a.cap_bg : 'none';
     if (Array.isArray(a.anims)) {
       const okS = v => v === 'none' || /^\/sfx\/s\d+\.mp3$/.test(v) || /^\/u\/\d+\/[\w.-]+$/.test(v) ? v : '';
       const seen = new Set();

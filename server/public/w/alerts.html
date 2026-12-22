@@ -26,6 +26,15 @@
   .meme .mv{max-width:min(620px,80vw);max-height:56vh;border-radius:18px;display:block;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.08)}
   .cap{margin-top:14px;text-align:center;max-width:min(760px,90vw);padding:12px 26px 14px;border-radius:18px;background:var(--w-bg);position:relative;box-shadow:0 12px 40px rgba(0,0,0,.45)}
   .cap::before{content:"";position:absolute;inset:0;border-radius:18px;padding:2px;background:linear-gradient(120deg,var(--w-a),var(--w-b));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+
+  /* фон подписи под алертом (имя, сумма, сообщение): по умолчанию прозрачный — только текст */
+  body[data-cb="none"] .cap,body[data-cb="none"] .box{background:none!important;box-shadow:none!important;backdrop-filter:none!important;padding-left:8px;padding-right:8px}
+  body[data-cb="none"] .cap::before,body[data-cb="none"] .cap::after,body[data-cb="none"] .box::before,body[data-cb="none"] .box::after{display:none!important}
+  body[data-cb="none"] .cap .nm,body[data-cb="none"] .cap .tx,body[data-cb="none"] .box .title,body[data-cb="none"] .box .msg,body[data-cb="none"] .box .vtext{text-shadow:0 2px 3px #000,0 0 12px rgba(0,0,0,.95),0 0 24px rgba(0,0,0,.7)}
+  body[data-cb="none"] .cap .nm .sum,body[data-cb="none"] .box .title .sum{background:none!important;-webkit-text-fill-color:currentColor;color:#ffd84a!important;text-shadow:0 2px 3px #000,0 0 12px rgba(0,0,0,.95)}
+  body[data-cb]:not([data-cb="none"]):not([data-cb="theme"]) .cap,body[data-cb]:not([data-cb="none"]):not([data-cb="theme"]) .box{background:var(--cb)!important}
+  body[data-cb]:not([data-cb="none"]):not([data-cb="theme"]) .cap::before,body[data-cb]:not([data-cb="none"]):not([data-cb="theme"]) .cap::after,body[data-cb]:not([data-cb="none"]):not([data-cb="theme"]) .box::before{background:var(--cbb)!important}
+  body[data-cb="white"] .cap .nm,body[data-cb="white"] .cap .tx,body[data-cb="white"] .box .title,body[data-cb="white"] .box .msg{color:#16121f}
   .cap .nm{font-family:Montserrat Alternates;font-weight:800;font-size:28px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
   .cap .nm .sum{background:linear-gradient(120deg,var(--w-a),var(--w-b));-webkit-background-clip:text;background-clip:text;color:transparent}
   .cap .tx{margin-top:6px;font-size:22px;font-weight:700;line-height:1.35;word-wrap:break-word}
@@ -86,8 +95,11 @@
   const DEF_SOUND = 'data:audio/wav;base64,' + makeChime();
   const SYN = window.KZANIM ? KZANIM.audio({ S: () => S || {}, MUTE: () => MUTE }) : {};
 
-  on('state', st => { S = st.settings.alerts; PLAN = st.plan; theme(S.theme); next(); });
-  on('settings', s => { S = s.alerts; theme(S.theme); });
+  const CB = { dark: ['rgba(12,12,18,.82)', 'rgba(255,255,255,.18)'], black: ['#0b0b10', '#2a2a35'], red: ['rgba(150,16,36,.85)', '#ff4d5e'], blue: ['rgba(20,50,140,.85)', '#5fa8ff'],
+    purple: ['rgba(70,25,140,.85)', '#b07cff'], green: ['rgba(10,95,60,.85)', '#3ee6a0'], gold: ['rgba(110,78,10,.88)', '#ffd84a'], pink: ['rgba(140,20,90,.85)', '#ff6bc1'], white: ['rgba(255,255,255,.92)', '#ffffff'] };
+  function capBg() { const k = S.cap_bg || 'none'; document.body.dataset.cb = k; const c = CB[k]; if (c) { document.body.style.setProperty('--cb', c[0]); document.body.style.setProperty('--cbb', c[1]); } }
+  on('state', st => { S = st.settings.alerts; PLAN = st.plan; theme(S.theme); capBg(); next(); });
+  on('settings', s => { S = s.alerts; theme(S.theme); capBg(); });
   on('donation', d => { if (d.show) { queue.push(d); next(); } });
   // «▶ Показать» в кабинете: демо-анимация только в превью на сайте
   addEventListener('message', e => { if (IS_PREVIEW && e.origin === location.origin && e.data && e.data.kzDemo) { if (!S) S = { volume: .8, duration: 6, typing: true, show_msg: true, layout: 'classic' }; queue.push(Object.assign({ show: true, tts: false, name: 'Аружан', amount: 1000, message: 'С Новым годом! Классный стрим 🔥' }, e.data.kzDemo)); next(); } });

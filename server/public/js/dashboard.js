@@ -437,7 +437,7 @@ addEventListener('hashchange', route);
 
 // ---------- загрузка профиля ----------
 async function load() {
-  ME = await api('/api/me'); window.KZME = ME; setTimeout(() => { try { muteAllUi(); } catch { } }, 0);
+  ME = await api('/api/me'); window.KZME = ME; CAPBG = ME.settings.alerts.cap_bg || 'none'; setTimeout(() => { try { capBgUi(); } catch { } }, 0); setTimeout(() => { try { muteAllUi(); } catch { } }, 0);
   // режим «админ настраивает кабинет пользователя»
   if (ME.imp && !document.getElementById('impBar')) {
     const b = document.createElement('div'); b.id = 'impBar';
@@ -554,7 +554,7 @@ const readList = sel => [...$(sel).children].map(r => Object.fromEntries([...r.q
 
 // ---------- сохранение ----------
 const collectors = {
-  alerts: () => ({ alerts: { duration: val('a_duration'), gif: '', sound: '', volume: +val('a_volume'), min_alert: val('a_min_alert'), theme: val('a_theme'),
+  alerts: () => ({ alerts: { cap_bg: CAPBG, duration: val('a_duration'), gif: '', sound: '', volume: +val('a_volume'), min_alert: val('a_min_alert'), theme: val('a_theme'),
     show_msg: val('a_show_msg'), typing: val('a_typing'), tts: val('a_tts'), min_tts: val('a_min_tts'), tts_voice: VOICESEL, tts_voices: VMIX ? [...VSET] : [], tts_rate: +val('a_tts_rate'),
     variations: readList('#varList'), ...alertsExtra() } }),
   censor: () => ({ censor: { words: val('c_words'), strip_links: val('c_strip_links') } }),
@@ -688,6 +688,9 @@ if (document.getElementById('muteAll')) $('#muteAll').onclick = async () => {
   try { await api('/api/settings', { method: 'PUT', body: { alerts: { mute_all: on } } }); ME.settings.alerts.mute_all = on; muteAllUi(); toast(on ? '🔇 Звуки алертов выключены — в эфире будет только озвучка текста' : '🔊 Звуки алертов снова включены'); }
   catch (e) { toast(e.message, true); }
 };
+let CAPBG = 'none';
+function capBgUi() { document.querySelectorAll('#a_capbg [data-cb]').forEach(b => b.classList.toggle('on', b.dataset.cb === CAPBG)); }
+if (document.getElementById('a_capbg')) $('#a_capbg').onclick = e => { const b = e.target.closest('[data-cb]'); if (!b) return; CAPBG = b.dataset.cb; capBgUi(); saveAlerts({ cap_bg: CAPBG }, 'Фон подписи: ' + b.textContent.trim() + ' ✓'); };
 let VA_AU = null;
 $('#vaList').addEventListener('click', e => {
   const m = e.target.closest('.vmute'); if (m) { m.classList.toggle('off'); m.textContent = m.classList.contains('off') ? '🔇 Звук видео выкл' : '🔊 Звук видео вкл'; const r = m.closest('.va'); r.querySelector('[type=checkbox]').checked = true; r.classList.add('on');
