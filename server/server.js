@@ -1380,7 +1380,7 @@ app.get('/api/app/me/:token', (req, res) => {
   const oldApk = ANDROID_ANNOUNCE && !req.query.v && /Dalvik|Android/i.test(req.get('user-agent') || '');
   const oldNote = oldApk ? `\n⬆ Вышло обновление ${ANDROID_APP_NAME}: пропуск доната и музыки, сброс ТОПа.\nУдалите это приложение и скачайте новое: ${SITE_URL.replace(/^https?:\/\//, '')}/download` : '';
   res.json({ nick: u.nick, plan: effectivePlan(u).name + oldNote, today: today.s, today_count: today.c, hotkeys: effectivePlan(u).hotkeys ? s.hotkeys : [],
-    top_month: topSince(periodStart('month')).slice(0, 5), top_stream: since ? topSince(since) : [],
+    top_month: topSince(topFrom(s, 'month')).slice(0, 5), top_stream: since ? topSince(since) : [],
     hotkeys_allowed: !!effectivePlan(u).hotkeys, page: `${b}/d/${encodeURIComponent(u.nick)}`, ingest: `${b}/api/ingest/${u.token}`,
     widgets: Object.fromEntries(['alerts', 'top', 'goal', 'roulette', 'media', 'info', 'timer', 'faceit', 'card'].map(w => [w, `${b}/w/${w}.html?t=${u.token}`])),
     last: q(`SELECT name, amount, message, done_at FROM donations WHERE user_id=? AND status='done' AND hidden=0 ORDER BY done_at DESC LIMIT 10`).all(u.id) });
