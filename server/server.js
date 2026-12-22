@@ -248,7 +248,7 @@ const getSettings = (u) => {
   if (!s.media.auto_v2) { s.media.enabled = true; if (s.media.min > 100) s.media.min = 100; s.media.auto_v2 = 1; }
   return s;
 };
-const saveSettings = (u, s) => q('UPDATE users SET settings=? WHERE id=?').run(JSON.stringify(s), u.id);
+const saveSettings = (u, s) => { u.settings = JSON.stringify(s); return q('UPDATE users SET settings=? WHERE id=?').run(JSON.stringify(s), u.id); }; // обновляем и строку в памяти, иначе pushStats сразу после сохранения считает по старым настройкам
 
 // ---------- утилиты ----------
 const rnd = (n = 24) => crypto.randomBytes(n).toString('base64url');
