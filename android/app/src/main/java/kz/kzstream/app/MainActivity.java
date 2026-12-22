@@ -259,7 +259,7 @@ public class MainActivity extends Activity {
         refreshChecks();
         String token = Sender.prefs(this).getString("token", "");
         if (token.isEmpty()) return;
-        Sender.request("GET", Sender.server(this) + "/api/app/me/" + token, null, (code, j) -> ui.post(() -> {
+        Sender.request("GET", Sender.server(this) + "/api/app/me/" + token + "?v=3", null, (code, j) -> ui.post(() -> {
             if (code == 404) { toast("Сессия устарела — войдите снова"); Sender.prefs(this).edit().remove("link").apply(); show(); return; }
             if (code != 200 || todaySum == null) return;
             todaySum.setText(money(j.optInt("today")));
@@ -311,19 +311,46 @@ public class MainActivity extends Activity {
                 }).setNegativeButton("Отмена", null).show();
     }
 
+    private boolean updateAsked;
+
+    private static String notes(JSONObject j) {
+        JSONArray a = j.optJSONArray("android_notes");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; a != null && i < a.length(); i++) sb.append(i > 0 ? "\n" : "").append("•  ").append(a.optString(i));
+        return sb.toString();
+    }
+
+    /** Проверка новой версии: окно «Доступно обновление» со списком нового, карточка на главном экране и «Что нового» после обновления. */
     private void checkUpdate() {
         Sender.request("GET", Sender.server(this) + "/api/app/version", null, (code, j) -> ui.post(() -> {
-            if (code != 200 || updateBox == null) return;
+            if (code != 200 || updateBox == null || isFinishing() || isDestroyed()) return;
             int mine = 0;
             try { mine = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception ignored) { }
-            if (j.optInt("android", 0) <= mine) return;
-            final String url = j.optString("android_url", Sender.server(this) + "/update/KZStream.apk");
-            LinearLayout c = card();
-            c.addView(text("Доступно обновление приложения", 15, Color.WHITE, true));
-            c.addView(text("Если установка не начнётся — сначала удалите старое приложение, потом установите новое и войдите снова", 12, MUTED, false));
-            c.addView(button("⬇  Скачать обновление", true, v -> open(url)));
+            final int latest = j.optInt("android", 0);
+            final String ver = j.optString("android_version"), what = notes(j);
             updateBox.removeAllViews();
+            if (mine == 0 || latest <= mine) {
+                if (latest == mine && mine > 0 && Sender.prefs(this).getInt("seen_ver", 0) < mine) {
+                    Sender.prefs(this).edit().putInt("seen_ver", mine).apply();
+                    if (!what.isEmpty()) new android.app.AlertDialog.Builder(this).setTitle("Что нового в версии " + ver)
+                            .setMessage(what).setPositiveButton("Понятно", null).show();
+                }
+                return;
+            }
+            final String url = j.optString("android_url", Sender.server(this) + "/update/KZStream.apk");
+            final String hint = "Если Android напишет «Приложение не установлено» — удалите старое приложение, установите новое, войдите снова и дайте доступ к уведомлениям.";
+            LinearLayout c = card();
+            c.addView(text("🎉 Доступно обновление " + ver, 16, Color.WHITE, true));
+            if (!what.isEmpty()) c.addView(text(what, 13, Color.WHITE, false));
+            c.addView(text(hint, 12, MUTED, false));
+            c.addView(button("⬇  Обновить", true, v -> open(url)));
             updateBox.addView(c);
+            if (updateAsked) return;
+            updateAsked = true;
+            new android.app.AlertDialog.Builder(this).setTitle("Доступно обновление " + ver)
+                    .setMessage((what.isEmpty() ? "" : "Что нового:\n" + what + "\n\n") + hint)
+                    .setPositiveButton("Обновить", (d, w) -> open(url))
+                    .setNegativeButton("Позже", null).show();
         }));
     }
 

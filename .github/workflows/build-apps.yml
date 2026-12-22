@@ -21,7 +21,18 @@ jobs:
         with: { gradle-version: '8.9' }
       - name: Сборка APK
         working-directory: android
-        run: gradle assembleRelease --no-daemon
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KZ_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/kz.p12"
+            export KZ_KEYSTORE_FILE="$RUNNER_TEMP/kz.p12"
+            echo "Подпись: постоянный ключ"
+          else
+            echo "Подпись: временный ключ"
+          fi
+          gradle assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk KZStream.apk
       - uses: actions/upload-artifact@v4
         with: { name: KZStream-android, path: KZStream.apk }
