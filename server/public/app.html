@@ -692,9 +692,9 @@ aside{display:flex;flex-direction:column}
           </div>
           <div>
             <div class="field"><label>Дизайн <span class="lock" data-need="shop">Lite</span></label><div class="designs" id="t_styles"></div></div>
-            <div class="field" id="t_br_field" style="display:none"><label>Картинки дизайна «Brasil»</label><div class="row">
+            <div class="field" id="t_br_field"><label>Свой значок у заголовка</label><div class="row">
               <div><div class="up-banner" id="ticPrev" style="height:74px"><span>Значок слева и справа от заголовка</span></div><div class="up-btns"><label class="btn btn-ghost btn-sm">📁 Загрузить<input type="file" accept="image/*" hidden data-up="t_ic" data-upsave="top"></label><button class="btn btn-ghost btn-sm" type="button" data-unset="t_ic" data-unsave="top">Убрать</button></div><select id="t_ic" data-files="image" hidden></select></div>
-              <div><div class="up-banner" id="tftPrev" style="height:74px"><span>Картинка снизу</span></div><div class="up-btns"><label class="btn btn-ghost btn-sm">📁 Загрузить<input type="file" accept="image/*" hidden data-up="t_ft" data-upsave="top"></label><button class="btn btn-ghost btn-sm" type="button" data-unset="t_ft" data-unsave="top">Убрать</button></div><select id="t_ft" data-files="image" hidden></select></div></div></div>
+              <div id="t_ft_box"><div class="up-banner" id="tftPrev" style="height:74px"><span>Картинка снизу</span></div><div class="up-btns"><label class="btn btn-ghost btn-sm">📁 Загрузить<input type="file" accept="image/*" hidden data-up="t_ft" data-upsave="top"></label><button class="btn btn-ghost btn-sm" type="button" data-unset="t_ft" data-unsave="top">Убрать</button></div><select id="t_ft" data-files="image" hidden></select></div></div></div>
             <div class="field" id="t_theme_field"><label>Цвета «Классики» <span class="lock" data-need="shop">Lite</span></label><select id="t_theme" data-themes></select></div>
             <div class="field"><label>Шрифт <span class="lock" data-need="shop">Lite</span></label><div class="fonts" id="t_fonts"></div></div>
             <div class="row">
@@ -741,6 +741,8 @@ aside{display:flex;flex-direction:column}
               <button class="btn btn-ghost" id="goalTest">▶ Тестовый донат</button>
               <button class="btn btn-ghost" id="goalSaved" disabled>✓ Сохранено</button>
             </div>
+            <div class="field" id="g_bg_field" style="margin-top:14px;display:none"><label>🖼 Своё фото фона — гирлянды и снег будут поверх</label><div class="up-banner" id="gbgPrev" style="height:90px"><span>Фото не выбрано — нарисованная ёлка</span></div>
+              <div class="up-btns"><label class="btn btn-ghost btn-sm">📁 Загрузить фото<input type="file" accept="image/*" hidden data-up="g_bg" data-upsave="goal"></label><button class="btn btn-ghost btn-sm" type="button" data-unset="g_bg" data-unsave="goal">Убрать</button></div><select id="g_bg" data-files="image" hidden></select></div>
             <div class="row" style="margin-top:14px">
               <div class="field"><label>Уже собрано вне сервиса, ₸</label><input type="number" id="g_base" min="0" max="2000000"></div>
               <div class="field" id="g_theme_field"><label>Цвета <span class="lock" data-need="shop">Lite</span></label><select id="g_theme" data-themes></select></div>

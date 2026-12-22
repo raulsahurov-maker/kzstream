@@ -215,7 +215,7 @@ function defaults(nick) {
       card: { img: '', bg: '#0f3b3a', bg2: '#4b2a7a', op: 0.75, grad: true, border: '#ffffff', name: '#ffffff', sum: '#5ef2e6', text: '#ffffff', font: 'unbounded', radius: 28, pos: 'center' } },
     censor: { words: '', strip_links: true },
     nicks: {},
-    goal: { title: 'Цель сбора', target: 100000, base: 0, start_at: Date.now(), theme: 'default', style: 'classic' },
+    goal: { title: 'Цель сбора', target: 100000, base: 0, start_at: Date.now(), theme: 'default', style: 'classic', bg: '' },
     top: { period: 'month', count: 5, theme: 'default', style: 'classic', font: 'manrope', title: '', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '', ic: '', ft: '' },
     roulette: { enabled: true, min: 500, style: 'wheel',
       tasks: ['Спеть песню', 'Катка без прицела', '10 отжиманий', 'Говорить с акцентом', 'Ответить на 3 вопроса', 'Танец 15 сек'] },
@@ -842,6 +842,7 @@ app.put('/api/settings', auth, (req, res) => {
     s.goal.target = int(b.goal.target, 1, GOAL_MAX, Math.min(GOAL_MAX, s.goal.target));
     s.goal.base = int(b.goal.base, 0, GOAL_MAX, s.goal.base);
     if (b.goal.style !== undefined) { if (!GOAL_STYLES.includes(b.goal.style)) errors.push('Неизвестный стиль цели'); else if (!p.shop && !GOAL_FREE.includes(b.goal.style)) errors.push('Этот стиль цели доступен с тарифа Lite'); else s.goal.style = b.goal.style; }
+    if (b.goal.bg !== undefined) { const v = clampStr(b.goal.bg, 500); s.goal.bg = /^(https?:\/\/|\/u\/)/.test(v) ? v : ''; }
     if (b.goal.reset) s.goal.start_at = now();
     if (b.goal.ad !== undefined) s.goal.ad = !!b.goal.ad;
     if (DREAMS.includes(b.goal.dream)) s.goal.dream = b.goal.dream;

@@ -31,7 +31,7 @@ function topPickers() {
   const locked = !ME.plan.shop;
   $('#t_styles').innerHTML = TOP_DESIGNS.map(d => `<div class="dz ${TOPSEL.style === d.id ? 'on' : ''} ${locked && !TOP_FREE_D.includes(d.id) ? 'locked' : ''}" data-s="${d.id}"><div class="pv pvimg"><img src="/img/top/pv/${d.id}.webp?v=3" alt="" loading="lazy"></div><div class="nm">${d.name} ${TOP_FREE_D.includes(d.id) ? '<i class="tfree">Бесплатно</i>' : '<i class="tlite">Lite</i>'}</div><div class="ds">${d.desc}</div></div>`).join('');
   $('#t_fonts').innerHTML = TOP_FONTS.map(([id, nm]) => `<button type="button" class="${TOPSEL.font === id ? 'on' : ''}" data-f="${id}" style="font-family:${FONT_CSS[id]},sans-serif">${nm}${locked && id !== 'manrope' ? ' 🔒' : ''}</button>`).join('');
-  $('#t_br_field').style.display = TOPSEL.style === 'brasil' ? '' : 'none';
+  $('#t_ft_box').style.display = TOPSEL.style === 'brasil' ? '' : 'none';
   $('#t_theme_field').style.display = TOPSEL.style === 'classic' ? '' : 'none';
 }
 window.postTop = postTop;
@@ -39,7 +39,7 @@ function postTop() { try { $('#topFrame').contentWindow.postMessage({ kzTop: col
 
 // ---------- цель сбора: стили ----------
 const GOAL_DESIGNS = [
-  { id: 'newyear', name: '🎄 Новогодняя ёлка', desc: 'Вечерняя площадь с гирляндами и снегом. Огни на ёлке зажигаются вместе со сбором, на 100% сияет звезда.', pv: `<img src="/img/top/pv/goal_newyear.webp" alt="" loading="lazy" style="width:100%;border-radius:8px;display:block">` },
+  { id: 'newyear', name: '🎄 Новогодняя ёлка', desc: 'Компактная полоса с гирляндами и снегом. Огни на ёлке зажигаются вместе со сбором. Можно поставить своё фото фоном.', pv: `<img src="/img/top/pv/goal_newyear2.webp" alt="" loading="lazy" style="width:100%;border-radius:8px;display:block">` },
   { id: 'dream', name: '🏃 К мечте', desc: 'Человечек бежит к мечте: компьютер, машина, дом… Чем больше донатов — тем ближе.', pv: `<div style="width:100%;position:relative;height:40px"><div style="position:absolute;left:0;right:22px;bottom:6px;height:5px;border-radius:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 6px,transparent 6px 10px)"></div><div style="position:absolute;left:0;width:55%;bottom:6px;height:5px;border-radius:5px;background:linear-gradient(90deg,#ff3b5c,#ffb800)"></div><span style="position:absolute;left:46%;bottom:9px;font-size:18px">🏃</span><span style="position:absolute;right:0;bottom:2px;font-size:20px">🖥️</span></div>` },
   { id: 'classic', name: 'Классика KZStream', desc: 'Фирменная красно-оранжевая полоса с бегущими линиями, название внутри.', pv: `<div style="width:100%;height:24px;border-radius:6px;border:1.5px solid #ff3b5c;background:#0e0f1a;position:relative;overflow:hidden;box-shadow:0 0 10px rgba(255,59,92,.4)"><div style="position:absolute;inset:0 35% 0 0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 5px,transparent 5px 10px),linear-gradient(90deg,#ff3b5c,#ff7a45)"></div><div style="position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 5px;font:800 7px Montserrat Alternates;color:#fff"><span>94 250</span><span>МИКРОФОН</span><span>145 000</span></div></div>` },
   { id: 'neon', name: 'Неон-трубка', desc: 'Тонкая светящаяся полоса, процент сверху.', pv: `<div style="width:100%"><div style="display:flex;justify-content:space-between;font:800 7px Montserrat Alternates;color:#e9e6ff"><span>МИКРОФОН</span><span style="color:#ff4fd8">65%</span></div><div style="height:8px;margin:5px 0;border-radius:8px;border:1.5px solid rgba(62,230,196,.6);box-shadow:0 0 8px rgba(62,230,196,.5);position:relative"><div style="position:absolute;inset:1px 35% 1px 1px;border-radius:8px;background:linear-gradient(90deg,#3ee6c4,#8b6cff,#ff4fd8);box-shadow:0 0 8px #8b6cff"></div></div><div style="display:flex;justify-content:space-between;font:800 6.5px Onest;color:#bfe9ff"><span>94 250 ₸</span><span>145 000 ₸</span></div></div>` },
@@ -60,15 +60,17 @@ function goalPickers() {
   $('#goalLive').textContent = (GOAL_DESIGNS.find(d => d.id === saved) || GOAL_DESIGNS[0]).name;
   $('#g_theme_field').style.display = ['classic', 'ring', 'minimal', 'dream'].includes(GOALSEL) ? '' : 'none';
   if (!GDREAM_INIT) { GDREAM = ME.settings.goal.dream || 'pc'; GDREAM_INIT = 1; }
+  $('#g_bg_field').style.display = GOALSEL === 'newyear' ? '' : 'none'; goalBgUi();
   $('#g_dream_field').style.display = GOALSEL === 'dream' ? '' : 'none';
   $('#g_dreams').innerHTML = DREAM_LIST.map(([k, i, n]) => `<button type="button" data-dr="${k}" class="${GDREAM === k ? 'on' : ''}"><i>${i}</i>${n}</button>`).join('');
   goalDirty();
 }
+function goalBgUi() { const u = val('g_bg'), x = $('#gbgPrev'); x.style.background = u ? `center/cover no-repeat url("${u}")` : ''; x.querySelector('span').style.display = u ? 'none' : ''; }
 function goalDirty() {
   const g = ME.settings.goal, dirty = GOALSEL !== (g.style || 'classic') || val('g_title') !== g.title || +val('g_target') !== +g.target || +val('g_base') !== +g.base || val('g_theme') !== g.theme || (GOALSEL === 'dream' && GDREAM !== (g.dream || 'pc'));
   const b = $('#goalSaved'); b.textContent = dirty ? '● Не сохранено' : '✓ Сохранено'; b.style.color = dirty ? '#ffc84a' : '#3ee6c4';
 }
-function postGoal(extra) { $('#goalFrame').style.height = ({ newyear: 440, water: 430, thermo: 400, ring: 210, battery: 170, dream: 230 }[GOALSEL] || 150) + 'px'; setTimeout(fitPreviews, 30); try { $('#goalFrame').contentWindow.postMessage(extra || { kzGoal: { style: GOALSEL, dream: GDREAM, title: val('g_title') || 'Цель сбора', target: Math.min(2000000, +val('g_target') || 1), theme: val('g_theme') } }, location.origin); } catch { } }
+function postGoal(extra) { $('#goalFrame').style.height = ({ newyear: 250, water: 430, thermo: 400, ring: 210, battery: 170, dream: 230 }[GOALSEL] || 150) + 'px'; setTimeout(fitPreviews, 30); try { $('#goalFrame').contentWindow.postMessage(extra || { kzGoal: { style: GOALSEL, dream: GDREAM, bg: val('g_bg'), title: val('g_title') || 'Цель сбора', target: Math.min(2000000, +val('g_target') || 1), theme: val('g_theme') } }, location.origin); } catch { } }
 
 // ---------- голоса озвучки ----------
 const VOICE_LIST = [
@@ -501,7 +503,7 @@ function render() {
   if (document.getElementById('topLinks')) $('#topLinks').innerHTML = [['day', '🏆 ТОП за день', 'обнуляется каждый день в 00:00'], ['month', '🏆 ТОП за месяц', 'с 1-го числа месяца'], ['all', '🏆 ТОП за всё время', 'никогда не обнуляется']].map(([k, nm, ds]) => `<div class="tl"><div class="tl-h"><b>${nm}</b><span>${ds}</span></div><div class="copy-row"><input readonly id="w_top_${k}" value="${ME.urls.widgets['top_' + k]}"><button class="btn btn-primary btn-sm" data-copy="w_top_${k}">Копировать</button><a class="btn btn-ghost btn-sm" href="${ME.urls.widgets['top_' + k]}" target="_blank">↗</a></div></div>`).join('');
   if (!$('#topFrame').src) { $('#topFrame').onload = () => setTimeout(postTop, 400); $('#topFrame').src = ME.urls.widgets.top + '&demo'; } else postTop();
   val('g_title', s.goal.title); val('g_target', s.goal.target); val('g_base', s.goal.base); val('g_theme', s.goal.theme);
-  GOALSEL = s.goal.style || 'classic'; goalPickers();
+  val('g_bg', s.goal.bg || ''); GOALSEL = s.goal.style || 'classic'; goalPickers();
   if (!$('#goalFrame').src) { $('#goalFrame').onload = () => setTimeout(postGoal, 400); $('#goalFrame').src = ME.urls.widgets.goal + '&demo'; } else postGoal();
   listEdit('#infoList', (s.info.lines || []).map(v => ({ v })), [['v', 'Текст строки']]);
   val('i_label', s.info.label || 'INFO'); val('i_dir', s.info.dir || 'right'); val('i_speed', s.info.speed || 'normal'); val('i_show_last', s.info.show_last !== false); val('i_theme', s.info.theme); val('i_tstyle', s.info.tstyle || 'plate'); val('i_font', s.info.font || 'unbounded'); val('i_align', s.info.align || 'center'); val('i_hold', String(s.info.hold || 5)); infoMode(s.info.mode || 'marquee');
@@ -575,7 +577,7 @@ const collectors = {
     const t = +val('g_target');
     if (!t || t < 1 || t > 2000000) throw new Error('Цель сбора — от 1 до 2 000 000 ₸');
     if (!ME.plan.shop && !goalFree(GOALSEL)) throw new Error('Стиль «' + GOAL_DESIGNS.find(d => d.id === GOALSEL).name + '» доступен с тарифа Lite. Бесплатно: Классика, Неон, Батарейка');
-    return { goal: { title: val('g_title'), target: t, base: val('g_base'), theme: val('g_theme'), style: GOALSEL, dream: GDREAM, ...(ME.plan.shop ? { ad: val('g_ad') } : {}) } };
+    return { goal: { title: val('g_title'), target: t, base: val('g_base'), theme: val('g_theme'), style: GOALSEL, dream: GDREAM, bg: val('g_bg'), ...(ME.plan.shop ? { ad: val('g_ad') } : {}) } };
   },
   info: () => ({ info: { lines: readList('#infoList').map(r => r.v), interval: 8, label: val('i_label') || 'INFO', dir: val('i_dir'), speed: val('i_speed'), show_last: val('i_show_last'), theme: val('i_theme'), mode: val('i_mode') || 'marquee', hold: +val('i_hold') || 5, tstyle: val('i_tstyle'), font: val('i_font'), align: val('i_align') } }),
   timer: () => ({ timer: { sec_per_100: val('tm_sec'), theme: val('tm_theme') } }),
@@ -744,19 +746,20 @@ $('#shareNative').onclick = async () => { const url = ME.urls.page;
 $('#shareQrDl').onclick = () => { const a = document.createElement('a'); a.download = `KZStream-QR-${ME.nick}.png`; a.href = $('#shareQr').toDataURL('image/png'); a.click(); };
 document.addEventListener('change', async e => {
   const inp = e.target.closest('[data-up]'); if (!inp || !inp.files[0]) return;
-  const f = inp.files[0]; inp.value = '';
+  let f = inp.files[0]; inp.value = '';
   if (!/^image\//.test(f.type)) return toast('Нужна картинка: JPG, PNG, GIF или WEBP', true);
   if (f.size > 8 * 1048576) return toast('Картинка больше 8 МБ', true);
   try {
     toast('Загружаем…');
+    if (inp.dataset.up === 't_ic') f = await cutWhite(f);
     const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': f.type, 'X-Filename': encodeURIComponent(f.name) }, body: f }).then(r => r.json());
     if (r.error) throw new Error(r.error);
     FILES = await api('/api/files'); fillFileSelects();
-    if (inp.dataset.upsave) { val(inp.dataset.up, r.url); topCustUi(); postTop(); save(inp.dataset.upsave); return; }
+    if (inp.dataset.upsave) { val(inp.dataset.up, r.url); topCustUi(); postTop(); goalBgUi(); postGoal(); save(inp.dataset.upsave); return; }
 
   } catch (er) { toast(er.message, true); }
 });
-document.addEventListener('click', e => { const u = e.target.closest('[data-unset]'); if (!u) return; val(u.dataset.unset, ''); if (u.dataset.unsave) { topCustUi(); postTop(); save(u.dataset.unsave); return; } });
+document.addEventListener('click', e => { const u = e.target.closest('[data-unset]'); if (!u) return; val(u.dataset.unset, ''); if (u.dataset.unsave) { topCustUi(); postTop(); goalBgUi(); postGoal(); save(u.dataset.unsave); return; } });
 $('#goalReset').onclick = () => { if (!confirm('Сбросить прогресс цели? Собранная сумма начнётся с нуля (донаты не удаляются).')) return; save('goal', { reset: true }); postGoal({ kzGoalReset: 1 }); };
 $('#g_dreams').onclick = e => { const b = e.target.closest('[data-dr]'); if (!b) return; GDREAM = b.dataset.dr; goalPickers(); postGoal(); $('#goalSaved').textContent = '● Не сохранено'; $('#goalSaved').style.color = '#ffc84a'; };
 $('#g_styles').onclick = e => { const d = e.target.closest('.gs'); if (!d) return; GOALSEL = d.dataset.g; goalPickers(); postGoal(); if (!ME.plan.shop && !goalFree(GOALSEL)) toast('Это предпросмотр. Стиль включится в эфире с тарифом Lite', true); };
@@ -1054,6 +1057,27 @@ document.addEventListener('input', e => { if (e.target.id !== 'm_min') return; c
 // ---------- ТОП: своё фото фона и цвета строк ----------
 var TROW = { row: '', tx: '' };
 const ROW_COLORS = ['#c0142a', '#ff3b5c', '#ff7a1a', '#ffb800', '#2bd67b', '#00b3a4', '#2f8cff', '#7c5cff', '#c13cff', '#ff4fa3', '#1b1d26', '#ffffff'];
+// значок у заголовка: белый фон вокруг рисунка делаем прозрачным (заливка от краёв, белое внутри рисунка остаётся)
+async function cutWhite(f) {
+  if (/gif/.test(f.type)) return f;
+  try {
+    const im = await createImageBitmap(f), k = Math.min(1, 400 / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h);
+    const D = x.getImageData(0, 0, w, h), d = D.data, min = i => Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]), white = i => d[i * 4 + 3] > 250 && min(i) > 238;
+    if (![0, w - 1, (h - 1) * w, h * w - 1].every(white)) return f;
+    const seen = new Uint8Array(w * h), st = [];
+    const push = i => { if (!seen[i] && d[i * 4 + 3] && min(i) > 60) { seen[i] = 1; st.push(i); } };
+    for (let i = 0; i < w; i++) { push(i); push((h - 1) * w + i); } for (let j = 0; j < h; j++) { push(j * w); push(j * w + w - 1); }
+    while (st.length) {
+      const i = st.pop(), m = min(i), px = i % w, solid = m > 238;
+      if (solid) { if (px) push(i - 1); if (px < w - 1) push(i + 1); if (i >= w) push(i - w); if (i < w * (h - 1)) push(i + w); d[i * 4 + 3] = 0; }
+      else if (Math.max(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) - m < 24) { d[i * 4 + 3] = 255 - m; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 0; } // сглаженный край
+    }
+    x.putImageData(D, 0, 0);
+    const b = await new Promise(r => c.toBlob(r, 'image/png'));
+    return b ? new File([b], f.name.replace(/\.\w+$/, '') + '.png', { type: 'image/png' }) : f;
+  } catch { return f; }
+}
 const TX_COLORS = ['#ffffff', '#111111', '#ffd23f', '#25f4ee'];
 function topCustUi() {
   const q = s => document.querySelector(s); if (!q('#t_rows')) return;
