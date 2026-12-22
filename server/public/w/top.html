@@ -325,7 +325,7 @@ linear-gradient(180deg,var(--b1),var(--b2));
   .st-pixel .row:nth-child(n+5){--c:#e9ecf0;--b1:#3c4048;--b2:#17191d}
   .st-pixel .row:nth-child(n+5)::after{opacity:.18}
   @keyframes kzPix{0%{opacity:.55;background-position:22% 18%,34% 70%,48% 30%,58% 80%,66% 15%,76% 62%}50%{opacity:.35;background-position:24% 70%,36% 20%,46% 75%,60% 25%,68% 70%,74% 20%}100%{opacity:.55;background-position:22% 18%,34% 70%,48% 30%,58% 80%,66% 15%,76% 62%}}
-  /* ===== BRASIL: флаги вместо мест, значки у заголовка, сцена с кубком (или своя картинка) снизу ===== */
+  /* ===== BRASIL: флаги вместо мест, значки у заголовка, своя картинка снизу по желанию ===== */
   .foot{display:none}
   .st-brasil{--glow:rgba(255,212,0,.35)}
   .st-brasil .box{position:relative;overflow:hidden;padding:0;border-radius:var(--r);border:2px solid #ffd400;background:linear-gradient(180deg,rgba(4,58,32,var(--o)),rgba(3,26,20,var(--o)));box-shadow:0 0 22px rgba(0,156,59,.45),0 12px 34px rgba(0,0,0,.5)}
@@ -341,13 +341,8 @@ linear-gradient(180deg,var(--b1),var(--b2));
   .st-brasil .row:nth-child(1) .pos{background:url(/img/flags/kz.webp) center/cover}
   .st-brasil .row:nth-child(2) .pos{background:url(/img/flags/lv.webp) center/cover}
   .st-brasil .empty{color:#ffe45a;font-family:Oswald,sans-serif;text-transform:uppercase}
-  .st-brasil .foot{display:block;position:relative;aspect-ratio:2.47;overflow:hidden;border-top:3px solid #ffd400;background:#04140f}
-  .st-brasil .foot svg{display:block;width:100%;height:100%}
-  .st-brasil.has-ft .foot{background:var(--ft) center 25%/cover no-repeat}.st-brasil.has-ft .foot svg{display:none}
-  .foot .bm{animation:brBm 4s ease-in-out infinite alternate;transform-origin:50% 0;transform-box:fill-box}.foot .bm:nth-child(even){animation-delay:-2s;animation-direction:alternate-reverse}
-  @keyframes brBm{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
-  .foot .cf{animation:brCf linear infinite}
-  @keyframes brCf{from{transform:translateY(-12px)}to{transform:translateY(190px)}}
+  /* снизу — только своя картинка, если стример её загрузил */
+  .st-brasil.has-ft .foot{display:block;aspect-ratio:2.47;border-top:3px solid #ffd400;background:var(--ft) center 25%/cover no-repeat}
   @media (prefers-reduced-motion:reduce){.st-brasil *{animation:none !important}}
   @media (prefers-reduced-motion:reduce){.st-royal *,.st-volt *,.st-pixel *{animation:none !important}}
 </style></head><body>
@@ -418,12 +413,6 @@ linear-gradient(180deg,var(--b1),var(--b2));
   setInterval(() => { if (demo || top.length || !adOn()) return; promo = true; draw(); const pb = document.getElementById('promoBox'); if (pb) kzAd.inline(pb, AD); setTimeout(() => { promo = false; if (!top.length) draw(); }, kzAd.TOTAL); }, 35000);
   // снежинки для «Нового года»
   document.getElementById('snow').innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;font-size:${8 + (i * 7) % 12}px;animation-duration:${6 + (i * 13) % 9}s;animation-delay:-${(i * 17) % 12}s">❄</i>`).join('');
-  // нижняя сцена «Brasil»: прожекторы, кубок и конфетти — нарисованы кодом
-  document.getElementById('foot').innerHTML = `<svg viewBox="0 0 420 170" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="brL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7b8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe45a" stop-opacity="0"/></linearGradient><linearGradient id="brC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b97a08"/><stop offset=".35" stop-color="#fff1a0"/><stop offset=".6" stop-color="#f2b51c"/><stop offset="1" stop-color="#9a6205"/></linearGradient><radialGradient id="brB" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#0b8a42"/><stop offset=".6" stop-color="#06402a"/><stop offset="1" stop-color="#041a1c"/></radialGradient></defs><rect width="420" height="170" fill="url(#brB)"/>`
-    + `<g>${[30, 100, 170, 250, 320, 390].map(x => `<path class="bm" d="M${x - 3} -6h6l38 170h-82Z" fill="url(#brL)"/>`).join('')}</g>`
-    + `<path d="M0 142${[...Array(30)].map((_, i) => `q7 -${11 + (i * 5) % 9} 14 0`).join('')}V170H0Z" fill="#021009"/>`
-    + `<g><path d="M174 46c-26-4-26 40 14 44M246 46c26-4 26 40-14 44" fill="none" stroke="#f2b51c" stroke-width="7" stroke-linecap="round"/><path d="M170 34h80c0 42-12 66-32 70v14h14l6 14h-56l6-14h14v-14c-20-4-32-28-32-70Z" fill="url(#brC)"/><rect x="166" y="28" width="88" height="9" rx="4" fill="#ffe88a"/><path d="M210 48l5 10.500 11.500 1.400-8.500 7.900 2.200 11.400L210 73.600l-10.200 5.600 2.200-11.400-8.500-7.900 11.500-1.400Z" fill="#0b7a3b"/><rect x="170" y="132" width="80" height="14" rx="3" fill="#15307e"/><rect x="156" y="146" width="108" height="26" rx="3" fill="#0b1f55"/></g>`
-    + [...Array(34)].map((_, i) => `<rect class="cf" x="${(i * 53) % 420}" y="0" width="${4 + i % 3}" height="${7 + i % 4}" rx="1" fill="${['#ffdf00', '#00b34a', '#3f6bff', '#ffffff'][i % 4]}" style="animation-duration:${(3 + (i * 7) % 5 + .3 * (i % 3)).toFixed(1)}s;animation-delay:-${(i * 11) % 9}s"/>`).join('') + '</svg>';
   function apply() {
     theme(set.theme);
     { const v = document.getElementById('nyv'), ny = pick(set.style, STYLES) === 'newyear';
