@@ -1378,7 +1378,7 @@ app.get('/api/app/me/:token', (req, res) => {
   const b = baseUrl(req);
   // Android до версии 1.2 не показывает окно обновления — подсказываем строкой тарифа (новая версия передаёт v)
   const oldApk = !req.query.v && /Dalvik|Android/i.test(req.get('user-agent') || '');
-  const oldNote = oldApk ? `\n⬆ Вышло обновление ${ANDROID_APP_NAME}: пропуск доната и музыки, сброс ТОПа.\nСкачайте на ${SITE_URL.replace(/^https?:\/\//, '')}/download` : '';
+  const oldNote = oldApk ? `\n⬆ Вышло обновление ${ANDROID_APP_NAME}: пропуск доната и музыки, сброс ТОПа.\nУдалите это приложение и скачайте новое: ${SITE_URL.replace(/^https?:\/\//, '')}/download` : '';
   res.json({ nick: u.nick, plan: effectivePlan(u).name + oldNote, today: today.s, today_count: today.c, hotkeys: effectivePlan(u).hotkeys ? s.hotkeys : [],
     top_month: topSince(periodStart('month')).slice(0, 5), top_stream: since ? topSince(since) : [],
     hotkeys_allowed: !!effectivePlan(u).hotkeys, page: `${b}/d/${encodeURIComponent(u.nick)}`, ingest: `${b}/api/ingest/${u.token}`,
@@ -1432,8 +1432,8 @@ app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.
 
 // версия программы для Windows — по ней программа предлагает обновиться
 const WIN_APP_VERSION = '2.3.8';
-const ANDROID_APP_VERSION = 3, ANDROID_APP_NAME = '1.2'; // versionCode и versionName в android/app/build.gradle
-const ANDROID_NOTES = ['Кнопка «Пропустить донат»: алерт и озвучка сразу уходят с эфира', 'Кнопка «Пропустить музыку / видео»', 'Сброс ТОПа дня, месяца и за всё время', 'Приложение само предлагает обновиться и показывает, что нового'];
+const ANDROID_APP_VERSION = 4, ANDROID_APP_NAME = '1.3'; // versionCode и versionName в android/app/build.gradle
+const ANDROID_NOTES = ['Кнопка «Пропустить донат»: алерт и озвучка сразу уходят с эфира', 'Кнопка «Пропустить музыку / видео»', 'Сброс ТОПа дня, месяца и за всё время', 'Приложение само предлагает обновиться, и следующие версии ставятся поверх без удаления'];
 app.get('/api/app/version', (req, res) => res.json({ android: ANDROID_APP_VERSION, android_version: ANDROID_APP_NAME, android_notes: ANDROID_NOTES, android_url: `${baseUrl(req)}/update/KZStream.apk`, windows: WIN_APP_VERSION, url: `${baseUrl(req)}/update/KZStream-Setup.exe`, setup: `${baseUrl(req)}/update/KZStream-Setup.exe`,
   notes: 'Окно «iPhone по Bluetooth» теперь прокручивается и помещается на любом экране' }));
 

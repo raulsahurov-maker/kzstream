@@ -338,7 +338,7 @@ public class MainActivity extends Activity {
                 return;
             }
             final String url = j.optString("android_url", Sender.server(this) + "/update/KZStream.apk");
-            final String hint = "Если Android напишет «Приложение не установлено» — удалите старое приложение, установите новое, войдите снова и дайте доступ к уведомлениям.";
+            final String hint = "Скачайте файл, откройте его и нажмите «Обновить». Удалять старое приложение и входить заново не нужно.";
             LinearLayout c = card();
             c.addView(text("🎉 Доступно обновление " + ver, 16, Color.WHITE, true));
             if (!what.isEmpty()) c.addView(text(what, 13, Color.WHITE, false));
