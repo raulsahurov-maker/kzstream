@@ -7,6 +7,7 @@ let ME = null, FILES = [];
 const THEME_COLORS = { default: ['rgba(14,15,26,.9)', '#fff', '#ff3b5c', '#ff7a45', 'Классика'], neon: ['rgba(8,4,24,.9)', '#e9e6ff', '#8b6cff', '#3ee6c4', 'Неон'], sunset: ['rgba(40,12,20,.9)', '#fff3ea', '#ff7a45', '#ffc84a', 'Закат'], mint: ['rgba(6,26,24,.9)', '#eafff9', '#3ee6c4', '#7dffb2', 'Мята'], royal: ['rgba(14,10,40,.9)', '#fff', '#5b7cff', '#c86bff', 'Роял'], mono: ['rgba(0,0,0,.9)', '#fff', '#ffffff', '#9a9a9a', 'Моно'], candy: ['rgba(40,10,36,.9)', '#fff', '#ff6bd6', '#ffb86b', 'Конфета'], steppe: ['rgba(6,24,40,.9)', '#fff', '#00b3e6', '#ffd23f', 'Степь'], ice: ['rgba(230,244,255,.95)', '#0b2a44', '#2f9bff', '#6ad7ff', 'Лёд'], gold: ['rgba(20,16,6,.92)', '#fff6dd', '#ffc84a', '#ff9d2e', 'Золото'] };
 // ---------- конструктор ТОПа ----------
 const TOP_DESIGNS = [
+  { id: 'brasil', name: 'Brasil 🇧🇷', desc: 'Флаги у донатеров: 🇰🇿 1 место, 🇱🇻 2 место, 🇧🇷 с 3-го. Кубок снизу, можно поставить свои картинки' },
   { id: 'royal', name: 'Royal ✨', desc: 'Синяя шапка, золото-серебро-бронза, бегущие блики', pv: `<div class="pv" style="background:transparent;padding:0;gap:3px;font-family:Oswald,sans-serif;text-transform:uppercase"><b style="background:linear-gradient(180deg,#5fa8ff,#1d55b8);color:#fff;border-radius:4px;border:1px solid #8cc2ff">ТОП ДНЯ</b><i style="background:linear-gradient(180deg,#e9cf5a,#7e6410);color:#fff;border-radius:3px">БАХА А. <em style="color:#fff7b0">15 000₸</em></i><i style="background:linear-gradient(180deg,#5a6b96,#18223f);color:#fff;border-radius:3px">САЯТ Б. <em style="color:#ffe45a">7 003₸</em></i><i style="background:linear-gradient(180deg,#f08a3a,#6e2f08);color:#fff;border-radius:3px">НУРЛАН Х. <em style="color:#ffe45a">5 000₸</em></i></div>` },
   { id: 'volt', name: 'Volt ⚡', desc: 'Неоновый жёлтый заголовок, лидер светится', pv: `<div class="pv" style="background:transparent;padding:0;gap:3px;font-family:Oswald,sans-serif;text-transform:uppercase"><b style="background:none;color:#f6ff3c;text-shadow:0 0 6px rgba(240,255,60,.8)">ТОП ДНЯ</b><i style="background:linear-gradient(180deg,#8a7a22,#4a3f0c);border:1px solid #f2ff4a;color:#fff;box-shadow:0 0 8px rgba(240,255,60,.6)">БАХА А. <em style="color:#eaff3a">15 000₸</em></i><i style="background:linear-gradient(180deg,#9aa1ab,#4a4f57);color:#fff">САЯТ Б. <em style="color:#eaff3a">7 003₸</em></i><i style="background:linear-gradient(180deg,#7a5532,#3a2412);color:#fff">НУРЛАН Х. <em style="color:#eaff3a">5 000₸</em></i></div>` },
   { id: 'pixel', name: 'Pixel 🎮', desc: 'Оранжевая шапка, цветные плашки с пикселями', pv: `<div class="pv" style="background:transparent;padding:0;gap:3px;font-family:Oswald,sans-serif;text-transform:uppercase"><b style="background:linear-gradient(112deg,#d9d9d9 0 16%,transparent 16%),linear-gradient(90deg,#f39a1e,#9a4a0c);color:#fff;border-radius:4px">ТОП ДНЯ</b><i style="background:linear-gradient(180deg,#a8850f,#5a4506);color:#ffcf3a;border-left:3px solid #ffcf3a">БАХА А. <em>15 000₸</em></i><i style="background:linear-gradient(180deg,#86131f,#43070d);color:#ff5d6a;border-left:3px solid #ff5d6a">САЯТ Б. <em>7 003₸</em></i><i style="background:linear-gradient(180deg,#5a1fa6,#2a0b57);color:#c58bff;border-left:3px solid #c58bff">НУРЛАН Х. <em>5 000₸</em></i></div>` },
@@ -22,7 +23,7 @@ const TOP_DESIGNS = [
   { id: 'darkgold', name: 'Dark & Gold', desc: 'Премиум золото', pv: `<div class="pv" style="background:#121214;border:1px solid rgba(212,175,55,.45)"><b style="background:linear-gradient(135deg,#bf953f,#fcf6ba,#b38728);color:#121214;border-radius:4px">ТОП ДНЯ</b><i style="background:linear-gradient(135deg,#d4af37,#fff2b2,#aa771c);color:#121214;border-radius:4px">Әлихан <span>15 000 ₸</span></i><i style="background:rgba(255,255,255,.04);border:1px solid rgba(212,175,55,.25);color:#e4e4e7;border-radius:4px">Dias <span>8 500 ₸</span></i></div>` },
   { id: 'hud', name: 'Futuristic HUD', desc: 'Игровой интерфейс', pv: `<div class="pv" style="background:#061818;border:2px solid #10b981"><b style="background:rgba(16,185,129,.15);border:1px solid #10b981;color:#10b981;border-radius:3px">ТОП ДНЯ</b><i style="background:rgba(16,185,129,.3);border:1px solid #34d399;color:#6ee7b7;border-radius:3px">Әлихан <span>15 000 ₸</span></i><i style="border:1px solid rgba(16,185,129,.35);color:#a7f3d0;border-radius:3px">Dias <span>8 500 ₸</span></i></div>` },
 ];
-const TOP_FREE_D = ['classic', 'pixel', 'xmas', 'newyear', 'legend', 'cs2', 'fire', 'vice', 'glassneon', 'esports', 'darkgold', 'hud'];
+const TOP_FREE_D = ['brasil', 'classic', 'pixel', 'xmas', 'newyear', 'legend', 'cs2', 'fire', 'vice', 'glassneon', 'esports', 'darkgold', 'hud'];
 const TOP_FONTS = [['manrope', 'Onest'], ['montserrat', 'Montserrat'], ['unbounded', 'Montserrat Alternates'], ['oswald', 'OSWALD'], ['rubik', 'Rubik'], ['inter', 'Inter']];
 const FONT_CSS = { manrope: 'Onest', montserrat: 'Montserrat', unbounded: 'Montserrat Alternates', oswald: 'Oswald', rubik: 'Rubik', inter: 'Inter' };
 let TOPSEL = { style: 'classic', font: 'manrope' };
@@ -30,6 +31,7 @@ function topPickers() {
   const locked = !ME.plan.shop;
   $('#t_styles').innerHTML = TOP_DESIGNS.map(d => `<div class="dz ${TOPSEL.style === d.id ? 'on' : ''} ${locked && !TOP_FREE_D.includes(d.id) ? 'locked' : ''}" data-s="${d.id}"><div class="pv pvimg"><img src="/img/top/pv/${d.id}.webp?v=3" alt="" loading="lazy"></div><div class="nm">${d.name} ${TOP_FREE_D.includes(d.id) ? '<i class="tfree">Бесплатно</i>' : '<i class="tlite">Lite</i>'}</div><div class="ds">${d.desc}</div></div>`).join('');
   $('#t_fonts').innerHTML = TOP_FONTS.map(([id, nm]) => `<button type="button" class="${TOPSEL.font === id ? 'on' : ''}" data-f="${id}" style="font-family:${FONT_CSS[id]},sans-serif">${nm}${locked && id !== 'manrope' ? ' 🔒' : ''}</button>`).join('');
+  $('#t_br_field').style.display = TOPSEL.style === 'brasil' ? '' : 'none';
   $('#t_theme_field').style.display = TOPSEL.style === 'classic' ? '' : 'none';
 }
 window.postTop = postTop;
@@ -37,6 +39,7 @@ function postTop() { try { $('#topFrame').contentWindow.postMessage({ kzTop: col
 
 // ---------- цель сбора: стили ----------
 const GOAL_DESIGNS = [
+  { id: 'newyear', name: '🎄 Новогодняя ёлка', desc: 'Вечерняя площадь с гирляндами и снегом. Огни на ёлке зажигаются вместе со сбором, на 100% сияет звезда.', pv: `<img src="/img/top/pv/goal_newyear.webp" alt="" loading="lazy" style="width:100%;border-radius:8px;display:block">` },
   { id: 'dream', name: '🏃 К мечте', desc: 'Человечек бежит к мечте: компьютер, машина, дом… Чем больше донатов — тем ближе.', pv: `<div style="width:100%;position:relative;height:40px"><div style="position:absolute;left:0;right:22px;bottom:6px;height:5px;border-radius:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 6px,transparent 6px 10px)"></div><div style="position:absolute;left:0;width:55%;bottom:6px;height:5px;border-radius:5px;background:linear-gradient(90deg,#ff3b5c,#ffb800)"></div><span style="position:absolute;left:46%;bottom:9px;font-size:18px">🏃</span><span style="position:absolute;right:0;bottom:2px;font-size:20px">🖥️</span></div>` },
   { id: 'classic', name: 'Классика KZStream', desc: 'Фирменная красно-оранжевая полоса с бегущими линиями, название внутри.', pv: `<div style="width:100%;height:24px;border-radius:6px;border:1.5px solid #ff3b5c;background:#0e0f1a;position:relative;overflow:hidden;box-shadow:0 0 10px rgba(255,59,92,.4)"><div style="position:absolute;inset:0 35% 0 0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 5px,transparent 5px 10px),linear-gradient(90deg,#ff3b5c,#ff7a45)"></div><div style="position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 5px;font:800 7px Montserrat Alternates;color:#fff"><span>94 250</span><span>МИКРОФОН</span><span>145 000</span></div></div>` },
   { id: 'neon', name: 'Неон-трубка', desc: 'Тонкая светящаяся полоса, процент сверху.', pv: `<div style="width:100%"><div style="display:flex;justify-content:space-between;font:800 7px Montserrat Alternates;color:#e9e6ff"><span>МИКРОФОН</span><span style="color:#ff4fd8">65%</span></div><div style="height:8px;margin:5px 0;border-radius:8px;border:1.5px solid rgba(62,230,196,.6);box-shadow:0 0 8px rgba(62,230,196,.5);position:relative"><div style="position:absolute;inset:1px 35% 1px 1px;border-radius:8px;background:linear-gradient(90deg,#3ee6c4,#8b6cff,#ff4fd8);box-shadow:0 0 8px #8b6cff"></div></div><div style="display:flex;justify-content:space-between;font:800 6.5px Onest;color:#bfe9ff"><span>94 250 ₸</span><span>145 000 ₸</span></div></div>` },
@@ -65,7 +68,7 @@ function goalDirty() {
   const g = ME.settings.goal, dirty = GOALSEL !== (g.style || 'classic') || val('g_title') !== g.title || +val('g_target') !== +g.target || +val('g_base') !== +g.base || val('g_theme') !== g.theme || (GOALSEL === 'dream' && GDREAM !== (g.dream || 'pc'));
   const b = $('#goalSaved'); b.textContent = dirty ? '● Не сохранено' : '✓ Сохранено'; b.style.color = dirty ? '#ffc84a' : '#3ee6c4';
 }
-function postGoal(extra) { $('#goalFrame').style.height = ({ water: 430, thermo: 400, ring: 210, battery: 170, dream: 230 }[GOALSEL] || 150) + 'px'; setTimeout(fitPreviews, 30); try { $('#goalFrame').contentWindow.postMessage(extra || { kzGoal: { style: GOALSEL, dream: GDREAM, title: val('g_title') || 'Цель сбора', target: Math.min(2000000, +val('g_target') || 1), theme: val('g_theme') } }, location.origin); } catch { } }
+function postGoal(extra) { $('#goalFrame').style.height = ({ newyear: 440, water: 430, thermo: 400, ring: 210, battery: 170, dream: 230 }[GOALSEL] || 150) + 'px'; setTimeout(fitPreviews, 30); try { $('#goalFrame').contentWindow.postMessage(extra || { kzGoal: { style: GOALSEL, dream: GDREAM, title: val('g_title') || 'Цель сбора', target: Math.min(2000000, +val('g_target') || 1), theme: val('g_theme') } }, location.origin); } catch { } }
 
 // ---------- голоса озвучки ----------
 const VOICE_LIST = [
@@ -297,6 +300,7 @@ function fitPreviews() {
   Object.entries(PREVIEW_W).forEach(([id, [vw0, vh]]) => { let vw = vw0;
     const f = document.getElementById(id); if (!f) return;
     if (id === 'goalFrame') vw = ['water', 'thermo'].includes(GOALSEL) ? 300 : GOALSEL === 'ring' ? 520 : 680;
+    if (id === 'faceitFrame') vw = { row: 860, card: 520, col: 300 }[FCL.layout] || 860;
     const box = f.parentElement, abs = vh > 0;
     if (!MOB.matches) { f.classList.remove('mob-scale'); f.style.transform = ''; f.style.width = ''; f.style.marginBottom = ''; f.style.marginRight = ''; if (abs) f.style.height = ''; return; }
     const cw = box.clientWidth - (abs ? 0 : parseFloat(getComputedStyle(box).paddingLeft) + parseFloat(getComputedStyle(box).paddingRight));
@@ -317,7 +321,13 @@ const FC_OPTS = [['level', 'Уровень FACEIT'], ['elo', 'ELO'], ['today', '
 const FC_COL = l => l >= 10 ? '#fe1f00' : l >= 8 ? '#ff6309' : l >= 4 ? '#ffc800' : l >= 2 ? '#1ce400' : '#9aa0b0';
 let FCP = null;
 function fcShow() { const o = {}; document.querySelectorAll('#fcOpts input').forEach(i => o[i.dataset.k] = i.checked); return o; }
-function fcPost() { try { $('#faceitFrame').contentWindow.postMessage({ kzFaceitShow: fcShow(), kzFaceit: FCP }, location.origin); } catch { } }
+let FCL = { style: 'classic', layout: 'row' };
+function fcLook() {
+  document.querySelectorAll('#fcStyle button').forEach(b => b.classList.toggle('on', b.dataset.v === FCL.style));
+  document.querySelectorAll('#fcLayout button').forEach(b => b.classList.toggle('on', b.dataset.v === FCL.layout));
+  $('#faceitFrame').style.height = { row: 150, card: 330, col: 520 }[FCL.layout] + 'px'; setTimeout(fitPreviews, 30); fcPost();
+}
+function fcPost() { try { $('#faceitFrame').contentWindow.postMessage({ kzFaceitShow: fcShow(), kzFaceitLook: FCL, kzFaceit: FCP }, location.origin); } catch { } }
 function fcAccount(p) {
   FCP = p; $('#fcLink').classList.toggle('hide', !!p); $('#fcAcc').classList.toggle('hide', !p);
   if (p) { $('#fcAva').src = p.avatar || '/favicon.svg'; $('#fcName').textContent = p.nick; $('#fcSub').textContent = `CS2 · ELO ${p.elo}`; $('#fcLv').textContent = p.level; $('#fcLv').style.background = FC_COL(p.level); }
@@ -326,7 +336,8 @@ function fcAccount(p) {
 function fcInit() {
   const F = (ME.settings.faceit || {}).show || {};
   $('#fcOpts').innerHTML = FC_OPTS.map(([k, nm]) => `<label class="fc-opt">${nm}<span class="sw2"><input type="checkbox" data-k="${k}" ${F[k] ? 'checked' : ''}><i></i></span></label>`).join('');
-  val('fcUrl', ME.urls.widgets.faceit || '');
+  { const f = ME.settings.faceit || {}; FCL = { style: f.style || 'classic', layout: f.layout || 'row' }; }
+  val('fcUrl', ME.urls.widgets.faceit || ''); fcLook();
   if (!$('#faceitFrame').src) { $('#faceitFrame').onload = () => setTimeout(fcPost, 300); $('#faceitFrame').src = (ME.urls.widgets.faceit || '') + '&demo'; }
   if ((ME.settings.faceit || {}).nick) api('/api/faceit/me').then(r => fcAccount(r.player)).catch(() => { fcAccount(null); val('fcNick', ME.settings.faceit.nick); });
   else fcAccount(null);
@@ -485,7 +496,7 @@ function render() {
   val('t_period', s.top.period); val('t_count', s.top.count); val('t_theme', s.top.theme);
   adUi('t_ad', s.top.ad); adUi('g_ad', s.goal.ad);
   val('t_title', s.top.title); val('t_size', s.top.size); val('t_radius', s.top.radius); val('t_opacity', s.top.opacity);
-  val('t_bg', s.top.bg || ''); val('t_bgall', !!s.top.bgall); TROW.row = s.top.row || ''; TROW.tx = s.top.rowtx || ''; topCustUi();
+  val('t_ic', s.top.ic || ''); val('t_ft', s.top.ft || ''); val('t_bg', s.top.bg || ''); val('t_bgall', !!s.top.bgall); TROW.row = s.top.row || ''; TROW.tx = s.top.rowtx || ''; topCustUi();
   TOPSEL = { style: s.top.style || 'classic', font: s.top.font || 'manrope' }; window.__topPrev = TOPSEL.style; topPickers();
   if (document.getElementById('topLinks')) $('#topLinks').innerHTML = [['day', '🏆 ТОП за день', 'обнуляется каждый день в 00:00'], ['month', '🏆 ТОП за месяц', 'с 1-го числа месяца'], ['all', '🏆 ТОП за всё время', 'никогда не обнуляется']].map(([k, nm, ds]) => `<div class="tl"><div class="tl-h"><b>${nm}</b><span>${ds}</span></div><div class="copy-row"><input readonly id="w_top_${k}" value="${ME.urls.widgets['top_' + k]}"><button class="btn btn-primary btn-sm" data-copy="w_top_${k}">Копировать</button><a class="btn btn-ghost btn-sm" href="${ME.urls.widgets['top_' + k]}" target="_blank">↗</a></div></div>`).join('');
   if (!$('#topFrame').src) { $('#topFrame').onload = () => setTimeout(postTop, 400); $('#topFrame').src = ME.urls.widgets.top + '&demo'; } else postTop();
@@ -559,7 +570,7 @@ const collectors = {
     variations: readList('#varList'), ...alertsExtra() } }),
   censor: () => ({ censor: { words: val('c_words'), strip_links: val('c_strip_links') } }),
   nicks: () => ({ nicks: Object.fromEntries(readList('#nicksList').map(r => [r.k, r.v])) }),
-  top: () => ({ top: { period: val('t_period'), count: val('t_count'), theme: val('t_theme'), style: TOPSEL.style, font: TOPSEL.font, title: val('t_title'), size: val('t_size'), radius: +val('t_radius'), opacity: +val('t_opacity'), bg: val('t_bg'), bgall: val('t_bgall'), row: TROW.row, rowtx: TROW.tx, ...(ME.plan.shop ? { ad: val('t_ad') } : {}) } }),
+  top: () => ({ top: { period: val('t_period'), count: val('t_count'), theme: val('t_theme'), style: TOPSEL.style, font: TOPSEL.font, title: val('t_title'), size: val('t_size'), radius: +val('t_radius'), opacity: +val('t_opacity'), bg: val('t_bg'), ic: val('t_ic'), ft: val('t_ft'), bgall: val('t_bgall'), row: TROW.row, rowtx: TROW.tx, ...(ME.plan.shop ? { ad: val('t_ad') } : {}) } }),
   goal: () => {
     const t = +val('g_target');
     if (!t || t < 1 || t > 2000000) throw new Error('Цель сбора — от 1 до 2 000 000 ₸');
@@ -634,7 +645,9 @@ $('#fcUnlink').onclick = async () => { if (!confirm('Отвязать аккау
 $('#fcOpts').addEventListener('change', fcPost);
 $('#cardsGrid').addEventListener('input', e => { const r = e.target.closest('[data-ck]'); if (r) cardPost(r.dataset.ck); });
 $('#cardsSave').onclick = async () => { const cards = Object.fromEntries(CARD_DEF.map(([k]) => [k, cardVal(k)])); try { const r = await api('/api/settings', { method: 'PUT', body: { cards } }); ME.settings = r.settings; toast('Карточки сохранены — виджеты обновятся сами ✓'); } catch (e) { toast(e.message, true); } };
-$('#fcSave').onclick = async () => { try { const r = await api('/api/settings', { method: 'PUT', body: { faceit: { show: fcShow() } } }); ME.settings = r.settings; toast('Сохранено — виджет обновится сам ✓'); } catch (e) { toast(e.message, true); } };
+for (const [id, k] of [['#fcStyle', 'style'], ['#fcLayout', 'layout']]) $(id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; FCL[k] = b.dataset.v; fcLook(); };
+$('#fcSave2').onclick = () => $('#fcSave').click();
+$('#fcSave').onclick = async () => { try { const r = await api('/api/settings', { method: 'PUT', body: { faceit: { show: fcShow(), ...FCL } } }); ME.settings = r.settings; toast('Сохранено — виджет обновится сам ✓'); } catch (e) { toast(e.message, true); } };
 function mVolPct() { const e = document.getElementById('m_volPct'); if (e) e.textContent = Math.round(+val('m_volume') * 100) + '%'; }
 if (document.getElementById('m_volume')) $('#m_volume').addEventListener('input', mVolPct);
 if (document.getElementById('a_vmix')) $('#a_vmix').onchange = e => {
@@ -1047,6 +1060,7 @@ function topCustUi() {
   q('#t_rows').innerHTML = '<button type="button" class="def ' + (!TROW.row ? 'on' : '') + '" data-rc="">Как в дизайне</button>' + ROW_COLORS.map(c => `<button type="button" data-rc="${c}" class="${TROW.row === c ? 'on' : ''}" style="background:${c}"></button>`).join('');
   q('#t_txs').innerHTML = '<button type="button" class="def ' + (!TROW.tx ? 'on' : '') + '" data-tc="">Авто</button>' + TX_COLORS.map(c => `<button type="button" data-tc="${c}" class="${TROW.tx === c ? 'on' : ''}" style="background:${c}"></button>`).join('');
   if (TROW.row) q('#t_row').value = TROW.row;
+  for (const [i, p] of [['#t_ic', '#ticPrev'], ['#t_ft', '#tftPrev']]) { const u = q(i).value, x = q(p); x.style.background = u ? `#ffcc00 center/${i === '#t_ic' ? 'contain' : 'cover'} no-repeat url("${u}")` : ''; x.querySelector('span').style.display = u ? 'none' : ''; }
   const b = q('#t_bg').value, pv = q('#tbgPrev');
   pv.style.background = b ? `center/cover no-repeat url("${b}")` : ''; pv.querySelector('span').style.display = b ? 'none' : '';
 }

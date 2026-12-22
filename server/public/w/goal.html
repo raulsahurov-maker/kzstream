@@ -121,6 +121,26 @@
   @keyframes win{50%{transform:translateY(-16px)}}
   .s-dream .conf{position:absolute;width:7px;height:11px;top:-10px;border-radius:2px;animation:cf 1.8s ease-in forwards}
   @keyframes cf{to{transform:translateY(150px) rotate(540deg);opacity:0}}
+  /* ===== НОВОГОДНЯЯ ЁЛКА: огни зажигаются снизу вверх вместе со сбором ===== */
+  .s-newyear .g{width:600px;border-radius:24px;overflow:hidden;border:2px solid #e8c56a;box-shadow:0 0 0 3px rgba(10,16,48,.7),0 14px 40px rgba(0,0,0,.5);background:#0a1440;color:#fff}
+  .s-newyear .sc{display:block;width:100%;height:300px}
+  .s-newyear .str{fill:none;stroke:#ffe39a;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:0 10}
+  .s-newyear .str.b{animation:nyBl 2.2s ease-in-out infinite}.s-newyear .str.c{animation:nyBl 2.2s -1.1s ease-in-out infinite}
+  @keyframes nyBl{50%{opacity:.45}}
+  .s-newyear .lt{opacity:.16;transition:opacity 1s}.s-newyear .lt.on{opacity:1}
+  .s-newyear .lt.on.tw{animation:nyBl 1.7s ease-in-out infinite}
+  .s-newyear .star{opacity:.55;transform-box:fill-box;transform-origin:center;transition:opacity 1s}
+  .s-newyear .g.done .star{opacity:1;animation:nySt 1.2s ease-in-out infinite}
+  @keyframes nySt{50%{transform:scale(1.25)}}
+  .s-newyear .fl{animation:nyFl linear infinite}
+  @keyframes nyFl{from{transform:translate(0,-20px)}to{transform:translate(18px,320px)}}
+  .s-newyear .pn{position:relative;padding:12px 18px 16px;background:linear-gradient(180deg,#b3121f,#7c0a15);border-top:2px solid #e8c56a}
+  .s-newyear .pn .ttl{font-size:19px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+  .s-newyear .pn .pc{font-family:Montserrat Alternates;font-weight:800;font-size:22px;color:#ffe08a}
+  .s-newyear .bar{position:relative;height:40px;margin-top:9px;border-radius:22px;background:rgba(6,10,36,.75);border:2px solid #ffe9b0;overflow:hidden}
+  .s-newyear .fill{position:absolute;inset:0 auto 0 0;overflow:hidden;border-radius:20px;background:linear-gradient(180deg,#35b45f,#0d7a37);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+  .s-newyear .fill::before{content:"";position:absolute;top:0;bottom:0;left:-80px;right:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 14px,transparent 14px 28px);background-size:40px 40px;animation:stripes 1.4s linear infinite}
+  .s-newyear .in{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-family:Montserrat Alternates;font-weight:800;font-size:18px;text-shadow:0 2px 5px rgba(0,0,0,.75)}
   .s-minimal .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--w-a),var(--w-b));transition:width 1.4s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 10px var(--w-a)}
 </style></head><body>
 <div class="g" id="g" data-fit></div>
@@ -135,7 +155,37 @@
   const pct = () => G.target ? Math.min(100, G.sum / G.target * 100) : 0;
   const n0 = n => Number(n || 0).toLocaleString('ru-RU').replace(/,/g, ' ');
 
+  // новогодняя сцена целиком нарисована кодом
+  function nyScene() {
+    let sd = 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const X = 285, top = 46, bot = 252, col = ['#ffd95a', '#ff5a4a', '#fff3c4', '#ffb52e', '#7fe0ff'];
+    const tier = (y0, y1, w) => { let d = `M${X} ${y0}`; const n = 6; d += ` L${X + w} ${y1}`; for (let i = 0; i < n; i++) { const a = X + w - (2 * w / n) * (i + .5), b = X + w - (2 * w / n) * (i + 1); d += ` Q${a} ${y1 + 13} ${b} ${y1 - (i === n - 1 ? 0 : 3)}`; } return d + 'Z'; };
+    const lights = [...Array(74)].map((_, i) => { const k = .05 + .93 * Math.sqrt(R()), y = top + 12 + (bot - top - 14) * k, w = (y - top) * .4, x = X + (R() * 2 - 1) * w, r = i % 6 ? 2.6 : 5.2;
+      return `<circle class="lt ${R() > .55 ? 'tw' : ''}" data-k="${((bot - y) / (bot - top)).toFixed(3)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col[i % 5]}" style="animation-delay:-${(R() * 2).toFixed(2)}s"/>`; }).join('');
+    const ends = [[-10, 70], [-10, 125], [-10, 175], [-10, 214], [70, 236], [610, 236], [610, 205], [610, 165], [150, -10], [400, -10]];
+    const str = ends.map(([x, y], i) => { const mx = (X + x) / 2, my = Math.max(y, 66) + (y < 0 ? 0 : 26 - i); return `<path class="str ${i % 2 ? 'b' : 'c'}" d="M${X} ${y < 0 ? 40 : 66} Q${mx} ${y < 0 ? 34 : my} ${x} ${y}"/>`; }).join('');
+    // еловая лапа с шарами в правом верхнем углу
+    let fir = ''; for (let i = 0; i < 230; i++) { const t = R(), a = Math.PI * (.52 + R() * .5), bx = 612 - t * 172, by = -6 + t * 34 + R() * 60 * (1 - t * .55), l = 16 + R() * 20; fir += `<path d="M${bx.toFixed(1)} ${by.toFixed(1)}l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}" stroke="${['#0f5a33', '#1c7a45', '#0a4427', '#2c9457'][i % 4]}"/>`; }
+    const ball = (x, y, r, c, s) => `<path d="M${x} ${y - r - 9}v9" stroke="#e8c56a" stroke-width="2"/><rect x="${x - 3.5}" y="${y - r - 4}" width="7" height="5" rx="1.5" fill="#e8c56a"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>${s ? `<path d="M${x - r * .97} ${y + 2}Q${x} ${y + r * .5} ${x + r * .97} ${y + 2}" stroke="#ffe08a" stroke-width="3" fill="none"/>` : ''}<ellipse cx="${x - r * .35}" cy="${y - r * .4}" rx="${r * .26}" ry="${r * .17}" fill="#fff" opacity=".75"/>`;
+    const snow = [...Array(26)].map(() => `<circle class="fl" cx="${(R() * 600).toFixed(0)}" cy="0" r="${(1.2 + R() * 2).toFixed(1)}" fill="#fff" opacity="${(.45 + R() * .5).toFixed(2)}" style="animation-duration:${(5 + R() * 6).toFixed(1)}s;animation-delay:-${(R() * 11).toFixed(1)}s"/>`).join('');
+    const houses = [[0, 70, 78], [66, 56, 58], [118, 62, 92], [418, 66, 84], [480, 58, 60], [534, 70, 96]].map(([x, w, h]) => `<path d="M${x} 256V${256 - h}l${w / 2} -20l${w / 2} 20V256Z" fill="#16205a"/><path d="M${x - 3} ${256 - h + 2}l${w / 2 + 3} -23l${w / 2 + 3} 23" stroke="#dfeaff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` + [...Array(6)].map((_, i) => `<rect x="${x + w * (i % 2 ? .58 : .2)}" y="${256 - h + 14 + (i >> 1) * 22}" width="11" height="13" rx="2" fill="${R() > .3 ? '#ffcf6a' : '#2a3678'}"/>`).join('')).join('');
+    return `<svg class="sc" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice"><defs>
+      <linearGradient id="nyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d33"/><stop offset=".7" stop-color="#1b2a86"/><stop offset="1" stop-color="#4a3c9a"/></linearGradient>
+      <linearGradient id="nyT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b4d2b"/><stop offset=".5" stop-color="#1f8a4c"/><stop offset="1" stop-color="#083c21"/></linearGradient>
+      <radialGradient id="nyG"><stop offset="0" stop-color="#ffd36a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="nyR" cx=".35" cy=".3"><stop offset="0" stop-color="#ff7a66"/><stop offset="1" stop-color="#a80f1c"/></radialGradient><radialGradient id="nyO" cx=".35" cy=".3"><stop offset="0" stop-color="#fff0a8"/><stop offset="1" stop-color="#d9951a"/></radialGradient>
+      <pattern id="nyF" width="30" height="24" patternUnits="userSpaceOnUse"><path d="M0 24L15 0L30 24M0 0L15 24L30 0" stroke="#fff" stroke-width="2.4" fill="none"/></pattern></defs>
+      <rect width="600" height="300" fill="url(#nyS)"/>${houses}<ellipse cx="${X}" cy="160" rx="230" ry="150" fill="url(#nyG)"/>${str}
+      <path d="M0 254Q150 238 300 252T600 250V300H0Z" fill="#e9f1ff"/>
+      <rect x="${X - 9}" y="246" width="18" height="20" fill="#5a3216"/>
+      <g fill="url(#nyT)"><path d="${tier(150, 246, 88)}"/><path d="${tier(98, 194, 64)}"/><path d="${tier(top, 138, 40)}"/></g>${lights}
+      <path class="star" d="M${X} 20l5.6 13 14 1.2-10.700 9.200 3.300 13.700L${X} 50l-12.200 7.100 3.300-13.700-10.700-9.200 14-1.200Z" fill="#ffe27a" stroke="#fff6cf"/>
+      <rect x="${X - 118}" y="262" width="236" height="30" rx="5" fill="#c01525"/><rect x="${X - 118}" y="262" width="236" height="30" rx="5" fill="url(#nyF)" opacity=".85"/><rect x="${X - 118}" y="262" width="236" height="30" rx="5" fill="none" stroke="#fff" stroke-width="3"/>
+      <g stroke-width="2.6" stroke-linecap="round" fill="none">${fir}</g>${ball(470, 62, 15, 'url(#nyR)', 1)}${ball(516, 92, 19, 'url(#nyO)')}${ball(562, 78, 17, 'url(#nyR)', 1)}${ball(578, 126, 13, 'url(#nyO)')}${ball(440, 44, 10, 'url(#nyO)')}
+      ${snow}</svg>`;
+  }
   const T = {
+    newyear: () => nyScene() + `<div class="pn"><div class="row"><span class="ttl" data-title></span><span class="pc" data-pc></span></div><div class="bar"><div class="fill" data-w></div><div class="in"><span data-sum></span><span data-target></span></div></div></div>`,
     classic: () => `<div class="bar"><div class="fill" data-w></div><div class="in"><span class="num" data-sum></span><span class="ttl" data-title></span><span class="num t2" data-target></span></div></div>`,
     gold: () => `<div class="bar"><div class="fill" data-w></div><div class="in"><span class="num" data-sum></span><span class="ttl" data-title></span><span class="num t2" data-target></span></div></div>`,
     neon: () => `<div class="row"><span class="ttl" data-title></span><span class="pc" data-pc></span></div><div class="tube"><div class="fill" data-w></div></div><div class="row nums"><span data-sum></span><span data-target></span></div>`,
@@ -192,6 +242,7 @@
       if (p >= 100 && !run.dataset.won) { run.dataset.won = 1; for (let i = 0; i < 30; i++) { const c = document.createElement('i'); c.className = 'conf'; c.style.left = (40 + Math.random() * 60) + '%'; c.style.background = `hsl(${Math.random() * 360},90%,60%)`; c.style.animationDelay = Math.random() * .8 + 's'; $('.field').appendChild(c); setTimeout(() => c.remove(), 3000); } }
       if (p < 100) delete run.dataset.won;
     }
+    document.querySelectorAll('.lt').forEach(e => e.classList.toggle('on', +e.dataset.k <= p / 100));
     const arc = $('[data-arc]'); if (arc) arc.style.strokeDashoffset = 339.3 * (1 - p / 100);
     // батарейка: 10 делений, цвет от красного к зелёному
     const cells = document.querySelectorAll('.cell');

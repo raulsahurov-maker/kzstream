@@ -146,9 +146,10 @@ process.on('SIGTERM', flushAndExit); process.on('SIGINT', flushAndExit);
 
 // ---------- настройки по умолчанию ----------
 const INFO_STYLES = ['plate', 'plain', 'neon', 'gold', 'glass', 'outline', 'gradient', 'fire'];
-const TOP_STYLES = ['classic', 'glassneon', 'esports', 'darkgold', 'hud', 'vice', 'fire', 'cs2', 'legend', 'newyear', 'xmas', 'royal', 'volt', 'pixel'], TOP_FREE = ['classic', 'pixel', 'xmas', 'newyear', 'legend', 'cs2', 'fire', 'vice', 'glassneon', 'esports', 'darkgold', 'hud'], TOP_FONTS = ['manrope', 'montserrat', 'unbounded', 'oswald', 'rubik', 'inter'];
+const TOP_STYLES = ['classic', 'glassneon', 'esports', 'darkgold', 'hud', 'vice', 'fire', 'cs2', 'legend', 'newyear', 'xmas', 'royal', 'volt', 'pixel', 'brasil'], TOP_FREE = ['classic', 'brasil', 'pixel', 'xmas', 'newyear', 'legend', 'cs2', 'fire', 'vice', 'glassneon', 'esports', 'darkgold', 'hud'], TOP_FONTS = ['manrope', 'montserrat', 'unbounded', 'oswald', 'rubik', 'inter'];
 // стили цели сбора: первые три — бесплатно, остальные с тарифа Lite
-const GOAL_STYLES = ['classic', 'neon', 'battery', 'dream', 'water', 'ring', 'thermo', 'gold', 'minimal'], GOAL_FREE = ['classic', 'neon', 'battery', 'dream'];
+const FC_STYLES = ['classic', 'newyear'], FC_LAYOUTS = ['row', 'card', 'col'];
+const GOAL_STYLES = ['classic', 'newyear', 'neon', 'battery', 'dream', 'water', 'ring', 'thermo', 'gold', 'minimal'], GOAL_FREE = ['classic', 'newyear', 'neon', 'battery', 'dream'];
 const DREAMS = ['pc', 'phone', 'car', 'house', 'travel', 'game', 'mic', 'mouse', 'headphones', 'event'];
 const GOAL_MAX = 2000000;
 // стили алертов: classic и meme (свои видео/гифки) — бесплатно, денежный дождь и монетка — с Lite
@@ -215,14 +216,14 @@ function defaults(nick) {
     censor: { words: '', strip_links: true },
     nicks: {},
     goal: { title: 'Цель сбора', target: 100000, base: 0, start_at: Date.now(), theme: 'default', style: 'classic' },
-    top: { period: 'month', count: 5, theme: 'default', style: 'classic', font: 'manrope', title: '', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '' },
+    top: { period: 'month', count: 5, theme: 'default', style: 'classic', font: 'manrope', title: '', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '', ic: '', ft: '' },
     roulette: { enabled: true, min: 500, style: 'wheel',
       tasks: ['Спеть песню', 'Катка без прицела', '10 отжиманий', 'Говорить с акцентом', 'Ответить на 3 вопроса', 'Танец 15 сек'] },
     media: { enabled: true, min: 100, max_sec: 180, volume: 0.6 },
     info: { lines: ['Донаты через Kaspi — ссылка в описании!'], interval: 8, theme: 'default', label: 'INFO', speed: 'normal', dir: 'right', show_last: true },
     timer: { end_at: 0, paused_left: 0, running: false, sec_per_100: 30, theme: 'default' },
     cards: { kaspi: { value: '', name: '' }, halyk: { value: '', name: '' }, freedom: { value: '', name: '' }, twitch: { value: '', name: '' }, instagram: { value: '', name: '' }, youtube: { value: '', name: '' }, telegram: { value: '', name: '' }, blackrussia: { value: '', name: '', promo: '' } },
-    faceit: { nick: '', show: { level: true, elo: true, today: true, kd: true, wr: true, hs: true, adr: false, matches: true, streak: false, last: true, flag: true } },
+    faceit: { nick: '', style: 'classic', layout: 'row', show: { level: true, elo: true, today: true, kd: true, wr: true, hs: true, adr: false, matches: true, streak: false, last: true, flag: true } },
     hotkeys: [], webhooks: [],
   };
 }
@@ -860,6 +861,8 @@ app.put('/api/settings', auth, (req, res) => {
     if (b.top.opacity !== undefined) s.top.opacity = Math.min(1, Math.max(0.3, +b.top.opacity || 0.9));
     // свой фон (фото) и цвет строк
     if (b.top.bg !== undefined) { const v = clampStr(b.top.bg, 500); s.top.bg = /^(https?:\/\/|\/u\/)/.test(v) ? v : ''; }
+    // значок у заголовка и картинка снизу (дизайн «Brasil»)
+    for (const k of ['ic', 'ft']) if (b.top[k] !== undefined) { const v = clampStr(b.top[k], 500); s.top[k] = /^(https?:\/\/|\/u\/)/.test(v) ? v : ''; }
     if (b.top.bgall !== undefined) s.top.bgall = !!b.top.bgall;
     if (b.top.row !== undefined) s.top.row = /^#[0-9a-f]{6}$/i.test(b.top.row) ? b.top.row : '';
     if (b.top.rowtx !== undefined) s.top.rowtx = /^#[0-9a-f]{6}$/i.test(b.top.rowtx) ? b.top.rowtx : '';
@@ -897,6 +900,8 @@ app.put('/api/settings', auth, (req, res) => {
     s.cards[k] = { value: clampStr(b.cards[k].value, 60), name: clampStr(b.cards[k].name, 40) };
     if (k === 'blackrussia') s.cards[k].promo = clampStr(b.cards[k].promo, 30);
   }
+  if (b.faceit && FC_STYLES.includes(b.faceit.style)) s.faceit.style = b.faceit.style;
+  if (b.faceit && FC_LAYOUTS.includes(b.faceit.layout)) s.faceit.layout = b.faceit.layout;
   if (b.faceit && b.faceit.show) {
     const F = s.faceit.show;
     for (const k of Object.keys(F)) if (b.faceit.show[k] !== undefined) F[k] = !!b.faceit.show[k];
@@ -1424,8 +1429,9 @@ app.get('/api/faceit/me', auth, async (req, res) => {
 app.get('/api/w/:token/faceit', async (req, res) => {
   const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Неверная ссылка' });
   const s = getSettings(u);
-  if (!s.faceit.nick) return res.json({ player: null, show: s.faceit.show });
-  try { res.json({ player: withTrack(await faceit.getPlayer(s.faceit.nick)), show: s.faceit.show }); } catch (e) { res.status(502).json({ error: e.message, show: s.faceit.show }); }
+  const look = { show: s.faceit.show, style: s.faceit.style, layout: s.faceit.layout };
+  if (!s.faceit.nick) return res.json({ player: null, ...look });
+  try { res.json({ player: withTrack(await faceit.getPlayer(s.faceit.nick)), ...look }); } catch (e) { res.status(502).json({ error: e.message, ...look }); }
 });
 // диагностика доступа к FACEIT (без личных данных)
 app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.getPlayer(req.query.nick || 'donk', true); res.json({ ok: true, key: faceit.hasKey(), ...d, id: undefined, avatar: undefined, debug: faceit.debug() }); } catch (e) { res.json({ ok: false, key: faceit.hasKey(), error: e.message }); } });

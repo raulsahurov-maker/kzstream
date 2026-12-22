@@ -692,6 +692,9 @@ aside{display:flex;flex-direction:column}
           </div>
           <div>
             <div class="field"><label>Дизайн <span class="lock" data-need="shop">Lite</span></label><div class="designs" id="t_styles"></div></div>
+            <div class="field" id="t_br_field" style="display:none"><label>Картинки дизайна «Brasil»</label><div class="row">
+              <div><div class="up-banner" id="ticPrev" style="height:74px"><span>Значок слева и справа от заголовка</span></div><div class="up-btns"><label class="btn btn-ghost btn-sm">📁 Загрузить<input type="file" accept="image/*" hidden data-up="t_ic" data-upsave="top"></label><button class="btn btn-ghost btn-sm" type="button" data-unset="t_ic" data-unsave="top">Убрать</button></div><select id="t_ic" data-files="image" hidden></select></div>
+              <div><div class="up-banner" id="tftPrev" style="height:74px"><span>Картинка снизу</span></div><div class="up-btns"><label class="btn btn-ghost btn-sm">📁 Загрузить<input type="file" accept="image/*" hidden data-up="t_ft" data-upsave="top"></label><button class="btn btn-ghost btn-sm" type="button" data-unset="t_ft" data-unsave="top">Убрать</button></div><select id="t_ft" data-files="image" hidden></select></div></div></div>
             <div class="field" id="t_theme_field"><label>Цвета «Классики» <span class="lock" data-need="shop">Lite</span></label><select id="t_theme" data-themes></select></div>
             <div class="field"><label>Шрифт <span class="lock" data-need="shop">Lite</span></label><div class="fonts" id="t_fonts"></div></div>
             <div class="row">
@@ -842,6 +845,11 @@ aside{display:flex;flex-direction:column}
       <h3>Ссылка для OBS / TikTok LIVE Studio</h3>
       <div class="copy-row" style="margin-top:10px"><input readonly id="fcUrl"><button class="btn btn-primary" data-copy="fcUrl">Копировать</button></div>
       <p class="muted" style="font-size:12.5px;margin:8px 0 12px">OBS / TikTok LIVE Studio → «Добавить источник» → «Ссылка» (в OBS — «Браузер»). Статистика обновляется примерно раз в 5 минут.</p>
+      <div class="row" style="margin-bottom:12px">
+        <div class="field"><label>Стиль</label><div class="shape2" id="fcStyle"><button type="button" data-v="classic" class="on">Классика</button><button type="button" data-v="newyear">🎄 Новогодний</button></div></div>
+        <div class="field"><label>Форма</label><div class="shape2" id="fcLayout"><button type="button" data-v="row" class="on">Полоса</button><button type="button" data-v="card">Широкий блок</button><button type="button" data-v="col">Столбик</button></div></div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="fcSave2" style="margin-bottom:12px">Сохранить</button>
       <div class="fc-prev"><iframe id="faceitFrame" title="Превью FACEIT"></iframe></div>
     </div>
     <div class="card">

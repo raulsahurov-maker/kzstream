@@ -22,6 +22,42 @@
   .last i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:12px}
   .last .W{background:#2ecc40;color:#062b0b}.last .L{background:#ff3b3b;color:#fff}
   .err{color:#fff;font:700 15px Onest;background:rgba(0,0,0,.7);padding:10px 14px;border-radius:12px}
+
+  /* ===== форма: card — широкий блок в два ряда, col — столбик ===== */
+  .fc.card{flex-wrap:wrap;width:470px;justify-content:center;gap:14px 18px;padding:18px 20px}
+  .fc.card .who{flex:1 1 auto}
+  .fc.card .sep,.fc.col .sep{width:100%;height:1px;margin:0}
+  .fc.card .st{width:100%;display:grid;grid-template-columns:repeat(var(--c,4),1fr);gap:14px 8px}
+  .fc.card .last i{width:34px;height:30px;font-size:15px}.fc.card .last{gap:9px}
+  .fc.col{flex-direction:column;width:250px;gap:13px;padding:20px 16px;text-align:center}
+  .fc.col .lvl,.fc.col .lvl svg{width:104px;height:104px}.fc.col .lvl b{font-size:40px}
+  .fc.col .who{align-items:center;max-width:100%}.fc.col .nm{max-width:218px;overflow:hidden}.fc.col .elo{font-size:32px}
+  .fc.col .st{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px 6px}
+  .fc.col .last i{width:32px;height:30px;font-size:15px}.fc.col .last{gap:8px}
+  .fc.card .s b,.fc.col .s b{font-size:22px}
+
+  /* ===== НОВОГОДНИЙ стиль ===== */
+  .deco{display:none}
+  .fc.ny{position:relative;overflow:hidden;padding-top:42px;border:2px solid #e8c56a;background:radial-gradient(120% 90% at 50% 115%,rgba(210,232,255,.4),transparent 60%),linear-gradient(180deg,#0a1445,#16246f 65%,#2c3a94);box-shadow:0 0 0 3px rgba(8,14,44,.6),0 12px 40px rgba(0,0,0,.45)}
+  .fc.ny.row{padding-bottom:20px;padding-right:96px}
+  .fc.ny.card{padding-top:48px;padding-bottom:30px}.fc.ny.col{padding-top:50px;padding-bottom:78px}
+  .fc.ny>*:not(.deco){position:relative;z-index:2}
+  .fc.ny .deco{display:block;position:absolute;inset:0;z-index:1;pointer-events:none}
+  .deco .gr{position:absolute;left:0;right:0;top:0;height:34px;background-repeat:round;background-size:88px 34px}
+  .deco .g1{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2788%27%20height%3D%2734%27%20viewBox%3D%270%200%2088%2034%27%3E%3Cpath%20d%3D%27M0%205Q22%2020%2044%209T88%205%27%20fill%3D%27none%27%20stroke%3D%27%230c5a33%27%20stroke-width%3D%273%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2722%27%20r%3D%2710%27%20fill%3D%27%23ff4b45%27%20opacity%3D%27.28%27/%3E%3Crect%20x%3D%279.5%27%20y%3D%2712%27%20width%3D%275%27%20height%3D%275%27%20rx%3D%271%27%20fill%3D%27%23e8c56a%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2722%27%20rx%3D%274.6%27%20ry%3D%276.4%27%20fill%3D%27%23ff4b45%27/%3E%3Ccircle%20cx%3D%2756%27%20cy%3D%2719%27%20r%3D%2710%27%20fill%3D%27%2338d27a%27%20opacity%3D%27.28%27/%3E%3Crect%20x%3D%2753.5%27%20y%3D%279%27%20width%3D%275%27%20height%3D%275%27%20rx%3D%271%27%20fill%3D%27%23e8c56a%27/%3E%3Cellipse%20cx%3D%2756%27%20cy%3D%2719%27%20rx%3D%274.6%27%20ry%3D%276.4%27%20fill%3D%27%2338d27a%27/%3E%3C/svg%3E");animation:gb 1.8s ease-in-out infinite}
+  .deco .g2{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2788%27%20height%3D%2734%27%20viewBox%3D%270%200%2088%2034%27%3E%3Ccircle%20cx%3D%2734%27%20cy%3D%2723%27%20r%3D%2710%27%20fill%3D%27%23ffd23f%27%20opacity%3D%27.28%27/%3E%3Crect%20x%3D%2731.5%27%20y%3D%2713%27%20width%3D%275%27%20height%3D%275%27%20rx%3D%271%27%20fill%3D%27%23e8c56a%27/%3E%3Cellipse%20cx%3D%2734%27%20cy%3D%2723%27%20rx%3D%274.6%27%20ry%3D%276.4%27%20fill%3D%27%23ffd23f%27/%3E%3Ccircle%20cx%3D%2777%27%20cy%3D%2719%27%20r%3D%2710%27%20fill%3D%27%235cc8ff%27%20opacity%3D%27.28%27/%3E%3Crect%20x%3D%2774.5%27%20y%3D%279%27%20width%3D%275%27%20height%3D%275%27%20rx%3D%271%27%20fill%3D%27%23e8c56a%27/%3E%3Cellipse%20cx%3D%2777%27%20cy%3D%2719%27%20rx%3D%274.6%27%20ry%3D%276.4%27%20fill%3D%27%235cc8ff%27/%3E%3C/svg%3E");animation:gb 1.8s -.9s ease-in-out infinite}
+  @keyframes gb{50%{opacity:.4}}
+  .deco .dr{position:absolute;left:-4%;right:-4%;bottom:-16px;height:30px;border-radius:50% 50% 0 0;background:#eef5ff}
+  .deco .tr{position:absolute;right:16px;bottom:4px;width:66px;height:84px}
+  .fc.ny.card .tr{top:34px;bottom:auto;right:20px}
+  .fc.ny.col .tr{left:50%;right:auto;margin-left:-29px;width:58px;height:72px}
+  .deco .sn{position:absolute;top:-8px;border-radius:50%;background:#fff;animation:sf linear infinite}
+  @keyframes sf{to{transform:translate(14px,var(--h,460px))}}
+  .fc.ny .elo{color:#ffd65c;text-shadow:0 0 14px rgba(255,205,80,.45)}.fc.ny .elo small,.fc.ny .s span{color:#cfe0ff}
+  .fc.ny .sep{background:rgba(255,232,170,.4)}
+  .fc.ny .last .W{background:#2fbf62;color:#fff}.fc.ny .last .L{background:#d0202f}
+  .fc.ny .last i{border-radius:50%;width:26px;height:26px;font-size:12px;box-shadow:inset 0 0 0 2px rgba(255,236,180,.75)}
+  .fc.ny.card .last i,.fc.ny.col .last i{width:33px;height:33px;font-size:14px}
 </style></head><body>
 <div class="fc" id="fc" data-fit></div>
 <script src="/w/widget.js"></script>
@@ -30,7 +66,9 @@
   const { on, start, token, esc } = KZ;
   const demo = new URLSearchParams(location.search).has('demo');
   const COL = l => l >= 10 ? '#fe1f00' : l >= 8 ? '#ff6309' : l >= 4 ? '#ffc800' : l >= 2 ? '#1ce400' : '#eeeeee';
-  let P = null, SH = {};
+  let P = null, SH = {}, LK = { style: 'classic', layout: 'row' };
+  const look = f => { if (f) LK = { style: f.style === 'newyear' ? 'newyear' : 'classic', layout: ['card', 'col'].includes(f.layout) ? f.layout : 'row' }; };
+  const DECO = `<div class="deco"><div class="dr"></div><svg class="tr" viewBox="0 0 66 84"><rect x="29" y="72" width="8" height="10" fill="#6a3b1a"/><path d="M33 34L58 74H8Z" fill="#0d5c33"/><path d="M33 20L53 54H13Z" fill="#17784a"/><path d="M33 8L46 34H20Z" fill="#22935a"/><path d="M33 1l2.400 5 5.500.6-4.100 3.700 1.200 5.400L33 13l-5 2.700 1.200-5.400-4.100-3.700 5.500-.6Z" fill="#ffe27a"/><g><circle cx="28" cy="30" r="2.500" fill="#ff5a4a"/><circle cx="40" cy="44" r="3" fill="#ffd23f"/><circle cx="24" cy="50" r="3" fill="#7fe0ff"/><circle cx="33" cy="62" r="3" fill="#ff5a4a"/><circle cx="48" cy="68" r="3" fill="#ffd23f"/><circle cx="17" cy="69" r="3" fill="#ffd23f"/></g></svg>${[...Array(18)].map((_, i) => `<i class="sn" style="left:${(i * 37 + 5) % 100}%;width:${2 + i % 3}px;height:${2 + i % 3}px;opacity:${.4 + (i % 5) / 9};animation-duration:${5 + (i * 7) % 6}s;animation-delay:-${(i * 13) % 11}s"></i>`).join('')}<div class="gr g1"></div><div class="gr g2"></div></div>`;
   const n = (v, d = 1) => v == null ? '—' : (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('ru-RU').replace(/,/g, '.').replace(/ /g, ' ');
   function draw() {
     const el = document.getElementById('fc');
@@ -41,22 +79,23 @@
     const tw = (P.today_w || 0) + (P.today_l || 0);
     const stats = [S.today && tw && [(P.today_elo > 0 ? '+' : '') + P.today_elo, 'ELO СЕГОДНЯ'], S.today && tw && [`${P.today_w}W-${P.today_l}L`, 'СЕГОДНЯ'], S.kd && P.kd != null && [n(P.kd, 2).replace(/0$/, ''), 'K/D'], S.wr && P.wr != null && [n(P.wr, 0) + '%', 'WINRATE'], S.hs && P.hs != null && [n(P.hs, 0) + '%', 'HS'], S.adr && P.adr != null && [n(P.adr, 1), 'ADR'],
       S.matches && P.matches != null && [n(P.matches, 0), 'МАТЧЕЙ'], S.streak && P.streak != null && [n(P.streak, 0), 'СЕРИЯ']].filter(Boolean);
-    el.innerHTML = (S.level ? `<div class="lvl"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7" stroke-dasharray="${L} 999" stroke-linecap="round"/><circle cx="37" cy="37" r="30" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="${L * pct} 999" stroke-linecap="round"/></svg><b style="color:${P.level >= 10 ? '#fff' : c}">${P.level}</b></div>` : '')
+    el.className = `fc ${LK.layout} ${LK.style === 'newyear' ? 'ny' : ''} ${el.classList.contains('on') ? 'on' : ''}`;
+    el.innerHTML = (LK.style === 'newyear' ? DECO : '') + (S.level ? `<div class="lvl"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7" stroke-dasharray="${L} 999" stroke-linecap="round"/><circle cx="37" cy="37" r="30" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="${L * pct} 999" stroke-linecap="round"/></svg><b style="color:${P.level >= 10 ? '#fff' : c}">${P.level}</b></div>` : '')
       + `<div class="who"><div class="nm">${S.flag && P.country ? `<img src="https://flagcdn.com/48x36/${esc(P.country)}.png" alt="">` : ''}${esc(P.nick)}</div>${S.elo ? `<div class="elo">${P.elo}<small>ELO</small></div>` : ''}</div>`
-      + (stats.length ? `<div class="sep"></div><div class="st">${stats.map(([v, l]) => `<div class="s"><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : '')
+      + (stats.length ? `<div class="sep"></div><div class="st" style="--c:${stats.length === 4 || stats.length > 6 ? 4 : Math.min(3, stats.length)}">${stats.map(([v, l]) => `<div class="s"><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : '')
       + (S.last && P.last && P.last.length ? `<div class="sep"></div><div class="last">${P.last.map(r => `<i class="${r}">${r}</i>`).join('')}</div>` : '');
     requestAnimationFrame(() => el.classList.add('on'));
   }
   async function load() {
-    try { const r = await fetch(`/api/w/${encodeURIComponent(token)}/faceit`).then(r => r.json()); SH = r.show || SH; if (r.player) P = r.player; else if (!r.error) P = null; draw(); } catch { }
+    try { const r = await fetch(`/api/w/${encodeURIComponent(token)}/faceit`).then(r => r.json()); SH = r.show || SH; if (r.style) look(r); if (r.player) P = r.player; else if (!r.error) P = null; draw(); } catch { }
   }
   if (demo) {
     P = { nick: 'donk', country: 'ru', level: 10, elo: 3030, today_w: 3, today_l: 1, today_elo: 48, kd: 1.1, wr: 52, hs: 60, matches: 4422, adr: 92.4, streak: 3, last: ['L', 'W', 'W', 'W', 'W'] };
-    addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.kzFaceitShow) SH = e.data.kzFaceitShow; if ('kzFaceit' in e.data) P = e.data.kzFaceit || P; draw(); });
+    addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.kzFaceitShow) SH = e.data.kzFaceitShow; look(e.data.kzFaceitLook); if ('kzFaceit' in e.data) P = e.data.kzFaceit || P; draw(); });
     draw(); return;
   }
-  on('state', st => { SH = (st.settings.faceit || {}).show || SH; load(); });
-  on('settings', s => { if (s.faceit) { SH = s.faceit.show; draw(); } });
+  on('state', st => { SH = (st.settings.faceit || {}).show || SH; look(st.settings.faceit); load(); });
+  on('settings', s => { if (s.faceit) { SH = s.faceit.show; look(s.faceit); draw(); } });
   on('faceit', d => { P = d; draw(); });
   setInterval(load, 5 * 60e3);
   start();
