@@ -1377,7 +1377,7 @@ app.get('/api/app/me/:token', (req, res) => {
   const today = q(`SELECT COUNT(*) c, COALESCE(SUM(amount),0) s FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`).get(u.id, periodStart('day'));
   const b = baseUrl(req);
   // Android до версии 1.2 не показывает окно обновления — подсказываем строкой тарифа (новая версия передаёт v)
-  const oldApk = !req.query.v && /Dalvik|Android/i.test(req.get('user-agent') || '');
+  const oldApk = ANDROID_ANNOUNCE && !req.query.v && /Dalvik|Android/i.test(req.get('user-agent') || '');
   const oldNote = oldApk ? `\n⬆ Вышло обновление ${ANDROID_APP_NAME}: пропуск доната и музыки, сброс ТОПа.\nУдалите это приложение и скачайте новое: ${SITE_URL.replace(/^https?:\/\//, '')}/download` : '';
   res.json({ nick: u.nick, plan: effectivePlan(u).name + oldNote, today: today.s, today_count: today.c, hotkeys: effectivePlan(u).hotkeys ? s.hotkeys : [],
     top_month: topSince(periodStart('month')).slice(0, 5), top_stream: since ? topSince(since) : [],
@@ -1433,8 +1433,9 @@ app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.
 // версия программы для Windows — по ней программа предлагает обновиться
 const WIN_APP_VERSION = '2.3.8';
 const ANDROID_APP_VERSION = 4, ANDROID_APP_NAME = '1.3'; // versionCode и versionName в android/app/build.gradle
+const ANDROID_ANNOUNCE = false; // включить, когда APK подписан постоянным ключом — до этого не зовём обновляться
 const ANDROID_NOTES = ['Кнопка «Пропустить донат»: алерт и озвучка сразу уходят с эфира', 'Кнопка «Пропустить музыку / видео»', 'Сброс ТОПа дня, месяца и за всё время', 'Приложение само предлагает обновиться, и следующие версии ставятся поверх без удаления'];
-app.get('/api/app/version', (req, res) => res.json({ android: ANDROID_APP_VERSION, android_version: ANDROID_APP_NAME, android_notes: ANDROID_NOTES, android_url: `${baseUrl(req)}/update/KZStream.apk`, windows: WIN_APP_VERSION, url: `${baseUrl(req)}/update/KZStream-Setup.exe`, setup: `${baseUrl(req)}/update/KZStream-Setup.exe`,
+app.get('/api/app/version', (req, res) => res.json({ android: ANDROID_ANNOUNCE ? ANDROID_APP_VERSION : 0, android_version: ANDROID_APP_NAME, android_notes: ANDROID_NOTES, android_url: `${baseUrl(req)}/update/KZStream.apk`, windows: WIN_APP_VERSION, url: `${baseUrl(req)}/update/KZStream-Setup.exe`, setup: `${baseUrl(req)}/update/KZStream-Setup.exe`,
   notes: 'Окно «iPhone по Bluetooth» теперь прокручивается и помещается на любом экране' }));
 
 // --- приём уведомлений от приложений (Android / Windows / iPhone) ---
