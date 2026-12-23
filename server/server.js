@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const Database = require('libsql');
 const { PLANS, effectivePlan } = require('./lib/plans');
 const { parseNotification } = require('./lib/parse');
+const { sameTransfer } = require('./lib/dup');
 const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
 
 // ---------- конфиг ----------
@@ -374,6 +375,27 @@ function ytId(url) {
   const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
   return m ? m[1] : '';
 }
+function mediaStatus(u, s, p, d) {
+  if (!(d.media_url && s.media.enabled && p.media !== 0 && d.amount >= s.media.min && ytId(d.media_url))) return '';
+  const used = q(`SELECT COUNT(*) c FROM donations WHERE user_id=? AND media_status!='' AND done_at>=?`).get(u.id, periodStart('month')).c;
+  return p.media === Infinity || used < p.media ? 'queued' : '';
+}
+// второе уведомление о том же переводе: нового доната нет, но если в нём нашлось имя, текст или ссылка на видео — дополняем первый
+function mergeDup(u, d, n) {
+  const s = getSettings(u), p = effectivePlan(u); let ch = false;
+  if (!d.sender && n.sender) {
+    const low = n.sender.toLowerCase(), rn = own(s.renames || {}, low), al = p.nicks && Object.entries(s.nicks || {}).find(([k]) => k.toLowerCase() === low);
+    const name = clampStr((typeof rn === 'string' && rn) || (al && al[1]) || n.sender, 32);
+    q('UPDATE donations SET sender=?, name=? WHERE id=?').run(n.sender, name, d.id); ch = true;
+  }
+  if (!d.message && !d.media_url && n.message && n.message !== n.sender) {
+    q('UPDATE donations SET message=? WHERE id=?').run(censor(n.message.replace(/(https?:\/\/)?(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\S*/gi, '🎵').trim(), s), d.id); ch = true;
+  }
+  if (!d.media_url && n.media_url) {
+    q('UPDATE donations SET media_url=?, media_status=? WHERE id=?').run(n.media_url, mediaStatus(u, s, p, { amount: d.amount, media_url: n.media_url }), d.id); ch = true;
+  }
+  if (ch) pushStats(u);
+}
 function finalizeDonation(u, d, opts = {}) {
   const s = getSettings(u);
   const p = effectivePlan(u);
@@ -390,12 +412,7 @@ function finalizeDonation(u, d, opts = {}) {
   { const nm = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); if (d.message && (nm(d.message) === nm(d.sender) || nm(d.message) === nm(name))) d.message = ''; }
   const message = censor(String(d.message || '').replace(/(https?:\/\/)?(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\S*/gi, '🎵').trim(), s);
   // медиа
-  let media_status = '';
-  if (d.media_url && s.media.enabled && p.media !== 0 && d.amount >= s.media.min && ytId(d.media_url)) {
-    const monthStart = periodStart('month');
-    const used = q(`SELECT COUNT(*) c FROM donations WHERE user_id=? AND media_status!='' AND done_at>=?`).get(u.id, monthStart).c;
-    if (p.media === Infinity || used < p.media) media_status = 'queued';
-  }
+  const media_status = mediaStatus(u, s, p, d);
   q(`UPDATE donations SET status='done', name=?, message=?, done_at=?, media_status=? WHERE id=?`).run(name, message, now(), media_status, d.id);
   if (renamed) q('UPDATE donations SET orig_name=? WHERE id=?').run(renamed, d.id);
 
@@ -1475,12 +1492,13 @@ function ingest(req, res) {
   const parsed = parseNotification({ title, text });
   let result = 'ignored', event = null;
   // тот же перевод мог прийти второй раз с другого устройства / пуш + SMS / повтор уведомления:
-  // тот же отправитель + та же сумма + то же сообщение за 90 секунд = один донат (иначе алерт ×2 и ТОП ×2)
+  // та же сумма и по смыслу тот же отправитель/сообщение (см. lib/dup.js) = один донат, иначе алерт ×2 и ТОП ×2
   if (parsed && !/^w?test-/.test(String(src.key || ''))) {
-    const norm = v => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
-    const dup = q(`SELECT id, sender, message FROM donations WHERE user_id=? AND amount=? AND source='kaspi' AND created_at>? ORDER BY id DESC LIMIT 5`).all(u.id, parsed.amount, now() - 90e3)
-      .find(d => norm(d.sender) === norm(parsed.sender) && (norm(d.message) === norm(parsed.message) || !norm(d.message) || !norm(parsed.message)));
+    const at = now();
+    const dup = q(`SELECT id, sender, amount, message, media_url, created_at FROM donations WHERE user_id=? AND amount=? AND source='kaspi' AND created_at>? ORDER BY id DESC LIMIT 10`).all(u.id, parsed.amount, at - 90e3)
+      .find(d => sameTransfer(d, parsed, at - d.created_at));
     if (dup) {
+      mergeDup(u, dup, parsed);
       q('INSERT INTO ingest_log(user_id,hash,text,result,created_at) VALUES(?,?,?,?,?)').run(u.id, hash, `${title} | ${text}`.slice(0, 500), 'duplicate', now());
       return res.json({ ok: true, duplicate: true });
     }
@@ -1713,10 +1731,12 @@ app.use((req, res) => res.status(404).sendFile(path.join(PUB, '404.html')));
 function hideDupDonations() {
   try {
     const rows = q(`SELECT id, user_id, sender, amount, message, created_at FROM donations WHERE source='kaspi' AND status='done' AND hidden=0 AND created_at>? ORDER BY user_id, created_at`).all(now() - 60 * 864e5);
-    const norm = v => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim(); let n = 0;
+    let n = 0; const gone = new Set();
     for (let i = 1; i < rows.length; i++) {
-      const a = rows[i], b = rows.slice(Math.max(0, i - 5), i).reverse().find(x => x.user_id === a.user_id && x.amount === a.amount && norm(x.sender) === norm(a.sender) && a.created_at - x.created_at <= 90e3 && norm(x.message) === norm(a.message));
-      if (b) { q('UPDATE donations SET hidden=1 WHERE id=?').run(a.id); n++; }
+      const a = rows[i], b = rows.slice(Math.max(0, i - 10), i).reverse().find(x => !gone.has(x.id) && x.user_id === a.user_id && x.amount === a.amount && sameTransfer(x, a, a.created_at - x.created_at));
+      if (!b) continue;
+      const bad = !b.sender && a.sender ? b : a; // оставляем запись с именем
+      gone.add(bad.id); q('UPDATE donations SET hidden=1 WHERE id=?').run(bad.id); n++;
     }
     if (n) console.log('Скрыто дублей донатов:', n);
   } catch (e) { console.error('dup cleanup', e.message); }
