@@ -133,7 +133,7 @@ public final class Sender {
 
     public static synchronized int queued(Context c) { return queue(c).length(); }
 
-    public static void enqueue(Context ctx, JSONObject body) {
+    public static void enqueue(Context ctx, JSONObject body, long eventAt) {
         final Context app = ctx.getApplicationContext();
         String link = link(app);
         if (link.isEmpty()) { log(app, "Пополнение поймано, но вы не вошли в аккаунт"); return; }
@@ -141,6 +141,7 @@ public final class Sender {
             JSONObject it = new JSONObject();
             it.put("link", link);
             it.put("at", System.currentTimeMillis());
+            it.put("event", eventAt);
             it.put("body", body);
             synchronized (Sender.class) {
                 JSONArray q = queue(app);
@@ -181,7 +182,10 @@ public final class Sender {
                     con.setRequestMethod("POST");
                     con.setDoOutput(true);
                     con.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                    try (OutputStream os = con.getOutputStream()) { os.write(it.optJSONObject("body").toString().getBytes(StandardCharsets.UTF_8)); }
+                    // возраст уведомления: старый донат сервер запишет, но алерт уже не покажет
+                    JSONObject b = new JSONObject(it.optJSONObject("body").toString());
+                    b.put("age", Math.max(0, (System.currentTimeMillis() - it.optLong("event", it.optLong("at"))) / 1000));
+                    try (OutputStream os = con.getOutputStream()) { os.write(b.toString().getBytes(StandardCharsets.UTF_8)); }
                     int code = con.getResponseCode();
                     InputStream is = code < 400 ? con.getInputStream() : con.getErrorStream();
                     String resp = is == null ? "" : new String(readAll(is), StandardCharsets.UTF_8);

@@ -135,8 +135,10 @@ public class KaspiListener extends NotificationListenerService {
             body.put("package", pkg);
             String key = sbn.getKey() + "|" + sbn.getPostTime();
             if (!firstTime(key + "|" + full.hashCode())) return;
+            // банк заново показал старое уведомление (то же время события и тот же текст) — это не новый донат
+            if (n.when > 0 && !firstTime("w" + pkg + n.when + "|" + full.hashCode())) return;
             body.put("key", key);
-            Sender.enqueue(this, body);
+            Sender.enqueue(this, body, sbn.getPostTime());
         } catch (Exception e) {
             Sender.log(this, "Ошибка: " + e.getMessage());
         }
@@ -150,7 +152,7 @@ public class KaspiListener extends NotificationListenerService {
         if ((" " + seen + " ").contains(" " + id + " ")) return false;
         String[] a = (id + " " + seen).trim().split(" ");
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < Math.min(a.length, 100); i++) sb.append(i > 0 ? " " : "").append(a[i]);
+        for (int i = 0; i < Math.min(a.length, 200); i++) sb.append(i > 0 ? " " : "").append(a[i]);
         p.edit().putString("seen", sb.toString()).apply();
         return true;
     }
