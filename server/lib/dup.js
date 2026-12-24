@@ -20,7 +20,7 @@ const noUrl = v => String(v || '').replace(/(https?:\/\/)?(www\.|m\.|music\.)?(y
 
 /** a — раньше, b — позже (сумма уже одинаковая), dt — разница в мс */
 function sameTransfer(a, b, dt) {
-  if (dt < 0 || dt > 90e3) return false;
+  if (dt < 0 || dt > 25e3) return false; // настоящие повторы приходят за доли секунды; позже — это уже новый перевод
   const s = senderRel(a.sender, b.sender), m = msgSame(noUrl(a.message), noUrl(b.message));
   const va = vid(a.media_url), vb = vid(b.media_url);
   if (va && vb && va !== vb) return false; // заказали два разных видео — это два доната

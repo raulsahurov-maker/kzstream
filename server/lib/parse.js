@@ -84,7 +84,10 @@ function parseMessage(title, text, sender) {
 function parseNotification({ title = '', text = '' }) {
   const full = `${title}\n${text}`.trim();
   if (!full) return null;
-  if (OUTGOING.test(full) && !/вам\s+перевели|вам\s+отправил|перевел\(а\)\s+вам|перевела?\s+вам/i.test(full)) return null;
+  // банк прямо пишет «Пополнение: …» / «Вам перевели …» — это приход, даже если зритель написал в сообщении «оплата», «покупка» и т. п.
+  const head = text.trim() || title;
+  const sureIn = /^\s*(\+\s*\d|пополнение|поступление|зачисление|зачислен|входящий\s+перевод|вам\s+(перевели|отправил)|толықтыру|сізге)/i.test(head) || /вам\s+перевели|вам\s+отправил|перевел\(а\)\s+вам|перев[её]ла?\s+вам/i.test(full);
+  if (!sureIn && OUTGOING.test(full)) return null;
   const amount = parseAmount(full);
   if (!amount) return null;
   if (!INCOMING.test(full) && !/^\s*\+/.test(text)) return null;
