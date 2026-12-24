@@ -47,7 +47,6 @@
 <div id="msg"></div>
 <div id="wrap"><div class="mb"><div class="row1"><div class="th" id="th"></div><div class="rt"><div class="panel ttl"><div class="mq" id="mq"><span id="mqT">Загрузка…</span></div><div class="dn" id="dn"></div></div><div class="panel wv"><span id="tc">0:00</span><div class="bars" id="bars"></div><span id="td">0:00</span></div></div></div><div class="pg"><b id="pg"></b></div></div><div id="pbox"><div id="player"></div></div><div class="cap"><span class="ic">🎵</span><div class="tx"><div class="who" id="who"></div><div class="t1" id="title">Загрузка…</div></div><b id="amt"></b><span class="bar" id="bar"></span></div></div>
 <script src="/w/widget.js"></script>
-<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 (() => {
   const { on, start, fmt, token } = KZ;
@@ -102,7 +101,16 @@
         onError: e => { note([101, 150].includes(e.data) ? 'Автор запретил показ этого видео на других сайтах — пропускаем' : 'Видео недоступно — пропускаем'); finish('played'); },
       } });
   }
-  window.onYouTubeIframeAPIReady = () => { ready = true; next(); };
+  window.onYouTubeIframeAPIReady = () => { if (ready) return; ready = true; next(); };
+  // код YouTube мог не загрузиться (обрыв интернета) — пробуем снова, пока не получится
+  (function loadApi() {
+    if (ready) return;
+    if (window.YT && YT.Player) return window.onYouTubeIframeAPIReady();
+    document.querySelectorAll('script[data-yt]').forEach(x => x.remove());
+    const sc = document.createElement('script'); sc.dataset.yt = 1; sc.src = 'https://www.youtube.com/iframe_api' + (loadApi.n ? '?r=' + loadApi.n : ''); loadApi.n = (loadApi.n || 0) + 1;
+    document.head.appendChild(sc); setTimeout(loadApi, 10000);
+  })();
+  window.KZ_BUSY = () => !!cur; // сайт обновился — перезагружаемся после песни, а не посреди неё
   const vol = () => Math.round((S?.volume ?? .6) * 100);
   function showTap() { const t = $('tap'); t.style.display = 'grid'; t.onclick = () => { t.style.display = 'none'; unlocked = true; try { player.unMute(); player.setVolume(vol()); player.playVideo(); } catch { } }; }
   function next() {
