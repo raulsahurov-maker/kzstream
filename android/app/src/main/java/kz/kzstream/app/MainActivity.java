@@ -119,6 +119,9 @@ public class MainActivity extends Activity {
         } else {
             page.setPadding(u.dp(16), u.dp(18), u.dp(16), u.dp(112));
             if (tab == HOME) home(); else if (tab == JOURNAL) journal(); else if (tab == STATS) stats(); else settings();
+            View fade = new View(this); // список плавно гаснет под нижним меню
+            fade.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xFF07080D, 0xE607080D, 0x0007080D}));
+            frame.addView(fade, new FrameLayout.LayoutParams(-1, u.dp(112), Gravity.BOTTOM));
             frame.addView(nav(), navLp());
         }
         setContentView(frame);
@@ -132,7 +135,7 @@ public class MainActivity extends Activity {
 
     private View nav() {
         LinearLayout n = u.row();
-        n.setBackground(u.box(0xF714161F, 0x2EFFFFFF, 26));
+        n.setBackground(u.box(0xFF14161F, 0x2EFFFFFF, 26));
         n.setPadding(u.dp(6), u.dp(6), u.dp(6), u.dp(6));
         n.setElevation(u.dp(12));
         int[] ic = {R.drawable.i_home, R.drawable.i_clock, R.drawable.i_chart, R.drawable.i_settings};
@@ -147,7 +150,7 @@ public class MainActivity extends Activity {
             TextView l = u.one(u.text(nm[i], 11, on ? 0xFFFF8F7E : Ui.MUTED, true));
             l.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 11);
             l.setPadding(0, u.dp(5), 0, 0);
-            c.addView(l);
+            c.addView(l, Ui.lp(-2, -2));
             c.setContentDescription(nm[i]);
             c.setOnClickListener(v -> { if (tab != t) go(t); });
             n.addView(c, new LinearLayout.LayoutParams(0, -1, 1f));
@@ -533,7 +536,7 @@ public class MainActivity extends Activity {
         np.leftMargin = u.dp(14);
         np.rightMargin = u.dp(10);
         acc.addView(n, np);
-        acc.addView(u.pill("Тарифы", Ui.ORANGE, v -> open(Sender.server(this) + "/app#plan")));
+        acc.addView(u.pill("Тарифы", Ui.ORANGE, v -> open(Sender.server(this) + "/app#billing")));
         page.addView(acc);
 
         page.addView(u.section("Приём"));
