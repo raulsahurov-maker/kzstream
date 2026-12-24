@@ -221,7 +221,7 @@ function defaults(nick) {
     top: { period: 'month', count: 5, theme: 'default', style: 'classic', font: 'manrope', title: '', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '', lb: '', ft: '' },
     roulette: { enabled: true, min: 500, style: 'wheel',
       tasks: ['Спеть песню', 'Катка без прицела', '10 отжиманий', 'Говорить с акцентом', 'Ответить на 3 вопроса', 'Танец 15 сек'] },
-    media: { enabled: true, min: 100, max_sec: 180, volume: 0.6 },
+    media: { enabled: true, min: 100, max_sec: 180, volume: 0.6, now: true },
     info: { lines: ['Донаты через Kaspi — ссылка в описании!'], interval: 8, theme: 'default', label: 'INFO', speed: 'normal', dir: 'right', show_last: true },
     timer: { end_at: 0, paused_left: 0, running: false, sec_per_100: 30, theme: 'default' },
     cards: { kaspi: { value: '', name: '' }, halyk: { value: '', name: '' }, freedom: { value: '', name: '' }, twitch: { value: '', name: '' }, instagram: { value: '', name: '' }, youtube: { value: '', name: '' }, telegram: { value: '', name: '' }, blackrussia: { value: '', name: '', promo: '' } },
@@ -295,14 +295,14 @@ function subscribe(uid, res) {
   if (first) for (const f of watchHooks) { try { f(uid); } catch { } }
   res.on('close', () => channels.get(uid)?.delete(res));
 }
-// донаты за последние 10 минут — дослать виджету, у которого в этот момент оборвалась связь
+// донаты за последние 90 секунд — дослать виджету, у которого в этот момент оборвалась связь
 const recentEv = new Map(); let evId = 0;
 const nextEvId = () => (evId = Math.max(now(), evId + 1));
 function emit(uid, event, data) {
   let id = '';
   if (event === 'donation' || event === 'roulette') {
     id = nextEvId();
-    const l = (recentEv.get(uid) || []).filter(x => x.id > now() - 600e3).slice(-29);
+    const l = (recentEv.get(uid) || []).filter(x => x.id > now() - 90e3).slice(-29);
     l.push({ id, event, data: JSON.stringify(data) }); recentEv.set(uid, l);
   }
   const set = channels.get(uid); if (!set) return;
@@ -394,8 +394,15 @@ function widgetState(u) {
   };
 }
 const mediaTitles = new Map(); // id доната -> название видео (сообщает плеер)
+const mediaCur = new Map(); // стример -> id заказа, который играет прямо сейчас (новый заказ мог встать перед очередью)
+const mediaBusy = new Map(); // стример -> когда плеер последний раз играл
 function mediaQueue(u) {
-  return q(`SELECT id, name, amount, media_url FROM donations WHERE user_id=? AND media_status='queued' ORDER BY done_at ASC, id ASC LIMIT 20`).all(u.id).map(m => ({ ...m, title: mediaTitles.get(m.id) || '' }));
+  // плеер был закрыт, а заказ старый — не включаем вчерашнюю песню вместе с новым донатом
+  if (now() - (mediaBusy.get(u.id) || 0) > 25 * 60e3) q(`UPDATE donations SET media_status='skipped' WHERE user_id=? AND media_status='queued' AND done_at<?`).run(u.id, now() - 10 * 60e3);
+  const list = q(`SELECT id, name, amount, media_url FROM donations WHERE user_id=? AND media_status='queued' ORDER BY done_at ASC, id ASC LIMIT 20`).all(u.id).map(m => ({ ...m, title: mediaTitles.get(m.id) || '' }));
+  const i = list.findIndex(m => m.id === mediaCur.get(u.id));
+  if (i > 0) list.unshift(...list.splice(i, 1));
+  return list;
 }
 function pushStats(u) {
   const s = getSettings(u);
@@ -444,7 +451,7 @@ function finalizeDonation(u, d, opts = {}) {
   { const nm = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); if (d.message && (nm(d.message) === nm(d.sender) || nm(d.message) === nm(name))) d.message = ''; }
   const message = censor(String(d.message || '').replace(/(https?:\/\/)?(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\S*/gi, '🎵').trim(), s);
   // медиа
-  const media_status = mediaStatus(u, s, p, d);
+  const media_status = opts.late ? '' : mediaStatus(u, s, p, d);
   q(`UPDATE donations SET status='done', name=?, message=?, done_at=?, media_status=? WHERE id=?`).run(name, message, now(), media_status, d.id);
   if (renamed) q('UPDATE donations SET orig_name=? WHERE id=?').run(renamed, d.id);
 
@@ -453,6 +460,8 @@ function finalizeDonation(u, d, opts = {}) {
     s.timer.end_at += Math.floor(d.amount / 100) * s.timer.sec_per_100 * 1000;
     saveSettings(u, s);
   }
+  // донат пришёл с опозданием (телефон был без связи): в сумму и ТОП попадает, а алерт, озвучку и музыку уже не показываем
+  if (opts.late) { pushStats(u); return { id: d.id, name, amount: d.amount, message, late: true }; }
   // мем-алерт (Pro) — вариация по точной сумме
   let variation = null;
   if (p.memes) variation = (s.alerts.variations || []).find(v => +v.amount === d.amount) || null;
@@ -946,6 +955,7 @@ app.put('/api/settings', auth, (req, res) => {
     s.media.enabled = !!p.media && !!b.media.enabled;
     s.media.min = int(b.media.min, 1, 1e7, s.media.min);
     s.media.max_sec = int(b.media.max_sec, 10, 1200, s.media.max_sec);
+    if (b.media.now !== undefined) s.media.now = !!b.media.now;
     if (b.media.volume !== undefined) s.media.volume = Math.min(1, Math.max(0, +b.media.volume || 0));
   }
   if (b.info) {
@@ -1510,7 +1520,7 @@ app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.
 
 // версия программы для Windows — по ней программа предлагает обновиться
 const WIN_APP_VERSION = '2.3.8';
-const ANDROID_APP_VERSION = 6, ANDROID_APP_NAME = '2.0'; // versionCode и versionName в android/app/build.gradle
+const ANDROID_APP_VERSION = 7, ANDROID_APP_NAME = '2.1'; // versionCode и versionName в android/app/build.gradle
 const ANDROID_ANNOUNCE = false; // включить, когда APK подписан постоянным ключом — до этого не зовём обновляться
 const ANDROID_NOTES = ['Новый дизайн: вкладки, журнал, статистика с графиком, выбор банков', 'Кнопка «Подключить» — ловля пополнений банков, с проверкой, что она правда работает', 'Если телефон отключил приём, приложение подключится само или предупредит', 'Нет интернета — донат не теряется, отправится позже'];
 app.get('/api/app/version', (req, res) => res.json({ android: ANDROID_ANNOUNCE ? ANDROID_APP_VERSION : 0, android_version: ANDROID_APP_NAME, android_notes: ANDROID_NOTES, android_url: `${baseUrl(req)}/update/KZStream.apk`, windows: WIN_APP_VERSION, url: `${baseUrl(req)}/update/KZStream-Setup.exe`, setup: `${baseUrl(req)}/update/KZStream-Setup.exe`,
@@ -1545,6 +1555,9 @@ function ingest(req, res) {
     return res.json({ ok: true, duplicate: true });
   const parsed = parseNotification({ title, text });
   let result = 'ignored', event = null;
+  const late = +src.age > 120; // сколько секунд уведомлению на момент отправки (считает сам телефон)
+  if (late && parsed && q("SELECT id FROM ingest_log WHERE user_id=? AND text=? AND result='new' AND created_at>?").get(u.id, `${title} | ${text}`.slice(0, 500), now() - 864e5))
+    return res.json({ ok: true, duplicate: true });
   // тот же перевод мог прийти второй раз с другого устройства / пуш + SMS / повтор уведомления:
   // та же сумма и по смыслу тот же отправитель/сообщение (см. lib/dup.js) = один донат, иначе алерт ×2 и ТОП ×2
   if (parsed && !/^w?test-/.test(String(src.key || ''))) {
@@ -1560,7 +1573,7 @@ function ingest(req, res) {
   if (parsed) {
     const r = q(`INSERT INTO donations(user_id,name,sender,amount,message,media_url,source,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)`)
       .run(u.id, '', parsed.sender, parsed.amount, parsed.message, parsed.media_url, /^w?test-/.test(String(src.key || '')) ? 'test' : 'kaspi', 'pending', now());
-    event = finalizeDonation(u, q('SELECT * FROM donations WHERE id=?').get(Number(r.lastInsertRowid)));
+    event = finalizeDonation(u, q('SELECT * FROM donations WHERE id=?').get(Number(r.lastInsertRowid)), { late });
     result = 'new';
   }
   q('INSERT INTO ingest_log(user_id,hash,text,result,created_at) VALUES(?,?,?,?,?)').run(u.id, hash, `${title} | ${text}`.slice(0, 500), result, now());
@@ -1596,14 +1609,15 @@ app.get('/api/w/:token/stream', (req, res) => {
   sse(res); subscribe(u.id, res);
   const last = +(req.get('last-event-id') || req.query.last) || 0;
   try {
-    if (last) for (const e of recentEv.get(u.id) || []) if (e.id > last && e.id > now() - 600e3) res.write(`id: ${e.id}\nevent: ${e.event}\ndata: ${e.data}\n\n`);
+    if (last) for (const e of recentEv.get(u.id) || []) if (e.id > last && e.id > now() - 90e3) res.write(`id: ${e.id}\nevent: ${e.event}\ndata: ${e.data}\n\n`);
     res.write(`id: ${nextEvId()}\nevent: ver\ndata: ${JSON.stringify(BUILD_ID)}\n\n`);
   } catch { }
 });
 app.get('/api/events', auth, (req, res) => { sse(res); subscribe(req.user.id, res); });
 app.post('/api/w/:token/media/playing', (req, res) => {
   const u = userByToken(req.params.token); if (!u) return res.status(404).end();
-  const id = +req.body.id; if (id) { mediaTitles.set(id, clampStr(req.body.title, 120)); if (mediaTitles.size > 2000) mediaTitles.delete(mediaTitles.keys().next().value); }
+  const id = +req.body.id; if (id) { mediaCur.set(u.id, id); mediaBusy.set(u.id, now()); }
+  if (id && !req.body.start) { mediaTitles.set(id, clampStr(req.body.title, 120)); if (mediaTitles.size > 2000) mediaTitles.delete(mediaTitles.keys().next().value); }
   pushStats(u); res.json({ ok: true });
 });
 app.post('/api/w/:token/media/done', (req, res) => {
@@ -1811,7 +1825,14 @@ function logHealth() {
     }
   } catch (e) { console.error('сводка', e.message); }
 }
-const listen = () => { logHealth(); hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
+// временно: одинаковые уведомления, посчитанные как разные донаты (без имён и текстов)
+function logRepeats() {
+  try {
+    const f = t => new Date(t + 5 * 36e5).toISOString().slice(8, 19).replace('T', ' '), L = q("SELECT user_id,text,created_at FROM ingest_log WHERE result='new' AND created_at>? ORDER BY id").all(now() - 6 * 864e5), last = new Map();
+    for (const r of L) { const k = r.user_id + '|' + r.text, p = last.get(k); if (p) console.log(`ПОВТ u${r.user_id} ${f(p)} → ${f(r.created_at)} (${Math.round((r.created_at - p) / 1000)}с) ${(r.text.match(/\d[\d\s\u00a0\u202f]*\s*(₸|тг|KZT)/i) || ['?'])[0]} длина ${r.text.length}${/youtu/i.test(r.text) ? ' видео' : ''}`); last.set(k, r.created_at); }
+  } catch (e) { console.error('ПОВТ', e.message); }
+}
+const listen = () => { logHealth(); logRepeats(); hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
 
 // Не даём бесплатному серверу Render «засыпать»: каждые 10 минут обращаемся к своему публичному адресу.
 // (Render усыпляет сервис после 15 минут без входящих запросов, и первый вход потом грузится ~1 минуту.)

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="UTF-8"><title>KZStream — музыка и видео</title>
+<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com"><link rel="preconnect" href="https://www.google.com">
 <link rel="stylesheet" href="/w/w.css">
 <style>
   #wrap{position:fixed;inset:0;display:flex;flex-direction:column;opacity:0;transform:scale(.97);transition:.35s;pointer-events:none}
@@ -47,7 +48,6 @@
 <div id="msg"></div>
 <div id="wrap"><div class="mb"><div class="row1"><div class="th" id="th"></div><div class="rt"><div class="panel ttl"><div class="mq" id="mq"><span id="mqT">Загрузка…</span></div><div class="dn" id="dn"></div></div><div class="panel wv"><span id="tc">0:00</span><div class="bars" id="bars"></div><span id="td">0:00</span></div></div></div><div class="pg"><b id="pg"></b></div></div><div id="pbox"><div id="player"></div></div><div class="cap"><span class="ic">🎵</span><div class="tx"><div class="who" id="who"></div><div class="t1" id="title">Загрузка…</div></div><b id="amt"></b><span class="bar" id="bar"></span></div></div>
 <script src="/w/widget.js"></script>
-<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 (() => {
   const { on, start, fmt, token } = KZ;
@@ -83,11 +83,13 @@
   // («перезапустите устройство / обновите страницу»), особенно в OBS и TikTok LIVE Studio.
   const PV = { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1, iv_load_policy: 3, fs: 0 };
   let tries = 0;
-  function makePlayer(videoId) {
+  // новый заказ включается сразу, а прерванная песня потом доигрывает с того же места
+  let prio = [], known = null; const posOf = {};
+  function makePlayer(videoId, at) {
     try { if (player && player.destroy) player.destroy(); } catch { }
     const box = $('pbox'); box.innerHTML = '<div id="player"></div>';
     player = new YT.Player('player', {
-      width: 1280, height: 720, videoId, playerVars: PV,
+      width: 1280, height: 720, videoId, playerVars: at > 3 ? { ...PV, start: Math.floor(at) } : PV,
       events: {
         onReady: () => { try { player.setVolume(vol()); if (unlocked) player.unMute(); player.playVideo(); } catch { } },
         onStateChange: e => {
@@ -102,17 +104,29 @@
         onError: e => { note([101, 150].includes(e.data) ? 'Автор запретил показ этого видео на других сайтах — пропускаем' : 'Видео недоступно — пропускаем'); finish('played'); },
       } });
   }
-  window.onYouTubeIframeAPIReady = () => { ready = true; next(); };
+  window.onYouTubeIframeAPIReady = () => { if (ready) return; ready = true; next(); };
+  // код YouTube мог не загрузиться (обрыв интернета) — пробуем снова, пока не получится
+  (function loadApi() {
+    if (ready) return;
+    if (window.YT && YT.Player) return window.onYouTubeIframeAPIReady();
+    document.querySelectorAll('script[data-yt]').forEach(x => x.remove());
+    const sc = document.createElement('script'); sc.dataset.yt = 1; sc.src = 'https://www.youtube.com/iframe_api' + (loadApi.n ? '?r=' + loadApi.n : ''); loadApi.n = (loadApi.n || 0) + 1;
+    document.head.appendChild(sc); setTimeout(loadApi, 10000);
+  })();
+  window.KZ_BUSY = () => !!cur; // сайт обновился — перезагружаемся после песни, а не посреди неё
   const vol = () => Math.round((S?.volume ?? .6) * 100);
   function showTap() { const t = $('tap'); t.style.display = 'grid'; t.onclick = () => { t.style.display = 'none'; unlocked = true; try { player.unMute(); player.setVolume(vol()); player.playVideo(); } catch { } }; }
   function next() {
     if (!ready || cur || !S?.enabled) return;
-    const item = queue.find(q => !gone.has(q.id)); if (!item) return;
+    prio = prio.filter(i => !gone.has(i) && queue.some(q => q.id === i));
+    const item = queue.find(q => q.id === prio[0]) || queue.find(q => !gone.has(q.id)); if (!item) return;
+    const at = posOf[item.id] || 0;
     const id = ytId(item.media_url); if (!id) { cur = item; return finish('played'); }
     cur = item; startedAt = 0;
     setTitle('Загрузка…'); if (BAR) { $('dn').textContent = item.name || 'Аноним'; barTick(0, 0); const cv = $('cv'); cv.className = 'cv img'; cv.textContent = ''; cv.style.backgroundImage = `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`; } $('who').innerHTML = `ЗАКАЗАЛ: <span>${KZ.esc(item.name || 'Аноним')}</span>`; $('amt').textContent = item.amount ? fmt(item.amount) : '';
     $('wrap').classList.add('on'); fit();
-    try { makePlayer(id); } catch { }
+    post('playing', { id: item.id, start: true });
+    try { makePlayer(id, at); } catch { }
     // если браузер не дал включить со звуком — включаем без звука и просим один клик
     clearTimeout(watchT);
     const vidId = id;
@@ -125,10 +139,10 @@
       }
       // 12 с не играет — пересоздаём плеер, ещё через 12 с — пропускаем заказ
       watchT = setTimeout(() => { if (!cur || cur.id !== item.id) return; try { if (player.getPlayerState() === YT.PlayerState.PLAYING) return; } catch { }
-        if (tries++ < 1) { makePlayer(vidId); watchT = setTimeout(() => { try { if (cur && cur.id === item.id && player.getPlayerState() !== YT.PlayerState.PLAYING) { note('Видео не запускается — пропускаем'); finish('played'); } } catch { finish('played'); } }, 12000); }
+        if (tries++ < 1) { makePlayer(vidId, at); watchT = setTimeout(() => { try { if (cur && cur.id === item.id && player.getPlayerState() !== YT.PlayerState.PLAYING) { note('Видео не запускается — пропускаем'); finish('played'); } } catch { finish('played'); } }, 12000); }
         else { note('Видео не запускается — пропускаем'); finish('played'); } }, 9000);
     } catch { } }, 3000);
-    clearTimeout(limitT); limitT = setTimeout(() => finish('played'), (S.max_sec || 180) * 1000 + 4000);
+    clearTimeout(limitT); limitT = setTimeout(() => finish('played'), Math.max(5, (S.max_sec || 180) - at) * 1000 + 4000);
     clearInterval(tick); tick = setInterval(() => { try { const d = Math.min(player.getDuration() || 0, S.max_sec || 180); if (d) $('bar').style.width = Math.min(100, player.getCurrentTime() / d * 100) + '%'; barTick(player.getCurrentTime(), d); } catch { } }, 1000);
   }
   function finish(how) {
@@ -140,8 +154,18 @@
     if (!queue.some(q => !gone.has(q.id))) { if (BAR) idle(); else $('wrap').classList.remove('on'); }
     setTimeout(next, 400); // сразу следующее, если есть
   }
+  function interrupt(item) {
+    let t = 0; try { if (startedAt) t = player.getCurrentTime() || 0; } catch { }
+    if (t) posOf[cur.id] = t;
+    clearTimeout(limitT); clearTimeout(watchT); clearInterval(tick); tries = 0;
+    prio = [item.id, cur.id, ...prio.filter(i => i !== item.id && i !== cur.id)];
+    cur = null; next();
+  }
   function setQueue(list) {
     queue = (list || []).filter(q => !gone.has(q.id));
+    const fresh = known ? queue.filter(q => !known.has(q.id)) : [];
+    known = new Set([...(known || []), ...queue.map(q => q.id)]);
+    if (fresh.length && cur && S && S.now !== false && queue.some(q => q.id === cur.id)) return interrupt(fresh[fresh.length - 1]);
     if (cur && !queue.some(q => q.id === cur.id)) finish('removed'); // убрали из кабинета
     else next();
   }

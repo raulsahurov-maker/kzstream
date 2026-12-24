@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>KZStream — всё в одной ссылке</title>
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+  #s{position:absolute;left:0;top:0;transform-origin:0 0}
+  iframe{position:absolute;border:0;background:transparent;color-scheme:normal}
+</style></head><body><div id="s"></div>
+<script>
+(() => {
+  // Все виджеты стримера в одном источнике. Сцена всегда 1080×1920 (или 1920×1080) и вписывается в рамку источника.
+  const q = new URLSearchParams(location.search), t = encodeURIComponent(q.get('t') || ''), wide = q.get('o') === 'wide';
+  const parts = (q.get('p') || 'alerts.media').split('.'), W = wide ? 1920 : 1080, H = wide ? 1080 : 1920, s = document.getElementById('s');
+  // [адрес, слой, x, y, ширина, высота]
+  const Z = wide
+    ? { goal: ['goal', 1, 40, 40, 620, 150], top: ['top', 1, 1480, 40, 400, 520], media: ['media', 2, 40, 660, 640, 380], roulette: ['roulette', 3, 700, 90, 760, 900], alerts: ['alerts', 4, 700, 60, 760, 900] }
+    : { goal: ['goal', 1, 60, 190, 620, 150], top: ['top', 1, 715, 360, 330, 400], media: ['media', 2, 60, 360, 640, 400], roulette: ['roulette', 3, 40, 780, 1000, 760], alerts: ['alerts', 4, 40, 780, 1000, 760] };
+  s.style.width = W + 'px'; s.style.height = H + 'px';
+  for (const k of ['goal', 'top', 'media', 'roulette', 'alerts']) {
+    if (!parts.includes(k)) continue; const [f, z, x, y, w, h] = Z[k], i = document.createElement('iframe');
+    i.allow = 'autoplay; encrypted-media'; i.src = `/w/${f}.html?t=${t}` + (k === 'top' ? '&p=day' : '');
+    i.style.cssText = `z-index:${z};left:${x}px;top:${y}px;width:${w}px;height:${h}px`; s.appendChild(i);
+    // клик нужен только плееру (разрешить звук), остальные слои не должны его перекрывать
+    if (k !== 'media') i.style.pointerEvents = 'none';
+  }
+  const fit = () => { const k = Math.min(innerWidth / W, innerHeight / H) || 1; s.style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; };
+  addEventListener('resize', fit); fit();
+})();
+</script></body></html>
