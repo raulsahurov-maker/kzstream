@@ -98,8 +98,26 @@
   const CB = { dark: ['rgba(12,12,18,.82)', 'rgba(255,255,255,.18)'], black: ['#0b0b10', '#2a2a35'], red: ['rgba(150,16,36,.85)', '#ff4d5e'], blue: ['rgba(20,50,140,.85)', '#5fa8ff'],
     purple: ['rgba(70,25,140,.85)', '#b07cff'], green: ['rgba(10,95,60,.85)', '#3ee6a0'], gold: ['rgba(110,78,10,.88)', '#ffd84a'], pink: ['rgba(140,20,90,.85)', '#ff6bc1'], white: ['rgba(255,255,255,.92)', '#ffffff'] };
   function capBg() { const k = S.cap_bg || 'none'; document.body.dataset.cb = k; const c = CB[k]; if (c) { document.body.style.setProperty('--cb', c[0]); document.body.style.setProperty('--cbb', c[1]); } }
-  on('state', st => { S = st.settings.alerts; PLAN = st.plan; theme(S.theme); capBg(); next(); });
-  on('settings', s => { S = s.alerts; theme(S.theme); capBg(); });
+  // видео и гифки алертов скачиваем заранее: иначе короткий алерт (3–5 сек) заканчивается раньше, чем видео загрузится
+  const READY = {}; let warming = false, warmBytes = 0;
+  async function warm() {
+    if (IS_PREVIEW || warming || !S) return; warming = true;
+    const list = [...(S.layout === 'meme' ? (S.pool || []).map(x => x && x.url || x) : []), ...(S.variations || []).map(v => v.gif), S.gif];
+    for (const url of list) {
+      if (!url || typeof url !== 'string' || !url.startsWith('/') || READY[url] || warmBytes > 80e6) continue;
+      try { const r = await fetch(url); if (!r.ok) continue; const b = await r.blob(); if (!b.size) continue; warmBytes += b.size; READY[url] = URL.createObjectURL(b); } catch { }
+    }
+    warming = false;
+  }
+  const src = u => READY[u] || u;
+  // ждём первый кадр видео (не дольше 8 секунд); false — видео не открылось
+  const vidReady = v => new Promise(res => {
+    if (v.readyState >= 2) return res(true);
+    const t = setTimeout(() => res(v.readyState >= 2), 8000), ok = x => { clearTimeout(t); res(x); };
+    v.addEventListener('loadeddata', () => ok(true), { once: true }); v.addEventListener('error', () => ok(false), { once: true });
+  });
+  on('state', st => { S = st.settings.alerts; PLAN = st.plan; theme(S.theme); capBg(); next(); warm(); });
+  on('settings', s => { S = s.alerts; theme(S.theme); capBg(); warm(); });
   on('donation', d => { if (d.show) { queue.push(d); next(); } });
   // «▶ Показать» в кабинете: демо-анимация только в превью на сайте
   addEventListener('message', e => { if (IS_PREVIEW && e.origin === location.origin && e.data && e.data.kzDemo) { if (!S) S = { volume: .8, duration: 6, typing: true, show_msg: true, layout: 'classic' }; queue.push(Object.assign({ show: true, tts: false, name: 'Аружан', amount: 1000, message: 'С Новым годом! Классный стрим 🔥' }, e.data.kzDemo)); next(); } });
@@ -292,10 +310,13 @@
       el = stage.firstElementChild; typeIn(el); await new Promise(r => setTimeout(r, 60)); requestAnimationFrame(() => el.classList.add('show'));
       await showFor(S.duration, v?.sound || S.sound || DEF_SOUND); await say();
     } else if (L === 'meme' && mediaSrc) {
-      stage.innerHTML = `<div class="meme">${isVid(mediaSrc) ? `<video class="mv" src="${esc(mediaSrc)}" playsinline preload="auto"></video>` : `<img class="mv ${mediaSrc.startsWith('/alerts-lib/') ? 'cut' : ''}" src="${esc(mediaSrc)}">`}<div class="cap">${capHtml(d)}</div></div>`;
-      el = stage.firstElementChild; typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
-      const vid = el.querySelector('video');
-      if (vid) {
+      stage.innerHTML = `<div class="meme">${isVid(mediaSrc) ? `<video class="mv" src="${esc(src(mediaSrc))}" playsinline preload="auto"></video>` : `<img class="mv ${mediaSrc.startsWith('/alerts-lib/') ? 'cut' : ''}" src="${esc(src(mediaSrc))}">`}<div class="cap">${capHtml(d)}</div></div>`;
+      el = stage.firstElementChild;
+      const vid = el.querySelector('video'), good = vid ? await vidReady(vid) : true;
+      if (!good) vid.remove(); // видео не открылось — показываем имя и сумму со стандартным звуком
+      typeIn(el); requestAnimationFrame(() => el.classList.add('show'));
+      if (!good) { await showFor(d.meme_dur > 0 ? d.meme_dur : S.duration, d.meme_sound || DEF_SOUND); await say(); }
+      else if (vid) {
         // звук видео-алерта: можно выключить звук самого видео и/или включить свой звук
         // свой звук и звук видео вместе не играют: есть свой звук — видео без звука
         if (d.meme_mute || d.meme_sound || S.mute_all) { vid.dataset.mute = '1'; vid.muted = true; vid.volume = 0; }

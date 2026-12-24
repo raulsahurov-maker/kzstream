@@ -1811,22 +1811,7 @@ function logHealth() {
     }
   } catch (e) { console.error('сводка', e.message); }
 }
-// временно: почему донат 100 ₸ не показан (без имён и текстов)
-function logSmall() {
-  try {
-    for (const u of q('SELECT * FROM users').all()) {
-      const ds = q("SELECT id,amount,source,hidden,media_status,message,created_at,done_at FROM donations WHERE user_id=? AND created_at>? ORDER BY id DESC LIMIT 60").all(u.id, now() - 6 * 864e5).reverse();
-      if (!ds.length) continue;
-      const s = getSettings(u), A = s.alerts, p = effectivePlan(u);
-      console.log(`МАЛ u${u.id} ${p.name} вид=${A.layout} мин=${A.min_alert} pool_min=${A.pool_min} видео=[${(A.pool || []).map(x => (x.min || 0) + (String(x.url || x).startsWith('/u/') ? 'св' : 'б') + (/\.(mp4|webm)/i.test(x.url || x) ? 'v' : 'g') + ':' + (x.dur || 0)).join(' ')}] аним=${A.anim_on ? (A.anims || []).map(x => x.id + '>' + (x.min || 0)).join(',') : 'нет'} точные=[${(A.variations || []).map(v => v.amount + (v.gif ? 'g' : '') + (v.sound ? 's' : '')).join(' ')}] озвучка=${A.tts}/${A.min_tts} видеозаказ=${s.media.enabled}/${s.media.min} рул=${s.roulette.enabled}/${s.roulette.min} длит=${A.duration} открыто=${channels.get(u.id)?.size || 0}`);
-      const f = t => new Date(t + 5 * 36e5).toISOString().slice(8, 19).replace('T', ' ');
-      console.log(`МАЛ u${u.id} донаты: ` + ds.map(d => `${f(d.created_at)} ${d.amount}${d.source === 'kaspi' ? '' : '(' + d.source + ')'}${d.hidden ? '(скрыт)' : ''}${d.media_status ? '[' + d.media_status + ']' : ''}`).join(' | '));
-      const L = q("SELECT text,result,created_at FROM ingest_log WHERE user_id=? AND created_at>? ORDER BY id").all(u.id, now() - 6 * 864e5).filter(r => r.result !== 'new');
-      if (L.length) console.log(`МАЛ u${u.id} не новые: ` + L.map(r => `${f(r.created_at)} ${r.result} ${(r.text.match(/\d[\d\s\u00a0\u202f]*\s*(₸|тг|KZT)/i) || ['?'])[0]}`).join(' | '));
-    }
-  } catch (e) { console.error('МАЛ', e.message); }
-}
-const listen = () => { logHealth(); logSmall(); hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
+const listen = () => { logHealth(); hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
 
 // Не даём бесплатному серверу Render «засыпать»: каждые 10 минут обращаемся к своему публичному адресу.
 // (Render усыпляет сервис после 15 минут без входящих запросов, и первый вход потом грузится ~1 минуту.)
