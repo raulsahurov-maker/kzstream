@@ -303,10 +303,14 @@ aside{display:flex;flex-direction:column}
 .sb-who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.sb-who b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:40px}.sb-who small{font-size:12px;color:#9aa0b8;font-weight:700}.sb-who em{font-style:normal;font:800 14px Montserrat Alternates,Onest;color:#ffc531}
 .sb-plan{position:absolute;top:10px;right:10px;font:800 10.5px Onest;font-style:normal;padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.1);color:#cfd3e3;letter-spacing:.04em}.sb-plan.lite{background:#ff3b5c;color:#fff}.sb-plan.pro{background:linear-gradient(120deg,#ffd23f,#ff9d2e);color:#111}
 .menu .sb-grp{margin-bottom:6px}
+.menu svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.menu a span.mi{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--a),var(--b));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px color-mix(in srgb,var(--b) 35%,transparent);transition:transform .18s}
+.menu a span.mi svg{width:16px;height:16px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}.menu a:hover span.mi{transform:scale(1.07)}
+.sb-h .mh svg{width:17px;height:17px;stroke-width:2.3}
 .sb-h{display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:rgba(255,255,255,.04);color:#ff7a45;font:800 12.5px Onest;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;text-align:left}
 .sb-grp[data-g=widgets] .sb-h{color:#a98bff}.sb-grp[data-g=int] .sb-h{color:#3ee6c4}.sb-grp[data-g=more] .sb-h{color:#9aa0b8}
 .sb-h i{margin-left:auto;font-style:normal;transition:transform .2s;opacity:.7}.sb-grp.shut .sb-h i{transform:rotate(-90deg)}
-.sb-items{display:flex;flex-direction:column;padding:4px 0 2px;overflow:hidden}.menu .sb-items a{padding:8px 12px;font-size:14px;white-space:nowrap}.sb-grp.shut .sb-items{display:none}
+.sb-items{display:flex;flex-direction:column;padding:4px 0 2px;overflow:hidden}.menu .sb-items a{padding:6px 10px;font-size:14px;white-space:nowrap}.sb-grp.shut .sb-items{display:none}
 .sb-app{display:flex;align-items:center;gap:9px;margin-top:auto;padding:11px 13px;border-radius:14px;border:1px solid rgba(255,59,92,.3);background:rgba(255,59,92,.08);color:#ff6b81;font-weight:800;font-size:13px;text-decoration:none}
 .sb-app i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;flex:none}.sb-app.on{color:#2bd67b;border-color:rgba(43,214,123,.35);background:rgba(43,214,123,.08)}.sb-app.on i{animation:ttb 1.2s infinite alternate}
 .sb-app span{flex:1}.menu .sb-items a.sb-two b{display:flex;flex-direction:column;font-weight:inherit;line-height:1.15}.sb-two small{font-size:11px;color:#6b6f85;font-weight:700}.menu{flex:1}
@@ -364,41 +368,41 @@ aside{display:flex;flex-direction:column}
 <aside>
   <a class="logo" href="/"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>KZStream</a>
   <a href="#account" class="sb-prof" id="sbProf"><span class="sb-ava" id="sbAva">K</span><span class="sb-who"><b id="sbNick">…</b><small id="sbUntil">бесплатно</small><em id="sbBal">0 ₸</em></span><i class="sb-plan" id="sbPlan">FREE</i></a>
-  <nav class="menu">
-    <div class="sb-grp" data-g="main"><button class="sb-h" type="button"><span>🏠</span>Главная<i>▾</i></button><div class="sb-items">
-      <a href="#home"><span>📊</span>Обзор</a>
-      <a href="https://t.me/KZstream1" target="_blank" rel="noopener"><span>📢</span>Новости<i class="mb" style="background:#229ed9;color:#fff">TG</i></a>
-      <a href="/earn" target="_blank"><span>💰</span>Заработок<i class="mb" style="background:#2bd67b;color:#06120e">₸</i></a>
-      <a href="#billing"><span>💳</span>Купить тариф<i class="mb" id="sbTariff" style="background:rgba(255,255,255,.08);color:#9aa0b8">free</i></a>
-      <a href="#donations"><span>💸</span>Мои донаты</a>
-      <a href="#page"><span>🌐</span>Личная страница<i class="mb" data-new-until="2026-11-29" style="background:#2bd67b;color:#06140c">NEW</i></a>
-      <a href="#files"><span>📁</span>Хранилище</a>
-      <a href="#account"><span>👤</span>Аккаунт</a>
+  <!-- Иконки меню: Lucide (ISC License, Copyright (c) Lucide Icons and Contributors) --><nav class="menu">
+    <div class="sb-grp" data-g="main"><button class="sb-h" type="button"><span class="mh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Главная<i>▾</i></button><div class="sb-items">
+      <a href="#home"><span class="mi" style="--a:#5b8cff;--b:#3457e0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>Обзор</a>
+      <a href="https://t.me/KZstream1" target="_blank" rel="noopener"><span class="mi" style="--a:#38bdf8;--b:#1688c9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg></span>Новости<i class="mb" style="background:#229ed9;color:#fff">TG</i></a>
+      <a href="/earn" target="_blank"><span class="mi" style="--a:#34d399;--b:#0e9f6e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Заработок<i class="mb" style="background:#2bd67b;color:#06120e">₸</i></a>
+      <a href="#billing"><span class="mi" style="--a:#a78bfa;--b:#7048e8"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><path d="M6 14h2"/></svg></span>Купить тариф<i class="mb" id="sbTariff" style="background:rgba(255,255,255,.08);color:#9aa0b8">free</i></a>
+      <a href="#donations"><span class="mi" style="--a:#fbbf24;--b:#e08a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg></span>Мои донаты</a>
+      <a href="#page"><span class="mi" style="--a:#22d3ee;--b:#0891b2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>Личная страница<i class="mb" data-new-until="2026-11-29" style="background:#2bd67b;color:#06140c">NEW</i></a>
+      <a href="#files"><span class="mi" style="--a:#fb923c;--b:#e2590c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg></span>Хранилище</a>
+      <a href="#account"><span class="mi" style="--a:#94a3b8;--b:#56637a"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>Аккаунт</a>
     </div></div>
-    <div class="sb-grp" data-g="widgets"><button class="sb-h" type="button"><span>🎨</span>Виджеты<i>▾</i></button><div class="sb-items">
-      <a href="#widgets"><span>🔗</span>Все ссылки виджетов</a>
-      <a href="#alerts"><span>🔔</span>Алерты<i class="mb free">Free</i></a>
-      <a href="#tts"><span>🗣</span>Озвучка<i class="mb free">Free</i></a>
-      <a href="#anims"><span>✨</span>Анимации<i class="mb" style="background:#ff3b5c;color:#fff">NEW</i><i class="mb free mb2">Free</i></a>
-      <a href="#w-top"><span>🏆</span>ТОП донатеров<i class="mb free">Free</i></a>
-      <a href="#w-stats"><span>📊</span>Кастомная статистика</a>
-      <a href="#w-goal"><span>🎯</span>Цель сбора<i class="mb free">Free</i></a>
-      <a href="#w-lastdon"><span>💬</span>Последний донат<i class="mb">Lite</i></a>
-      <a href="#w-info"><span>📰</span>Info-виджет<i class="mb free">Free</i></a>
-      <a href="#w-timer"><span>⏱</span>Таймер<i class="mb free">Free</i></a>
-      <a href="#w-cards"><span>🏦</span>Карточки банков<i class="mb free">Free</i></a>
-      <a href="#roulette"><span>🎰</span>Рулетка<i class="mb">Lite</i></a>
-      <a href="#media"><span>🎵</span>Музыка и видео<i class="mb free">Free</i></a>
+    <div class="sb-grp" data-g="widgets"><button class="sb-h" type="button"><span class="mh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>Виджеты<i>▾</i></button><div class="sb-items">
+      <a href="#widgets"><span class="mi" style="--a:#94a3b8;--b:#56637a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/></svg></span>Все ссылки виджетов</a>
+      <a href="#alerts"><span class="mi" style="--a:#ff6b81;--b:#e11d48"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/></svg></span>Алерты<i class="mb free">Free</i></a>
+      <a href="#tts"><span class="mi" style="--a:#60a5fa;--b:#2563eb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span>Озвучка<i class="mb free">Free</i></a>
+      <a href="#anims"><span class="mi" style="--a:#e879f9;--b:#a21caf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg></span>Анимации<i class="mb" style="background:#ff3b5c;color:#fff">NEW</i><i class="mb free mb2">Free</i></a>
+      <a href="#w-top"><span class="mi" style="--a:#fcd34d;--b:#d98a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></span>ТОП донатеров<i class="mb free">Free</i></a>
+      <a href="#w-stats"><span class="mi" style="--a:#34d399;--b:#0e9f6e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>Кастомная статистика</a>
+      <a href="#w-goal"><span class="mi" style="--a:#ff8a5c;--b:#e5431a"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>Цель сбора<i class="mb free">Free</i></a>
+      <a href="#w-lastdon"><span class="mi" style="--a:#f472b6;--b:#db2777"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M7.828 13.07A3 3 0 0 1 12 8.764a3 3 0 0 1 5.004 2.224 3 3 0 0 1-.832 2.083l-3.447 3.62a1 1 0 0 1-1.45-.001z"/></svg></span>Последний донат<i class="mb">Lite</i></a>
+      <a href="#w-info"><span class="mi" style="--a:#7dd3fc;--b:#0284c7"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></svg></span>Info-виджет<i class="mb free">Free</i></a>
+      <a href="#w-timer"><span class="mi" style="--a:#c4b5fd;--b:#7c3aed"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span>Таймер<i class="mb free">Free</i></a>
+      <a href="#w-cards"><span class="mi" style="--a:#5eead4;--b:#0d9488"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg></span>Карточки банков<i class="mb free">Free</i></a>
+      <a href="#roulette"><span class="mi" style="--a:#fb7185;--b:#be123c"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg></span>Рулетка<i class="mb">Lite</i></a>
+      <a href="#media"><span class="mi" style="--a:#818cf8;--b:#4f46e5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/></svg></span>Музыка и видео<i class="mb free">Free</i></a>
     </div></div>
-    <div class="sb-grp" data-g="int"><button class="sb-h" type="button"><span>🔌</span>Подключения<i>▾</i></button><div class="sb-items">
-      <a href="#devices" class="sb-two"><span>📲</span><b>Установка<small>Android · iOS · Windows</small></b></a>
-      <a href="#tiktok"><span>📱</span>TikTok<i class="mb" data-new-until="2026-11-27" style="background:#ff5500;color:#fff">NEW</i></a>
-      <a href="#faceit"><span>🎮</span>FACEIT<i class="mb" style="background:#ff5500;color:#fff">NEW</i></a>
-      <a href="#pro"><span>⌨️</span>Хоткеи и вебхуки<i class="mb pro">Pro</i></a>
+    <div class="sb-grp" data-g="int"><button class="sb-h" type="button"><span class="mh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="m2 22 3-3"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m18 3-4 4h6l-4 4"/></svg></span>Подключения<i>▾</i></button><div class="sb-items">
+      <a href="#devices" class="sb-two"><span class="mi" style="--a:#3ee6c4;--b:#0f9f86"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14v4"/><path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7"/><path d="M7 18h4"/><rect x="15" y="9" width="7" height="12" rx="2"/></svg></span><b>Установка<small>Android · iOS · Windows</small></b></a>
+      <a href="#tiktok"><span class="mi" style="--a:#ff5c8a;--b:#1f2a44"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></svg></span>TikTok<i class="mb" data-new-until="2026-11-27" style="background:#ff5500;color:#fff">NEW</i></a>
+      <a href="#faceit"><span class="mi" style="--a:#ff8a3d;--b:#e64a00"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg></span>FACEIT<i class="mb" style="background:#ff5500;color:#fff">NEW</i></a>
+      <a href="#pro"><span class="mi" style="--a:#fbbf24;--b:#c2700a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg></span>Хоткеи и вебхуки<i class="mb pro">Pro</i></a>
     </div></div>
-    <div class="sb-grp" data-g="more"><button class="sb-h" type="button"><span>✨</span>Ещё<i>▾</i></button><div class="sb-items">
-      <a href="#partner"><span>🤝</span>Сотрудничество</a>
-      <a href="/admin" id="adminLink" style="display:none"><span>🛡️</span>Админка</a>
+    <div class="sb-grp" data-g="more"><button class="sb-h" type="button"><span class="mh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span>Ещё<i>▾</i></button><div class="sb-items">
+      <a href="#partner"><span class="mi" style="--a:#4ade80;--b:#15803d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></span>Сотрудничество</a>
+      <a href="/admin" id="adminLink" style="display:none"><span class="mi" style="--a:#94a3b8;--b:#475569"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>Админка</a>
     </div></div>
   </nav>
   <a href="#devices" class="sb-app on" id="sbApp"><i></i><span>Программа активна</span></a>
@@ -733,7 +737,7 @@ aside{display:flex;flex-direction:column}
         <h3>Кастомная статистика <span class="wb free">Бесплатно</span></h3>
         <p class="hint">Свой заголовок, свои строки и любой стиль ТОПа. Можно сделать до 8 виджетов, у каждого своя ссылка для OBS и TikTok LIVE Studio.</p>
         <div class="cst-tabs" id="cstTabs"></div>
-        <div class="cst-empty" id="cstEmpty"><b>Пока нет ни одного виджета</b><span>Выберите, с чего начать. Потом всё можно поменять.</span><div><button type="button" class="btn btn-primary" data-cadd="auto">🏆 ТОП донатеров со своим заголовком</button><button type="button" class="btn btn-ghost" data-cadd="manual">✍️ Свои строки</button></div></div>
+        <div class="cst-empty" id="cstEmpty"><b>Пока нет ни одного виджета</b><span>Выберите, с чего начать. Потом всё можно поменять.</span><div><button type="button" class="btn btn-primary" data-cadd="three">Все три ТОПа сразу</button><button type="button" class="btn btn-ghost" data-cadd="day">ТОП дня</button><button type="button" class="btn btn-ghost" data-cadd="month">ТОП месяца</button><button type="button" class="btn btn-ghost" data-cadd="all">ТОП за всё время</button><button type="button" class="btn btn-ghost" data-cadd="manual">Свои строки</button></div></div>
         <div class="top-grid" id="cstEd" hidden>
           <div>
             <div class="top-prev"><iframe id="cstFrame" title="Превью статистики"></iframe></div>
