@@ -120,6 +120,17 @@ public final class Sender {
         try { return new JSONArray(prefs(c).getString("queue", "[]")); } catch (Exception e) { return new JSONArray(); }
     }
 
+    /** Донаты, которые ждут отправки: «Kaspi.kz — Пополнение: 500 ₸ …». */
+    public static synchronized java.util.List<String> queueText(Context c) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        JSONArray q = queue(c);
+        for (int i = 0; i < q.length(); i++) {
+            JSONObject b = q.optJSONObject(i) == null ? null : q.optJSONObject(i).optJSONObject("body");
+            if (b != null) out.add(b.optString("title") + "\n" + b.optString("text"));
+        }
+        return out;
+    }
+
     public static synchronized int queued(Context c) { return queue(c).length(); }
 
     public static void enqueue(Context ctx, JSONObject body) {
@@ -219,12 +230,12 @@ public final class Sender {
 
     public static synchronized void log(Context c, String line) {
         SharedPreferences p = prefs(c);
-        String time = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
+        String time = new SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()).format(new Date());
         String old = p.getString("log", "");
         String all = time + "  " + line + "\n" + old;
         String[] lines = all.split("\n");
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < Math.min(lines.length, 30); i++) sb.append(lines[i]).append('\n');
+        for (int i = 0; i < Math.min(lines.length, 60); i++) sb.append(lines[i]).append('\n');
         p.edit().putString("log", sb.toString()).apply();
     }
 }

@@ -6,8 +6,8 @@ android {
         applicationId 'kz.kzstream.app'
         minSdk 26
         targetSdk 34
-        versionCode 5
-        versionName '1.4'
+        versionCode 6
+        versionName '2.0'
     }
     // постоянный ключ берётся из секретов GitHub; без него — временный, и обновление поверх не ставится
     def ksFile = System.getenv('KZ_KEYSTORE_FILE')

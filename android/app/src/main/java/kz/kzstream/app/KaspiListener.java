@@ -19,7 +19,23 @@ public class KaspiListener extends NotificationListenerService {
 
     // Похоже на денежную сумму в тенге
     private static final Pattern MONEY = Pattern.compile("\\d[\\d\\s\\u00a0\\u202f]*([.,]\\d{1,2})?\\s*(₸|тг|тенге|KZT)|(₸|KZT)\\s*\\d", Pattern.CASE_INSENSITIVE);
-    private static final String[] BANKS = {"kaspi", "halyk", "jusan", "freedom", "ffin", "homebank", "bcc", "forte", "homecredit", "eubank", "bereke", "otbasy", "rbk", "altyn", "nurbank", "alatau"};
+    /** Название банка и слова, по которым его узнаём в имени приложения или заголовке. */
+    static final String[][] BANKS = {
+            {"Kaspi", "kaspi"}, {"Halyk", "halyk", "homebank"}, {"Freedom", "freedom", "ffin"}, {"Alatau City (Jusan)", "jusan", "alatau"},
+            {"BCC", "bcc", "centercredit"}, {"ForteBank", "forte"}, {"Home Credit", "homecredit", "home credit"}, {"Евразийский", "eubank", "eurasian"},
+            {"Bereke", "bereke"}, {"Отбасы", "otbasy"}, {"RBK", "rbk"}, {"Altyn", "altyn"}, {"Нурбанк", "nurbank"}};
+
+    static boolean bankOn(Context c, String name) {
+        return !("," + Sender.prefs(c).getString("banksOff", "") + ",").contains("," + name + ",");
+    }
+
+    static int banksOn(Context c) {
+        int n = 0;
+        for (String[] b : BANKS) if (bankOn(c, b[0])) n++;
+        return n;
+    }
+
+    static boolean paused(Context c) { return Sender.prefs(c).getBoolean("paused", false); }
     static final String CHECK_TAG = "kz_check";
     /** Система реально подключила приём (одного разрешения мало: телефон может отключить службу). */
     static volatile boolean connected = false;
@@ -102,11 +118,16 @@ public class KaspiListener extends NotificationListenerService {
             boolean isBank = false;
             String lp = pkg.toLowerCase();
             String lt = title.toLowerCase();
-            for (String b : BANKS) if (lp.contains(b) || lt.contains(b)) { isBank = true; break; }
+            String bank = "";
+            find:
+            for (String[] b : BANKS) for (int k = 1; k < b.length; k++)
+                if (lp.contains(b[k]) || lt.contains(b[k])) { isBank = true; bank = b[0]; break find; }
             if (isBank) Sender.prefs(this).edit().putLong("bankAt", sbn.getPostTime()).apply();
             // отправляем только то, что похоже на сумму в тенге — остальные уведомления не покидают телефон
             if (!MONEY.matcher(full).find()) return;
             if (onlyBanks && !isBank) return;
+            if (isBank && !bankOn(this, bank)) { Sender.log(this, bank + " выключен в настройках — пропущено"); return; }
+            if (paused(this)) { Sender.log(this, "Приём остановлен — пополнение пропущено"); return; }
 
             JSONObject body = new JSONObject();
             body.put("title", title);
