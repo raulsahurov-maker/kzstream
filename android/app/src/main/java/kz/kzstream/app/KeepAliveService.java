@@ -56,7 +56,7 @@ public class KeepAliveService extends Service {
     public void onDestroy() { h.removeCallbacks(watch); super.onDestroy(); }
 
     public static void start(Context c) {
-        if (Sender.link(c).isEmpty()) return;
+        if (Sender.link(c).isEmpty() || KaspiListener.paused(c)) return;
         try {
             Intent i = new Intent(c, KeepAliveService.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
@@ -76,6 +76,7 @@ public class KeepAliveService extends Service {
             nm.createNotificationChannel(ch);
         }
         Notification n = build();
+        n.color = 0xFFFF3B5C;
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(1, n);
         h.removeCallbacks(watch);

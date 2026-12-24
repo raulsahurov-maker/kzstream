@@ -1030,8 +1030,14 @@ app.get('/pf/:uid/:file', async (req, res) => {
   res.set({ 'Content-Type': f.mime, 'Cache-Control': 'public, max-age=604800' }).send(Buffer.from(d.data));
 });
 // обзор на главной кабинета: суммы за периоды, график дохода, последние донаты, топ месяца
-app.get('/api/overview', auth, (req, res) => {
-  const u = req.user, s = getSettings(u), T = Date.now(), tz = 5 * 3600e3; // время Казахстана
+app.get('/api/overview', auth, (req, res) => overview(req.user, req, res));
+// то же для вкладок «Статистика» и «Журнал» в приложении Android
+app.get('/api/app/:token/overview', (req, res) => {
+  const u = userByToken(req.params.token); if (!u) return res.status(404).json({ error: 'Сессия устарела' });
+  overview(u, req, res);
+});
+function overview(u, req, res) {
+  const s = getSettings(u), T = Date.now(), tz = 5 * 3600e3; // время Казахстана
   const dayStart = Math.floor((T + tz) / 864e5) * 864e5 - tz;
   const d0 = new Date(T + tz), monthStart = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), 1) - tz, prevMonthStart = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() - 1, 1) - tz;
   const sum = (from, to = T + 1) => q(`SELECT COALESCE(SUM(amount),0) s, COUNT(*) c FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=? AND done_at<?`).get(u.id, from, to);
@@ -1042,12 +1048,12 @@ app.get('/api/overview', auth, (req, res) => {
   if (range === 'today') { series = Array.from({ length: 24 }, (_, h) => ({ label: String(h).padStart(2, '0') + ':00', sum: 0, cnt: 0 })); for (const r of rows) { const b = series[Math.floor((r.done_at - dayStart) / 3600e3)]; if (b) { b.sum += r.amount; b.cnt++; } } }
   else if (range === 'year') { series = Array.from({ length: 12 }, (_, i) => { const d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() - 11 + i, 1)); return { label: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][d.getUTCMonth()], y: d.getUTCFullYear(), m: d.getUTCMonth(), sum: 0, cnt: 0 }; }); for (const r of rows) { const d = new Date(r.done_at + tz), b = series.find(x => x.y === d.getUTCFullYear() && x.m === d.getUTCMonth()); if (b) { b.sum += r.amount; b.cnt++; } } }
   else { const n = range === '7d' ? 7 : 30; series = Array.from({ length: n }, (_, i) => { const d = new Date(dayStart + tz - (n - 1 - i) * 864e5); return { label: String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0'), sum: 0, cnt: 0 }; }); for (const r of rows) { const b = series[n - 1 - Math.floor((dayStart + 864e5 - 1 - r.done_at) / 864e5)]; if (b) { b.sum += r.amount; b.cnt++; } } }
-  const recent = q(`SELECT name, amount, message, done_at FROM donations WHERE user_id=? AND status='done' AND hidden=0 ORDER BY done_at DESC LIMIT 6`).all(u.id);
+  const recent = q(`SELECT name, amount, message, done_at FROM donations WHERE user_id=? AND status='done' AND hidden=0 ORDER BY done_at DESC LIMIT ?`).all(u.id, Math.min(100, Math.max(6, parseInt(req.query.n, 10) || 6)));
   const top = q(`SELECT name, SUM(amount) total FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=? GROUP BY lower(name) ORDER BY total DESC LIMIT 5`).all(u.id, monthStart);
   const seen = APP_SEEN.get(u.id), alive = !!(seen && now() - seen.t < 50e3);
   const lastIn = q('SELECT MAX(created_at) t FROM ingest_log WHERE user_id=?').get(u.id).t || 0;
   res.json({ app: { windows: alive && seen.running, windows_idle: alive && !seen.running, last_ingest: lastIn }, cards, range, series: series.map(({ label, sum, cnt }) => ({ label, sum, cnt })), recent, top, since: u.created_at, avatar: s.page.avatar || '', title: s.page.title || u.nick });
-});
+}
 app.get('/api/files', auth, (req, res) => res.json(q('SELECT id,name,mime,size,file,created_at FROM files WHERE user_id=? ORDER BY id DESC').all(req.user.id).map(f => ({ ...f, url: '/u/' + f.file }))));
 app.delete('/api/files/:id', auth, (req, res) => {
   const f = q('SELECT * FROM files WHERE id=? AND user_id=?').get(+req.params.id, req.user.id);
@@ -1504,9 +1510,9 @@ app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.
 
 // версия программы для Windows — по ней программа предлагает обновиться
 const WIN_APP_VERSION = '2.3.8';
-const ANDROID_APP_VERSION = 5, ANDROID_APP_NAME = '1.4'; // versionCode и versionName в android/app/build.gradle
+const ANDROID_APP_VERSION = 6, ANDROID_APP_NAME = '2.0'; // versionCode и versionName в android/app/build.gradle
 const ANDROID_ANNOUNCE = false; // включить, когда APK подписан постоянным ключом — до этого не зовём обновляться
-const ANDROID_NOTES = ['Кнопка «Подключить» — ловля пополнений банков, с проверкой, что она правда работает', 'Если телефон отключил приём, приложение подключится само или предупредит', 'Нет интернета — донат не теряется, отправится позже'];
+const ANDROID_NOTES = ['Новый дизайн: вкладки, журнал, статистика с графиком, выбор банков', 'Кнопка «Подключить» — ловля пополнений банков, с проверкой, что она правда работает', 'Если телефон отключил приём, приложение подключится само или предупредит', 'Нет интернета — донат не теряется, отправится позже'];
 app.get('/api/app/version', (req, res) => res.json({ android: ANDROID_ANNOUNCE ? ANDROID_APP_VERSION : 0, android_version: ANDROID_APP_NAME, android_notes: ANDROID_NOTES, android_url: `${baseUrl(req)}/update/KZStream.apk`, windows: WIN_APP_VERSION, url: `${baseUrl(req)}/update/KZStream-Setup.exe`, setup: `${baseUrl(req)}/update/KZStream-Setup.exe`,
   notes: 'Окно «iPhone по Bluetooth» теперь прокручивается и помещается на любом экране' }));
 
