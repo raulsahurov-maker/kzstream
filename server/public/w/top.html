@@ -327,6 +327,8 @@ linear-gradient(180deg,var(--b1),var(--b2));
   @keyframes kzPix{0%{opacity:.55;background-position:22% 18%,34% 70%,48% 30%,58% 80%,66% 15%,76% 62%}50%{opacity:.35;background-position:24% 70%,36% 20%,46% 75%,60% 25%,68% 70%,74% 20%}100%{opacity:.55;background-position:22% 18%,34% 70%,48% 30%,58% 80%,66% 15%,76% 62%}}
   /* ===== BRASIL: флаги вместо мест, значки у заголовка, своя картинка снизу по желанию ===== */
   .foot{display:none}
+  .no-pos .row .pos,.no-pos .row .lv{display:none !important}
+  .row .sm.tx{white-space:normal;text-align:right;overflow-wrap:anywhere}
   .st-brasil{--glow:rgba(255,212,0,.35)}
   .st-brasil .box{position:relative;overflow:hidden;padding:0;border-radius:var(--r);border:2px solid #ffd400;background:linear-gradient(180deg,rgba(4,58,32,var(--o)),rgba(3,26,20,var(--o)));box-shadow:0 0 22px rgba(0,156,59,.45),0 12px 34px rgba(0,0,0,.5)}
   .st-brasil .hd{display:flex;align-items:center;justify-content:center;gap:.5em;margin:0;padding:.34em .5em;font-family:Oswald,sans-serif !important;font-weight:700;font-size:calc(var(--fs)*1.7);letter-spacing:.04em;line-height:1.15;color:#0a2a18;background:linear-gradient(180deg,#ffe45a,#ffcc00 55%,#f0b400);border-bottom:4px solid #009c3b}
@@ -368,6 +370,10 @@ linear-gradient(180deg,var(--b1),var(--b2));
   const per = { day: 'ТОП ДНЯ', week: 'ТОП НЕДЕЛИ', month: 'ТОП МЕСЯЦА', all: 'ТОП ЗА ВСЁ ВРЕМЯ' };
   // отдельная ссылка на период: ...&p=day | month | all (иначе — период из настроек)
   const PER = ['day', 'month', 'all'].includes(new URLSearchParams(location.search).get('p')) ? new URLSearchParams(location.search).get('p') : '';
+  // «Кастомная статистика»: ...&c=<id> — свой заголовок, свои строки и свой стиль
+  const CID = new URLSearchParams(location.search).get('c') || '';
+  const cst = d => (d.cstats || []).find(x => x.id === CID) || { set: { gone: true }, rows: [] };
+  let demoRows = null;
   const pickTop = d => PER && d.tops && d.tops[PER] ? d.tops[PER] : d.top;
   const root = document.getElementById('root'), pick = (v, list) => list.includes(v) ? v : list[0];
   let set = {}, top = [];
@@ -386,15 +392,15 @@ linear-gradient(180deg,var(--b1),var(--b2));
     requestAnimationFrame(step);
   }
   function draw() {
-    const rows = demo ? DEMO.slice(0, Math.min(10, Math.max(1, +set.count || 5))) : top;
-    const list = document.getElementById('list');
+    const rows = demo && demoRows ? demoRows : demo ? DEMO.slice(0, Math.min(10, Math.max(1, +set.count || 5))) : top;
+    const list = document.getElementById('list'), kk = (t, i) => t.val !== undefined ? 'm' + i : key(t.name);
     const old = new Map([...list.querySelectorAll('.row[data-k]')].map(r => [r.dataset.k, r.offsetTop]));
     const prev = shown; shown = new Map();
     list.innerHTML = rows.length
-      ? rows.map((t, i) => { const k = key(t.name), p = prev.get(k), was = old.has(k) && p;
-          return `<div class="row ${i === 0 ? 'first' : ''} ${was ? 'keep' : ''} ${was && i < p.pos ? 'up' : ''}" data-k="${esc(k)}" style="animation-delay:${was ? 0 : i * .06}s"><div class="l"><span class="pos">${i + 1}</span><span class="lv">${lvSvg(Math.max(1, 10 - i))}</span><span class="nm">${esc(t.name)}</span></div><span class="sm">${fmt(was ? p.total : t.total)}</span></div>`; }).join('')
-      : `<div class="empty">${promo ? '<div id="promoBox"></div>' : '<span class="e1">Пока донатов нет — станьте первым!</span>'}</div>`;
-    rows.forEach((t, i) => shown.set(key(t.name), { pos: i, total: +t.total || 0 }));
+      ? rows.map((t, i) => { const k = kk(t, i), p = prev.get(k), was = old.has(k) && p;
+          return `<div class="row ${i === 0 ? 'first' : ''} ${was ? 'keep' : ''} ${was && i < p.pos ? 'up' : ''}" data-k="${esc(k)}" style="animation-delay:${was ? 0 : i * .06}s"><div class="l"><span class="pos">${i + 1}</span><span class="lv">${lvSvg(Math.max(1, 10 - i))}</span><span class="nm">${esc(t.name)}</span></div>${t.val !== undefined ? `<span class="sm tx">${esc(t.val)}</span>` : `<span class="sm">${fmt(was ? p.total : t.total)}</span>`}</div>`; }).join('')
+      : `<div class="empty">${promo ? '<div id="promoBox"></div>' : `<span class="e1">${set.mode === 'manual' ? 'Добавьте строки в кабинете' : 'Пока донатов нет — станьте первым!'}</span>`}</div>`;
+    rows.forEach((t, i) => shown.set(kk(t, i), { pos: i, total: +t.total || 0 }));
     const moved = [];
     list.querySelectorAll('.row[data-k]').forEach(r => {
       const k = r.dataset.k, p = prev.get(k), now = shown.get(k);
@@ -414,6 +420,7 @@ linear-gradient(180deg,var(--b1),var(--b2));
   // снежинки для «Нового года»
   document.getElementById('snow').innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;font-size:${8 + (i * 7) % 12}px;animation-duration:${6 + (i * 13) % 9}s;animation-delay:-${(i * 17) % 12}s">❄</i>`).join('');
   function apply() {
+    root.style.display = set.gone ? 'none' : '';
     theme(set.theme);
     { const v = document.getElementById('nyv'), ny = pick(set.style, STYLES) === 'newyear';
       if (ny && !v.src) { v.src = '/w/ny/snow.webm'; v.play().catch(() => { }); } else if (!ny && v.src) { v.pause(); v.removeAttribute('src'); v.load(); } }
@@ -426,7 +433,8 @@ linear-gradient(180deg,var(--b1),var(--b2));
     const bgu = String(set.bg || '');
     root.classList.toggle('cust-bg', !!bgu && !set.bgall); root.classList.toggle('cust-bgall', !!bgu && !!set.bgall);
     root.style.setProperty('--hbg', bgu ? `url("${bgu.replace(/"/g, '')}")` : 'none');
-    document.getElementById('h').textContent = String(set.title || '').trim() || per[set.period] || per.all;
+    document.getElementById('h').textContent = String(set.title || '').trim() || (set.mode === 'manual' ? 'СТАТИСТИКА' : per[set.period]) || per.all;
+    root.classList.toggle('no-pos', set.nums === false);
     const css = v => `url("${String(v).replace(/["\\\n]/g, '')}")`;
     if (set.lb) root.style.setProperty('--lb', css(set.lb)); else root.style.removeProperty('--lb');
     root.classList.toggle('has-ft', !!set.ft); if (set.ft) root.style.setProperty('--ft', css(set.ft));
@@ -435,11 +443,11 @@ linear-gradient(180deg,var(--b1),var(--b2));
     draw();
   }
   let PLAN_SHOP = false;
-  on('state', st => { set = st.settings.top; if (PER) set = { ...set, period: PER, title: '' }; top = pickTop(st); AD = st.ad || AD; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => adOn() && top.length > 0 && !promo, '#root .box'); });
-  on('settings', s => { set = PER ? { ...s.top, period: PER, title: '' } : s.top; apply(); });
-  on('stats', d => { top = pickTop(d); draw(); });
+  on('state', st => { set = st.settings.top; if (CID) set = cst(st).set; else if (PER) set = { ...set, period: PER, title: '' }; top = CID ? cst(st).rows : pickTop(st); AD = st.ad || AD; PLAN_SHOP = !!st.plan.shop; document.getElementById('ad').style.display = st.plan.ads ? '' : 'none'; apply(); if (!demo && st.ad) kzAd.set(st.ad, () => adOn() && top.length > 0 && !promo, '#root .box'); });
+  on('settings', s => { if (CID) return; set = PER ? { ...s.top, period: PER, title: '' } : s.top; apply(); });
+  on('stats', d => { if (CID) { const c = cst(d), ch = JSON.stringify(c.set) !== JSON.stringify(set); set = c.set; top = c.rows; return ch ? apply() : draw(); } top = pickTop(d); draw(); });
   // живое превью из кабинета: настройки приходят до сохранения
-  if (demo) addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kzTop) { set = { ...set, ...e.data.kzTop }; apply(); } });
+  if (demo) addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kzTop) { set = { ...set, gone: false, ...e.data.kzTop }; demoRows = e.data.kzRows || null; apply(); } });
   start();
 })();
 </script></body></html>

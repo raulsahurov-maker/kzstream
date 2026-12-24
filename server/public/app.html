@@ -319,6 +319,11 @@ aside{display:flex;flex-direction:column}
 #impBar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 16px;background:linear-gradient(90deg,#7c3aed,#ff4d5e);color:#fff;font-size:14px;font-weight:600;text-align:center}#impBar button{border:0;border-radius:9px;padding:6px 12px;background:#fff;color:#1a1020;font:700 13px Onest,system-ui,sans-serif;cursor:pointer}
 #muteAll.on{background:#ff4d5e;color:#fff;border-color:#ff4d5e}
 .cbg{display:flex;flex-wrap:wrap;gap:6px}.cbg button{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border-radius:10px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#d6d9ea;font:600 13px Onest,system-ui,sans-serif;cursor:pointer}.cbg button i{width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,.3)}.cbg button.on{border-color:#ff4d5e;background:rgba(255,77,94,.14);color:#fff}
+.cst-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}.cst-tabs button{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);font:800 13.5px Onest;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cst-tabs button.on{border-color:var(--accent);color:var(--text);background:rgba(255,59,92,.08)}.cst-tabs button.add{border-style:dashed}
+.cst-empty{display:flex;flex-direction:column;gap:8px;padding:28px 20px;border:1px dashed var(--line);border-radius:16px;align-items:center;text-align:center}.cst-empty span{color:var(--muted);font-size:14px}.cst-empty div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}.cst-empty[hidden],#cstEd[hidden],#cstAuto[hidden],#cstManual[hidden]{display:none}
+.cst-sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cst-sug button{padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);font:700 12px Onest;cursor:pointer}.cst-sug button:hover{color:var(--text)}
+.cst-r{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:8px}.cst-r.auto{grid-template-columns:1fr 2fr auto}.cst-r .x{width:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:15px}
+@media(max-width:700px){.cst-r,.cst-r.auto{grid-template-columns:1fr 42px;padding-bottom:10px;border-bottom:1px solid var(--line)}.cst-r>*{grid-column:1}.cst-r .x{grid-column:2;grid-row:1}}
 .treset{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 0 18px}.treset span{font-size:13px;color:#9aa0b8;font-weight:700}
 .va-add{display:flex;gap:8px;flex-wrap:wrap}.va-add .btn{white-space:nowrap}
 .mx{display:flex;flex-direction:column;gap:16px}
@@ -376,6 +381,7 @@ aside{display:flex;flex-direction:column}
       <a href="#tts"><span>🗣</span>Озвучка<i class="mb free">Free</i></a>
       <a href="#anims"><span>✨</span>Анимации<i class="mb" style="background:#ff3b5c;color:#fff">NEW</i><i class="mb free mb2">Free</i></a>
       <a href="#w-top"><span>🏆</span>ТОП донатеров<i class="mb free">Free</i></a>
+      <a href="#w-stats"><span>📊</span>Кастомная статистика</a>
       <a href="#w-goal"><span>🎯</span>Цель сбора<i class="mb free">Free</i></a>
       <a href="#w-lastdon"><span>💬</span>Последний донат<i class="mb">Lite</i></a>
       <a href="#w-info"><span>📰</span>Info-виджет<i class="mb free">Free</i></a>
@@ -720,6 +726,43 @@ aside{display:flex;flex-direction:column}
             <div class="field"><label>Цвет текста в строках</label><div class="sw" id="t_txs"></div></div>
             <div class="field" style="margin-top:6px"><label class="check"><input type="checkbox" id="t_ad"> 📣 Реклама KZStream с моим промокодом</label><p class="muted" id="t_ad_n" style="font-size:12.5px;margin:6px 0 0"></p></div>
             <button class="btn btn-primary" data-save="top">Сохранить</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="grid-column:1/-1" data-wsec="stats" id="cstCard">
+        <h3>Кастомная статистика <span class="wb free">Бесплатно</span></h3>
+        <p class="hint">Свой заголовок, свои строки и любой стиль ТОПа. Можно сделать до 8 виджетов, у каждого своя ссылка для OBS и TikTok LIVE Studio.</p>
+        <div class="cst-tabs" id="cstTabs"></div>
+        <div class="cst-empty" id="cstEmpty"><b>Пока нет ни одного виджета</b><span>Выберите, с чего начать. Потом всё можно поменять.</span><div><button type="button" class="btn btn-primary" data-cadd="auto">🏆 ТОП донатеров со своим заголовком</button><button type="button" class="btn btn-ghost" data-cadd="manual">✍️ Свои строки</button></div></div>
+        <div class="top-grid" id="cstEd" hidden>
+          <div>
+            <div class="top-prev"><iframe id="cstFrame" title="Превью статистики"></iframe></div>
+            <p class="muted" style="font-size:12.5px;margin-top:8px">Донатеры и суммы в превью примерные. В эфире будут настоящие.</p>
+            <div class="field" style="margin-top:12px"><label>Ссылка этого виджета</label><div class="copy-row"><input readonly id="cst_url"><button type="button" class="btn btn-ghost btn-sm" data-copy="cst_url">Копировать</button></div></div>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="cstDel">Удалить виджет</button>
+          </div>
+          <div>
+            <div class="field"><label>Заголовок</label><input id="cst_title" maxlength="40" placeholder="Например: ТОП ДНЯ, КОРОЛИ СТРИМА"><div class="cst-sug" id="cstSug"></div></div>
+            <div class="field"><label>Что показывать</label><div class="shape2" id="cstMode"><button type="button" data-m="auto">🏆 ТОП донатеров</button><button type="button" data-m="manual">✍️ Свои строки</button></div></div>
+            <div class="row" id="cstAuto">
+              <div class="field"><label>За какое время</label><select id="cst_period"><option value="day">День</option><option value="week">7 дней</option><option value="month">Месяц</option><option value="all">Всё время</option></select></div>
+              <div class="field"><label>Сколько донатеров</label><input type="number" id="cst_count" min="1" max="10"></div>
+            </div>
+            <div class="field" id="cstManual"><label>Строки</label><div id="cstRows"></div><button type="button" class="btn btn-ghost btn-sm" id="cstRowAdd">＋ Добавить строку</button><p class="muted" style="font-size:12.5px;margin:8px 0 0">Справа можно написать свой текст или выбрать значение, которое считается само.</p></div>
+            <div class="field"><label class="check"><input type="checkbox" id="cst_nums"> Показывать номера мест</label></div>
+            <div class="field"><label>Стиль</label><div class="designs" id="cstStyles"></div></div>
+            <div class="field" id="cstThemeF"><label>Цвета «Классики» <span class="lock" data-need="shop">Lite</span></label><select id="cst_theme" data-themes></select></div>
+            <div class="field"><label>Шрифт <span class="lock" data-need="shop">Lite</span></label><div class="fonts" id="cstFonts"></div></div>
+            <div class="row">
+              <div class="field"><label>Размер шрифта</label><select id="cst_size"><option value="sm">Компактный</option><option value="md">Стандартный</option><option value="lg">Крупный</option></select></div>
+              <div class="field"><label>Прозрачность фона</label><select id="cst_opacity"><option value="0.75">75% — прозрачный</option><option value="0.9">90% — плотный</option><option value="1">100% — непрозрачный</option></select></div>
+            </div>
+            <div class="field"><label>🖼 Своё фото фона</label><div class="up-banner" id="cstBg" style="height:74px"><span>Фото не выбрано — фон как в стиле</span></div>
+              <div class="up-btns"><button type="button" class="btn btn-ghost btn-sm" id="cstBgUp">📁 Загрузить фото</button><button type="button" class="btn btn-ghost btn-sm" id="cstBgDel">Убрать</button></div>
+              <label class="check" style="margin-top:8px"><input type="checkbox" id="cst_bgall"> На весь виджет (иначе — только шапка)</label></div>
+            <div class="field"><label>🎨 Цвет строк</label><div class="sw" id="cstRow"></div></div>
+            <div class="field"><label>Цвет текста в строках</label><div class="sw" id="cstTx"></div></div>
+            <button type="button" class="btn btn-primary" data-save="stats">Сохранить</button> <span class="muted" id="cstDirty" style="font-size:13px;margin-left:8px"></span>
           </div>
         </div>
       </div>
@@ -1188,6 +1231,7 @@ aside{display:flex;flex-direction:column}
 <div class="toast" id="toast"></div>
 
 <script src="/js/qrcode.js"></script>
+<script src="/js/cstats.js"></script>
 <script src="/js/dashboard.js"></script>
 <script src="/w/sfx.js"></script>
 <script src="/js/tiktok.js"></script>

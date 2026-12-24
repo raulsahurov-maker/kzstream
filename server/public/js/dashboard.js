@@ -35,6 +35,8 @@ function topPickers() {
   $('#t_theme_field').style.display = TOPSEL.style === 'classic' ? '' : 'none';
 }
 window.postTop = postTop;
+// для раздела «Кастомная статистика» (js/cstats.js)
+window.KZD = { get ME() { return ME; }, get TOP_DESIGNS() { return TOP_DESIGNS; }, get TOP_FREE_D() { return TOP_FREE_D; }, get TOP_FONTS() { return TOP_FONTS; }, get FONT_CSS() { return FONT_CSS; }, toast: (m, e) => toast(m, e), save: s => save(s), upload: a => kzUpload(a), fit: () => fitPreviews() };
 function postTop() { try { $('#topFrame').contentWindow.postMessage({ kzTop: collectors.top().top }, location.origin); } catch { } }
 
 // ---------- цель сбора: стили ----------
@@ -102,7 +104,7 @@ function voicePicker() {
 const ALERT_STYLES = [
   { id: 'card', name: 'Карточка с фото', desc: 'Своё фото, прозрачность, цвета и шрифт', free: true, pv: `<div style="display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:12px;background:linear-gradient(110deg,rgba(15,59,58,.85),rgba(75,42,122,.85));border:1px solid rgba(255,255,255,.3)"><i style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#5ef2e6,#4b2a7a)"></i><div style="text-align:left;line-height:1.1"><b style="font-size:9px;color:#fff">Аружан <span style="color:#5ef2e6">555 ₸</span></b><br><span style="font-size:8px;color:#fff">Привет!</span></div></div>` },
   { id: 'bills', name: 'Купюры 💵', desc: 'Вылетают 5 купюр и ложатся веером', free: true, pv: `<div style="position:relative;height:74px;width:100%"><i style="position:absolute;left:12%;top:18px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;transform:rotate(-22deg)"></i><i style="position:absolute;left:29%;top:8px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;transform:rotate(-10deg)"></i><i style="position:absolute;left:calc(50% - 31px);top:4px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;display:grid;place-items:center;font:800 11px sans-serif;color:#6a3fb8">₸</i><i style="position:absolute;right:29%;top:8px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;transform:rotate(10deg)"></i><i style="position:absolute;right:12%;top:18px;width:62px;height:31px;border-radius:4px;background:linear-gradient(115deg,#bfe3f2,#d9c9f2 40%,#f2c9de);border:1.5px solid #fff;transform:rotate(22deg)"></i><b style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:12px">Али А. — 5 000 ₸</b></div>` },
-  { id: 'classic', name: 'Классика KZStream', desc: 'Летающие деньги + карточка с именем', free: true, pv: `<div style="text-align:center"><img src="/alerts-lib/flymoney.webp" alt="" style="width:64px;margin:-10px auto -14px;display:block;image-rendering:pixelated"><div style="padding:6px 10px;border-radius:8px;border:1.5px solid #ff3b5c;background:#0e0f1a;font:800 9px Montserrat Alternates;color:#fff">Али А. — <span style="color:#ff7a45">1 000 ₸</span></div></div>` },
+  { id: 'classic', name: 'Классика KZStream', desc: 'Летающие деньги + карточка с именем', free: true, pv: `<div style="text-align:center"><div style="font-size:30px;line-height:1.15">💸</div><div style="padding:6px 10px;border-radius:8px;border:1.5px solid #ff3b5c;background:#0e0f1a;font:800 9px Montserrat Alternates;color:#fff">Али А. — <span style="color:#ff7a45">1 000 ₸</span></div></div>` },
 ];
 // «Сохранить» сверху сохраняет всё на странице алертов: настройки, видео-алерты по сумме и карточку с фото
 function alertsExtra() {
@@ -504,6 +506,7 @@ function render() {
   if (!$('#topFrame').src) { $('#topFrame').onload = () => setTimeout(postTop, 400); $('#topFrame').src = ME.urls.widgets.top + '&demo'; } else postTop();
   val('g_title', s.goal.title); val('g_target', s.goal.target); val('g_base', s.goal.base); val('g_theme', s.goal.theme);
   val('g_bg', s.goal.bg || ''); GOALSEL = s.goal.style || 'classic'; goalPickers();
+  try { window.cstRender && cstRender(); } catch (e) { console.error('cstats', e); }
   if (!$('#goalFrame').src) { $('#goalFrame').onload = () => setTimeout(postGoal, 400); $('#goalFrame').src = ME.urls.widgets.goal + '&demo'; } else postGoal();
   listEdit('#infoList', (s.info.lines || []).map(v => ({ v })), [['v', 'Текст строки']]);
   val('i_label', s.info.label || 'INFO'); val('i_dir', s.info.dir || 'right'); val('i_speed', s.info.speed || 'normal'); val('i_show_last', s.info.show_last !== false); val('i_theme', s.info.theme); val('i_tstyle', s.info.tstyle || 'plate'); val('i_font', s.info.font || 'unbounded'); val('i_align', s.info.align || 'center'); val('i_hold', String(s.info.hold || 5)); infoMode(s.info.mode || 'marquee');
@@ -583,6 +586,7 @@ const collectors = {
   timer: () => ({ timer: { sec_per_100: val('tm_sec'), theme: val('tm_theme') } }),
   roulette: () => ({ roulette: { enabled: val('r_enabled'), sound: val('r_sound'), min: val('r_min'), style: val('r_style'), tasks: readList('#taskList').map(r => r.v) } }),
   media: () => ({ media: { enabled: val('m_enabled'), min: val('m_min'), max_sec: val('m_max'), volume: +val('m_volume') } }),
+  stats: () => ({ stats: { list: window.cstList() } }),
   page: () => window.pageCollect(),
   hotkeys: () => ({ hotkeys: readList('#hkList') }),
   webhooks: () => ({ webhooks: readList('#whList').map(r => r.v) }),
@@ -1030,7 +1034,7 @@ setInterval(sizePickers, 1500);
     setTimeout(() => { try { fitPreviews(); } catch { } document.querySelectorAll(`[data-wsec="${t}"] iframe`).forEach(f => { try { f.contentWindow.dispatchEvent(new Event('resize')); } catch { } }); }, 60);
   }
   bar.addEventListener('click', e => { const b = e.target.closest('[data-wt]'); if (b) { show(b.dataset.wt); bar.scrollIntoView({ block: 'nearest' }); } });
-  const TITLES = { links: 'Все ссылки виджетов', top: 'ТОП донатеров', goal: 'Цель сбора', lastdon: 'Последний донат', info: 'Info-виджет', timer: 'Таймер', cards: 'Карточки: банки и соцсети' };
+  const TITLES = { links: 'Все ссылки виджетов', top: 'ТОП донатеров', goal: 'Цель сбора', stats: 'Кастомная статистика', lastdon: 'Последний донат', info: 'Info-виджет', timer: 'Таймер', cards: 'Карточки: банки и соцсети' };
   // кнопка «Сохранить» всегда вверху (липкая): нажимает кнопку сохранения открытого виджета
   const saveBtn = t => document.querySelector(`[data-wsec="${t}"] [data-save], [data-wsec="${t}"] #cardsSave`);
   const ws = document.getElementById('wSave');

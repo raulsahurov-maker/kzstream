@@ -217,6 +217,7 @@ function defaults(nick) {
     censor: { words: '', strip_links: true },
     nicks: {},
     goal: { title: 'Цель сбора', target: 100000, base: 0, start_at: Date.now(), theme: 'default', style: 'classic', bg: '' },
+    stats: { list: [] },
     top: { period: 'month', count: 5, theme: 'default', style: 'classic', font: 'manrope', title: '', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '', lb: '', ft: '' },
     roulette: { enabled: true, min: 500, style: 'wheel',
       tasks: ['Спеть песню', 'Катка без прицела', '10 отжиманий', 'Говорить с акцентом', 'Ответить на 3 вопроса', 'Танец 15 сек'] },
@@ -330,6 +331,24 @@ function topList(u, s) {
 }
 // три отдельных ТОПа: за день, за месяц, за всё время (свои ссылки ...&p=day|month|all)
 function topsAll(u, s) { return Object.fromEntries(['day', 'month', 'all'].map(k => [k, topList(u, { ...s, top: { ...s.top, period: k } })])); }
+// «Кастомная статистика»: свои виджеты в стилях ТОПа. auto — ТОП донатеров за период, manual — свои строки
+const CST_VALS = ['text', ...['sum', 'cnt', 'max', 'top'].flatMap(k => ['day', 'month', 'all'].map(p => `${k}_${p}`))];
+function cstValue(u, r) {
+  if (r.kind === 'text') return r.value;
+  const [k, p] = r.kind.split('_'), from = periodStart(p), W = `FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`;
+  if (k === 'top') { const t = q(`SELECT name ${W} GROUP BY lower(name) ORDER BY SUM(amount) DESC LIMIT 1`).get(u.id, from); return t ? t.name : '—'; }
+  const v = q(`SELECT COALESCE(SUM(amount),0) s, COUNT(*) c, COALESCE(MAX(amount),0) m ${W}`).get(u.id, from);
+  const f = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  return k === 'cnt' ? f(v.c) : f(k === 'sum' ? v.s : v.m) + '\u00a0₸';
+}
+function customStats(u, s) {
+  const p = effectivePlan(u);
+  return ((s.stats && s.stats.list) || []).map(x => ({
+    id: x.id,
+    set: { ...x, rows: undefined, ad: !!s.top.ad, ...(p.shop ? {} : { style: TOP_FREE.includes(x.style) ? x.style : 'classic', font: 'manrope', theme: 'default' }) },
+    rows: x.mode === 'manual' ? x.rows.map(r => ({ name: r.name, val: cstValue(u, r) })) : topList(u, { ...s, top: { period: x.period, count: x.count } }),
+  }));
+}
 function goalSum(u, s) {
   const r = q(`SELECT COALESCE(SUM(amount),0) s FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`).get(u.id, s.goal.start_at || 0);
   return r.s + (+s.goal.base || 0);
@@ -355,7 +374,7 @@ function widgetState(u) {
   const lastDon = lastDonation(u, s);
   return {
     nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, tts_voice: voiceOk(s.alerts.tts_voice || 'dmitry', p) ? (s.alerts.tts_voice || 'dmitry') : 'dmitry', layout: ['money', 'coin'].includes(s.alerts.layout) ? 'classic' : p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: TOP_FREE.includes(s.top.style) ? s.top.style : 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
-    top: topList(u, s), tops: topsAll(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title },
+    top: topList(u, s), tops: topsAll(u, s), cstats: customStats(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title },
     timer: timerState(s), last: p.shop ? (lastDon || null) : null, last_locked: !p.shop, media: mediaQueue(u),
     // реклама KZStream с промокодом стримера в ТОПе и цели: на Free всегда, на Lite/Pro — по желанию
     ad: { top: !p.shop || !!s.top.ad, goal: !p.shop || !!s.goal.ad, code: u.nick.toUpperCase(), off: PROMO_OFF, every: 35 },
@@ -367,7 +386,7 @@ function mediaQueue(u) {
 }
 function pushStats(u) {
   const s = getSettings(u);
-  emit(u.id, 'stats', { top: topList(u, s), tops: topsAll(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title }, timer: timerState(s), media: mediaQueue(u), last: effectivePlan(u).shop ? lastDonation(u, s) : null, last_locked: !effectivePlan(u).shop });
+  emit(u.id, 'stats', { top: topList(u, s), tops: topsAll(u, s), cstats: customStats(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title }, timer: timerState(s), media: mediaQueue(u), last: effectivePlan(u).shop ? lastDonation(u, s) : null, last_locked: !effectivePlan(u).shop });
 }
 
 // ---------- завершение доната ----------
@@ -864,6 +883,22 @@ app.put('/api/settings', auth, (req, res) => {
     if (b.goal.ad !== undefined) s.goal.ad = !!b.goal.ad;
     if (DREAMS.includes(b.goal.dream)) s.goal.dream = b.goal.dream;
     if (b.goal.theme && THEMES.includes(b.goal.theme)) s.goal.theme = p.shop ? b.goal.theme : 'default';
+  }
+  if (b.stats && Array.isArray(b.stats.list)) {
+    const ids = new Set(), hex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : ''; let lite = false;
+    s.stats = { list: b.stats.list.filter(x => x && typeof x === 'object').slice(0, 8).map(x => {
+      let id = String(x.id || ''); if (!/^[a-z0-9]{4,12}$/.test(id) || ids.has(id)) id = crypto.randomBytes(4).toString('hex'); ids.add(id);
+      const old = ((s.stats && s.stats.list) || []).find(o => o.id === id) || {};
+      let style = TOP_STYLES.includes(x.style) ? x.style : 'classic', font = TOP_FONTS.includes(x.font) ? x.font : 'manrope';
+      if (!p.shop && !TOP_FREE.includes(style)) { style = TOP_FREE.includes(old.style) ? old.style : 'classic'; lite = true; }
+      if (!p.shop && font !== 'manrope') { font = 'manrope'; lite = true; }
+      const bg = clampStr(x.bg, 500);
+      return { id, title: clampStr(x.title, 40), mode: x.mode === 'manual' ? 'manual' : 'auto', period: ['day', 'week', 'month', 'all'].includes(x.period) ? x.period : 'day', count: int(x.count, 1, 10, 5),
+        rows: (Array.isArray(x.rows) ? x.rows : []).filter(r => r && typeof r === 'object').slice(0, 10).map(r => ({ name: clampStr(r.name, 40), kind: CST_VALS.includes(r.kind) ? r.kind : 'text', value: clampStr(r.value, 30) })).filter(r => r.name || r.value || r.kind !== 'text'),
+        nums: !!x.nums, style, font, theme: p.shop && THEMES.includes(x.theme) ? x.theme : 'default', size: ['sm', 'md', 'lg'].includes(x.size) ? x.size : 'md', radius: int(x.radius, 0, 32, 16), opacity: Math.min(1, Math.max(0.3, +x.opacity || 0.9)),
+        bg: /^(https?:\/\/|\/u\/)/.test(bg) ? bg : '', bgall: !!x.bgall, row: hex(x.row), rowtx: hex(x.rowtx) };
+    }) };
+    if (lite) errors.push('Royal, Volt и шрифты доступны с тарифа Lite');
   }
   if (b.top) {
     if (['day', 'week', 'month', 'all'].includes(b.top.period)) s.top.period = b.top.period;
