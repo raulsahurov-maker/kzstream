@@ -1,0 +1,9 @@
+Почта не настроена (BREVO_API_KEY, MAIL_FROM) — подтверждение email выключено
+Telegram-бот выключен: нет TELEGRAM_BOT_TOKEN
+Локальная база: /home/runner/work/kzstream/kzstream/server/data/kzstream.db
+KZStream запущен: http://localhost:3999
+Почта не настроена (BREVO_API_KEY, MAIL_FROM) — подтверждение email выключено
+Telegram-бот выключен: нет TELEGRAM_BOT_TOKEN
+Локальная база: /home/runner/work/kzstream/kzstream/server/data/kzstream.db
+u1: уведомлений 5, не переводы 0, повторы 0; алерт от 0 ₸, донатов ниже порога 0
+KZStream запущен: http://localhost:3999

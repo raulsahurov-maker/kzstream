@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="server">http://10.0.2.2:3999</string>
+    <boolean name="paused" value="false" />
+    <string name="log">24.12 13:20  Ловля пополнений подключена&#10;24.12 13:20  Телефон отключил ловлю — переподключаемся&#10;24.12 13:20  Приём запущен&#10;24.12 13:20  Приём остановлен&#10;24.12 13:19  Kaspi выключен в настройках — пропущено&#10;24.12 13:19  ✓ донат Жанна М. — 800 ₸&#10;24.12 13:18  ✗ Нет связи — донат сохранён, отправим позже&#10;24.12 13:18  ✗ Нет связи — донат сохранён, отправим позже&#10;24.12 13:18  ✓ донат Ерлан Б. — 700 ₸&#10;24.12 13:18  Ловля пополнений подключена&#10;    </string>
+    <long name="checkAt" value="1798118404686" />
+    <string name="banksOff">Kaspi</string>
+    <string name="link">http://10.0.2.2:3999/api/ingest/RndhYJZQFn7bKC7r7j7jO_hU</string>
+    <long name="bankAt" value="1798118399208" />
+    <string name="seen">69d098fd42 101e2c5f57 16a5d2db42 2ad6994b57</string>
+    <string name="token">RndhYJZQFn7bKC7r7j7jO_hU</string>
+    <string name="nick">KZtester</string>
+    <string name="plan">Pro</string>
+    <string name="queue">[]</string>
+    <long name="since" value="1798118439407" />
+</map>
