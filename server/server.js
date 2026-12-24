@@ -332,9 +332,10 @@ function topList(u, s) {
 // три отдельных ТОПа: за день, за месяц, за всё время (свои ссылки ...&p=day|month|all)
 function topsAll(u, s) { return Object.fromEntries(['day', 'month', 'all'].map(k => [k, topList(u, { ...s, top: { ...s.top, period: k } })])); }
 // «Кастомная статистика»: свои виджеты в стилях ТОПа. auto — ТОП донатеров за период, manual — свои строки
-const CST_VALS = ['text', ...['sum', 'cnt', 'max', 'top'].flatMap(k => ['day', 'month', 'all'].map(p => `${k}_${p}`))];
+const CST_VALS = ['money', 'text', ...['sum', 'cnt', 'max', 'top'].flatMap(k => ['day', 'month', 'all'].map(p => `${k}_${p}`))];
 function cstValue(u, r) {
   if (r.kind === 'text') return r.value;
+  if (r.kind === 'money') return String(Math.min(1e9, parseInt(String(r.value).replace(/\D/g, ''), 10) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₸';
   const [k, p] = r.kind.split('_'), from = periodStart(p), W = `FROM donations WHERE user_id=? AND status='done' AND hidden=0 AND done_at>=?`;
   if (k === 'top') { const t = q(`SELECT name ${W} GROUP BY lower(name) ORDER BY SUM(amount) DESC LIMIT 1`).get(u.id, from); return t ? t.name : '—'; }
   const v = q(`SELECT COALESCE(SUM(amount),0) s, COUNT(*) c, COALESCE(MAX(amount),0) m ${W}`).get(u.id, from);
@@ -894,7 +895,7 @@ app.put('/api/settings', auth, (req, res) => {
       if (!p.shop && font !== 'manrope') { font = 'manrope'; lite = true; }
       const bg = clampStr(x.bg, 500);
       return { id, title: clampStr(x.title, 40), mode: x.mode === 'manual' ? 'manual' : 'auto', period: ['day', 'week', 'month', 'all'].includes(x.period) ? x.period : 'day', count: int(x.count, 1, 10, 5),
-        rows: (Array.isArray(x.rows) ? x.rows : []).filter(r => r && typeof r === 'object').slice(0, 10).map(r => ({ name: clampStr(r.name, 40), kind: CST_VALS.includes(r.kind) ? r.kind : 'text', value: clampStr(r.value, 30) })).filter(r => r.name || r.value || r.kind !== 'text'),
+        rows: (Array.isArray(x.rows) ? x.rows : []).filter(r => r && typeof r === 'object').slice(0, 10).map(r => ({ name: clampStr(r.name, 40), kind: CST_VALS.includes(r.kind) ? r.kind : 'text', value: clampStr(r.value, 30) })).filter(r => r.name || r.value || !['text', 'money'].includes(r.kind)),
         nums: !!x.nums, style, font, theme: p.shop && THEMES.includes(x.theme) ? x.theme : 'default', size: ['sm', 'md', 'lg'].includes(x.size) ? x.size : 'md', radius: int(x.radius, 0, 32, 16), opacity: Math.min(1, Math.max(0.3, +x.opacity || 0.9)),
         bg: /^(https?:\/\/|\/u\/)/.test(bg) ? bg : '', bgall: !!x.bgall, row: hex(x.row), rowtx: hex(x.rowtx) };
     }) };

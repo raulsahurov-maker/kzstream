@@ -741,18 +741,18 @@ aside{display:flex;flex-direction:column}
         <div class="top-grid" id="cstEd" hidden>
           <div>
             <div class="top-prev"><iframe id="cstFrame" title="Превью статистики"></iframe></div>
-            <p class="muted" style="font-size:12.5px;margin-top:8px">Донатеры и суммы в превью примерные. В эфире будут настоящие.</p>
+            <p class="muted" style="font-size:12.5px;margin-top:8px">Пока строки пустые, в превью стоят примеры. В эфир примеры не попадают.</p>
             <div class="field" style="margin-top:12px"><label>Ссылка этого виджета</label><div class="copy-row"><input readonly id="cst_url"><button type="button" class="btn btn-ghost btn-sm" data-copy="cst_url">Копировать</button></div></div>
             <button type="button" class="btn btn-danger-ghost btn-sm" id="cstDel">Удалить виджет</button>
           </div>
           <div>
             <div class="field"><label>Заголовок</label><input id="cst_title" maxlength="40" placeholder="Например: ТОП ДНЯ, КОРОЛИ СТРИМА"><div class="cst-sug" id="cstSug"></div></div>
-            <div class="field"><label>Что показывать</label><div class="shape2" id="cstMode"><button type="button" data-m="auto">🏆 ТОП донатеров</button><button type="button" data-m="manual">✍️ Свои строки</button></div></div>
+            <div class="field"><label>Что показывать</label><div class="shape2" id="cstMode"><button type="button" data-m="manual">Пишу имена и суммы сам</button><button type="button" data-m="auto">Считать из донатов</button></div></div>
             <div class="row" id="cstAuto">
-              <div class="field"><label>За какое время</label><select id="cst_period"><option value="day">День</option><option value="week">7 дней</option><option value="month">Месяц</option><option value="all">Всё время</option></select></div>
+              <div class="field" style="grid-column:1/-1;margin:0"><p class="muted" style="font-size:13px;margin:0">ТОП считается сам. Чтобы поправить имя или сумму, нажмите «Пишу имена и суммы сам»: донатеры появятся в строках.</p></div><div class="field"><label>За какое время</label><select id="cst_period"><option value="day">День</option><option value="week">7 дней</option><option value="month">Месяц</option><option value="all">Всё время</option></select></div>
               <div class="field"><label>Сколько донатеров</label><input type="number" id="cst_count" min="1" max="10"></div>
             </div>
-            <div class="field" id="cstManual"><label>Строки</label><div id="cstRows"></div><button type="button" class="btn btn-ghost btn-sm" id="cstRowAdd">＋ Добавить строку</button><p class="muted" style="font-size:12.5px;margin:8px 0 0">Справа можно написать свой текст или выбрать значение, которое считается само.</p></div>
+            <div class="field" id="cstManual"><label>Строки</label><div id="cstRows"></div><button type="button" class="btn btn-ghost btn-sm" id="cstRowAdd">＋ Добавить строку</button> <button type="button" class="btn btn-ghost btn-sm" id="cstSort">Расставить по сумме</button> <button type="button" class="btn btn-ghost btn-sm" id="cstImport">Взять из донатов</button><p class="muted" style="font-size:12.5px;margin:8px 0 0">Впишите имя и сумму, например: Арсен О. и 1500. Эти строки меняете только вы, новые донаты сюда сами не добавляются.</p></div>
             <div class="field"><label class="check"><input type="checkbox" id="cst_nums"> Показывать номера мест</label></div>
             <div class="field"><label>Стиль</label><div class="designs" id="cstStyles"></div></div>
             <div class="field" id="cstThemeF"><label>Цвета «Классики» <span class="lock" data-need="shop">Lite</span></label><select id="cst_theme" data-themes></select></div>
