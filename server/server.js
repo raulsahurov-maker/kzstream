@@ -1825,14 +1825,7 @@ function logHealth() {
     }
   } catch (e) { console.error('сводка', e.message); }
 }
-// временно: одинаковые уведомления, посчитанные как разные донаты (без имён и текстов)
-function logRepeats() {
-  try {
-    const f = t => new Date(t + 5 * 36e5).toISOString().slice(8, 19).replace('T', ' '), L = q("SELECT user_id,text,created_at FROM ingest_log WHERE result='new' AND created_at>? ORDER BY id").all(now() - 6 * 864e5), last = new Map();
-    for (const r of L) { const k = r.user_id + '|' + r.text, p = last.get(k); if (p) console.log(`ПОВТ u${r.user_id} ${f(p)} → ${f(r.created_at)} (${Math.round((r.created_at - p) / 1000)}с) ${(r.text.match(/\d[\d\s\u00a0\u202f]*\s*(₸|тг|KZT)/i) || ['?'])[0]} длина ${r.text.length}${/youtu/i.test(r.text) ? ' видео' : ''}`); last.set(k, r.created_at); }
-  } catch (e) { console.error('ПОВТ', e.message); }
-}
-const listen = () => { logHealth(); logRepeats(); hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
+const listen = () => { logHealth(); hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
 
 // Не даём бесплатному серверу Render «засыпать»: каждые 10 минут обращаемся к своему публичному адресу.
 // (Render усыпляет сервис после 15 минут без входящих запросов, и первый вход потом грузится ~1 минуту.)
