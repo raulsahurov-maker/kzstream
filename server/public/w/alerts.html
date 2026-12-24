@@ -247,7 +247,18 @@
   window.KZ_BUSY = () => busy || queue.length > 0;
   async function next() {
     if (busy || !queue.length || !S) return; busy = true; aborted = false;
-    const d = queue.shift(), v = d.variation, stage = document.getElementById('stage');
+    const d = queue.shift();
+    // сбой или зависание одного алерта (битая гифка, озвучка не ответила) не должны останавливать следующие
+    const guard = setTimeout(() => { aborted = true; if (skipFn) skipFn(); }, ((+d.meme_dur || 0) + (+S.duration || 6) + 120) * 1000);
+    let hard; const stuck = new Promise(r => { hard = setTimeout(r, ((+d.meme_dur || 0) + (+S.duration || 6) + 125) * 1000); });
+    try { await Promise.race([showOne(d), stuck]); } catch (e) { console.error('alert', e); }
+    clearTimeout(guard); clearTimeout(hard);
+    const stage = document.getElementById('stage');
+    stage.innerHTML = ''; stage.style.alignItems = ''; skipFn = null; busy = false;
+    setTimeout(next, 400);
+  }
+  async function showOne(d) {
+    const v = d.variation, stage = document.getElementById('stage');
     const L = v ? 'classic' : (S.layout || 'classic');
     const mediaSrc = v?.gif || (L === 'meme' ? (d.meme || S.gif) : S.gif);
     let t0 = Date.now(), el;
@@ -334,8 +345,6 @@
     if (L === 'money' || L === 'coin') { const left = S.duration * 1000 - (Date.now() - t0); if (left > 0 && !aborted) await wait(left); } // остальные уже отстояли своё время
     if (el) { el.classList.add('hide'); el.style.transition = '.4s'; el.style.opacity = 0; } await new Promise(r => setTimeout(r, 450));
     if (animStop) try { animStop(); } catch { }
-    stage.innerHTML = ''; stage.style.alignItems = ''; skipFn = null; busy = false;
-    setTimeout(next, 400);
   }
   document.getElementById('unmute').onclick = function () { this.style.display = 'none'; };
   window.KZunlock = () => { const a = new Audio(DEF_SOUND); a.volume = 0.01; a.play().catch(() => {}); document.getElementById('unmute').style.display = 'none'; };

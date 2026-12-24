@@ -117,16 +117,37 @@ window.KZ = (() => {
   const fire = (ev, d) => (handlers[ev] || []).forEach(f => f(d));
   async function start() {
     if (!token) { document.body.innerHTML = '<p style="color:#fff;font:16px sans-serif;padding:20px">Нет токена в ссылке. Скопируйте ссылку виджета из кабинета KZStream.</p>'; return; }
-    try {
-      const st = await fetch('/api/w/' + token + '/state').then(r => { if (!r.ok) throw 0; return r.json(); });
-      fire('state', st);
-    } catch { document.body.innerHTML = '<p style="color:#fff;font:16px sans-serif;padding:20px">Неверная ссылка виджета. Скопируйте новую из кабинета KZStream.</p>'; return; }
-    const es = new EventSource('/api/w/' + token + '/stream' + (window.KZ_STREAM_Q || ''));
-    ['donation', 'roulette', 'stats', 'settings', 'skip', 'media_skip', 'faceit', 'tt', 'tt_likes', 'tt_likes_cfg', 'tt_chat'].forEach(ev => es.addEventListener(ev, e => fire(ev, JSON.parse(e.data))));
-    // сайт обновился → виджет сам перезагружается (не посреди показа алерта)
-    let VER = null;
-    es.addEventListener('ver', e => { const v = JSON.parse(e.data); if (VER === null) { VER = v; return; } if (v !== VER) { const go = () => (window.KZ_BUSY && window.KZ_BUSY()) ? setTimeout(go, 3000) : location.reload(); setTimeout(go, 1500 + Math.random() * 4000); } });
-    es.onerror = () => {}; // EventSource переподключается сам
+    // сервер мог спать, обновляться или пропал интернет — ждём и пробуем снова; «неверная ссылка» только при ответе 404
+    for (let n = 0; ; n++) {
+      try {
+        const r = await fetch('/api/w/' + token + '/state');
+        if (r.status === 404 && /json/.test(r.headers.get('content-type') || '')) { document.body.innerHTML = '<p style="color:#fff;font:16px sans-serif;padding:20px">Неверная ссылка виджета. Скопируйте новую из кабинета KZStream.</p>'; return; }
+        if (r.ok) { fire('state', await r.json()); break; }
+      } catch (e) { console.warn('KZ state', e); }
+      await new Promise(r => setTimeout(r, Math.min(10000, 1500 + n * 1000)));
+    }
+    // номер последнего события: после обрыва связи сервер досылает пропущенные донаты. Хранится до закрытия источника
+    const LK = 'kz_last_' + location.pathname + location.search;
+    let last = ''; try { last = sessionStorage.getItem(LK) || ''; } catch { }
+    let VER = null, es = null, alive = Date.now();
+    const seen = e => { alive = Date.now(); if (e.lastEventId && +e.lastEventId > +last) { last = e.lastEventId; try { sessionStorage.setItem(LK, last); } catch { } } };
+    const connect = () => {
+      if (es) es.close();
+      alive = Date.now();
+      const q = window.KZ_STREAM_Q || '';
+      const cur = es = new EventSource('/api/w/' + token + '/stream' + q + (last ? (q ? '&' : '?') + 'last=' + last : ''));
+      ['donation', 'roulette', 'stats', 'settings', 'skip', 'media_skip', 'faceit', 'tt', 'tt_likes', 'tt_likes_cfg', 'tt_chat'].forEach(ev => cur.addEventListener(ev, e => {
+        if (cur !== es || (e.lastEventId && (ev === 'donation' || ev === 'roulette') && +e.lastEventId <= +last)) return; // уже показано
+        seen(e);
+        try { fire(ev, JSON.parse(e.data)); } catch (x) { console.error(x); }
+      }));
+      cur.addEventListener('hb', seen);
+      // сайт обновился → виджет сам перезагружается (не посреди показа алерта)
+      cur.addEventListener('ver', e => { seen(e); const v = JSON.parse(e.data); if (VER === null) { VER = v; return; } if (v !== VER) { const go = () => (window.KZ_BUSY && window.KZ_BUSY()) ? setTimeout(go, 3000) : location.reload(); setTimeout(go, 1500 + Math.random() * 4000); } });
+    };
+    connect();
+    // при ответе с ошибкой (сервер обновляется) браузер бросает соединение навсегда, а «тихий» обрыв не замечает — следим сами
+    setInterval(() => { if (es.readyState === 2 || Date.now() - alive > 65000) connect(); }, 3000);
     // раз в 5 минут — полная синхронизация
     setInterval(() => fetch('/api/w/' + token + '/state').then(r => r.json()).then(st => fire('state', st)).catch(() => {}), 300000);
   }

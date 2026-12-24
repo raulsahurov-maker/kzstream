@@ -295,9 +295,18 @@ function subscribe(uid, res) {
   if (first) for (const f of watchHooks) { try { f(uid); } catch { } }
   res.on('close', () => channels.get(uid)?.delete(res));
 }
+// донаты за последние 10 минут — дослать виджету, у которого в этот момент оборвалась связь
+const recentEv = new Map(); let evId = 0;
+const nextEvId = () => (evId = Math.max(now(), evId + 1));
 function emit(uid, event, data) {
+  let id = '';
+  if (event === 'donation' || event === 'roulette') {
+    id = nextEvId();
+    const l = (recentEv.get(uid) || []).filter(x => x.id > now() - 600e3).slice(-29);
+    l.push({ id, event, data: JSON.stringify(data) }); recentEv.set(uid, l);
+  }
   const set = channels.get(uid); if (!set) return;
-  const msg = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  const msg = `${id ? `id: ${id}\n` : ''}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
   for (const r of set) r.write(msg);
 }
 // озвучка чата — ровно одному виджету TikTok (если в Live Studio их несколько, голос не двоится)
@@ -308,7 +317,7 @@ function emitSpeaker(uid, event, data) {
     || L.filter(r => !r.kzEv).sort((a, b) => a.kzAt - b.kzAt)[0];
   if (pick) pick.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
-setInterval(() => { for (const set of channels.values()) for (const r of set) r.write(': ping\n\n'); }, 20000).unref();
+setInterval(() => { for (const set of channels.values()) for (const r of set) r.write('event: hb\ndata: 1\n\n'); }, 20000).unref();
 function sse(res) {
   res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.flushHeaders(); res.write('retry: 3000\n\n');
@@ -1579,7 +1588,11 @@ app.get('/api/w/:token/stream', (req, res) => {
   const u = userByToken(req.params.token); if (!u) return res.status(404).end();
   res.kzApp = /python-requests|KZStream/i.test(req.get('user-agent') || ''); res.kzRole = String(req.query.role || ''); res.kzEv = String(req.query.ev || ''); res.kzAt = Date.now();
   sse(res); subscribe(u.id, res);
-  try { res.write(`event: ver\ndata: ${JSON.stringify(BUILD_ID)}\n\n`); } catch { }
+  const last = +(req.get('last-event-id') || req.query.last) || 0;
+  try {
+    if (last) for (const e of recentEv.get(u.id) || []) if (e.id > last && e.id > now() - 600e3) res.write(`id: ${e.id}\nevent: ${e.event}\ndata: ${e.data}\n\n`);
+    res.write(`id: ${nextEvId()}\nevent: ver\ndata: ${JSON.stringify(BUILD_ID)}\n\n`);
+  } catch { }
 });
 app.get('/api/events', auth, (req, res) => { sse(res); subscribe(req.user.id, res); });
 app.post('/api/w/:token/media/playing', (req, res) => {
@@ -1780,21 +1793,19 @@ function hideDupDonations() {
     if (n) console.log('Скрыто дублей донатов:', n);
   } catch (e) { console.error('dup cleanup', e.message); }
 }
-// временная диагностика «донат пришёл, а алерта нет»: без имён и текстов (буквы → x, цифры → 0)
-function logMissed() {
+// сводка при старте: у кого донаты не доходят до алерта (только числа, без имён и текстов)
+function logHealth() {
   try {
-    const KEEP = /^(kaspi|gold|kz|от|вам|вы|перевод|перевели|перевода|пополнение|поступление|зачисление|зачислено|сообщение|комментарий|доступно|баланс|карта|карту|счёт|счет|депозит|тг|тенге|на|с|со|в|kzt|halyk|bank|homebank|freedom|jusan|bcc|forte|покупка|оплата|списание|снятие|платеж|платёж|код|qr|отправлено|получено|подтвердить|получение|аударым|толықтыру|түсті|бонус|кредит|возврат|из|успешно)$/i;
-    const mask = t => String(t || '').replace(/[\p{L}\p{M}]+/gu, w => KEEP.test(w) ? w : (w[0] === w[0].toUpperCase() ? 'X' : 'x') + 'x'.repeat(Math.min(w.length, 10) - 1)).replace(/\d/g, '0').replace(/\n/g, '⏎').slice(0, 130);
-    const from = now() - 4 * 864e5, L = q('SELECT user_id,text,result,created_at FROM ingest_log WHERE created_at>? ORDER BY user_id,id').all(from);
-    const by = {}; for (const r of L) { const k = `u${r.user_id}`; (by[k] = by[k] || {})[r.result] = (by[k][r.result] || 0) + 1; }
-    console.log('ДИАГ по стримерам: ' + Object.entries(by).map(([k, v]) => k + ' ' + JSON.stringify(v).replace(/"/g, '')).join('; '));
-    const seen = new Map(); for (const r of L.filter(r => r.result === 'ignored' && /\d\s*(₸|тг|тенге|kzt)|(₸|kzt)\s*\d/i.test(r.text))) { const m = mask(r.text); const e = seen.get(m) || { n: 0, u: new Set() }; e.n++; e.u.add(r.user_id); seen.set(m, e); }
-    for (const [m, e] of [...seen].sort((a, b) => b[1].n - a[1].n).slice(0, 25)) console.log(`ДИАГ пропущено ×${e.n} u${[...e.u].join(',')}: ${m}`);
-    for (let i = 1; i < L.length; i++) if (L[i].result === 'duplicate') { let k = i - 1; while (k >= 0 && L[k].user_id === L[i].user_id && L[k].result !== 'new') k--; if (k >= 0 && L[k].user_id === L[i].user_id) console.log(`ДИАГ повтор u${L[i].user_id} +${((L[i].created_at - L[k].created_at) / 1000).toFixed(1)}с ${L[i].text === L[k].text ? 'текст тот же' : 'текст другой'}`); }
-    for (const u of q('SELECT * FROM users').all()) { if (!by['u' + u.id]) continue; const s = getSettings(u); const ds = Object.entries(s.dev_seen || {}).map(([k, t]) => `${k}:${((now() - t) / 36e5).toFixed(1)}ч`).join(','); console.log(`ДИАГ u${u.id} устройства ${ds} | алерт от ${s.alerts.min ?? s.alerts.min_amount ?? '-'} ₸, включён ${s.alerts.enabled ?? '-'}`); }
-  } catch (e) { console.error('ДИАГ', e.message); }
+    const from = now() - 4 * 864e5;
+    for (const u of q('SELECT * FROM users').all()) {
+      const r = q("SELECT COUNT(*) c, SUM(result='ignored') i, SUM(result='duplicate') d FROM ingest_log WHERE user_id=? AND created_at>?").get(u.id, from);
+      if (!r.c) continue;
+      const m = +getSettings(u).alerts.min_alert || 0, low = q("SELECT COUNT(*) c FROM donations WHERE user_id=? AND source='kaspi' AND created_at>? AND amount<?").get(u.id, from, m).c;
+      console.log(`u${u.id}: уведомлений ${r.c}, не переводы ${r.i}, повторы ${r.d}; алерт от ${m} ₸, донатов ниже порога ${low}`);
+    }
+  } catch (e) { console.error('сводка', e.message); }
 }
-const listen = () => { logMissed(); hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
+const listen = () => { logHealth(); hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
 
 // Не даём бесплатному серверу Render «засыпать»: каждые 10 минут обращаемся к своему публичному адресу.
 // (Render усыпляет сервис после 15 минут без входящих запросов, и первый вход потом грузится ~1 минуту.)
