@@ -221,7 +221,7 @@ function defaults(nick) {
     top: { period: 'month', count: 5, theme: 'default', style: 'classic', font: 'manrope', title: '', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '', lb: '', ft: '' },
     roulette: { enabled: true, min: 500, style: 'wheel',
       tasks: ['Спеть песню', 'Катка без прицела', '10 отжиманий', 'Говорить с акцентом', 'Ответить на 3 вопроса', 'Танец 15 сек'] },
-    media: { enabled: true, min: 100, max_sec: 180, volume: 0.6 },
+    media: { enabled: true, min: 100, max_sec: 180, volume: 0.6, now: true },
     info: { lines: ['Донаты через Kaspi — ссылка в описании!'], interval: 8, theme: 'default', label: 'INFO', speed: 'normal', dir: 'right', show_last: true },
     timer: { end_at: 0, paused_left: 0, running: false, sec_per_100: 30, theme: 'default' },
     cards: { kaspi: { value: '', name: '' }, halyk: { value: '', name: '' }, freedom: { value: '', name: '' }, twitch: { value: '', name: '' }, instagram: { value: '', name: '' }, youtube: { value: '', name: '' }, telegram: { value: '', name: '' }, blackrussia: { value: '', name: '', promo: '' } },
@@ -394,8 +394,12 @@ function widgetState(u) {
   };
 }
 const mediaTitles = new Map(); // id доната -> название видео (сообщает плеер)
+const mediaCur = new Map(); // стример -> id заказа, который играет прямо сейчас (новый заказ мог встать перед очередью)
 function mediaQueue(u) {
-  return q(`SELECT id, name, amount, media_url FROM donations WHERE user_id=? AND media_status='queued' ORDER BY done_at ASC, id ASC LIMIT 20`).all(u.id).map(m => ({ ...m, title: mediaTitles.get(m.id) || '' }));
+  const list = q(`SELECT id, name, amount, media_url FROM donations WHERE user_id=? AND media_status='queued' ORDER BY done_at ASC, id ASC LIMIT 20`).all(u.id).map(m => ({ ...m, title: mediaTitles.get(m.id) || '' }));
+  const i = list.findIndex(m => m.id === mediaCur.get(u.id));
+  if (i > 0) list.unshift(...list.splice(i, 1));
+  return list;
 }
 function pushStats(u) {
   const s = getSettings(u);
@@ -946,6 +950,7 @@ app.put('/api/settings', auth, (req, res) => {
     s.media.enabled = !!p.media && !!b.media.enabled;
     s.media.min = int(b.media.min, 1, 1e7, s.media.min);
     s.media.max_sec = int(b.media.max_sec, 10, 1200, s.media.max_sec);
+    if (b.media.now !== undefined) s.media.now = !!b.media.now;
     if (b.media.volume !== undefined) s.media.volume = Math.min(1, Math.max(0, +b.media.volume || 0));
   }
   if (b.info) {
@@ -1603,7 +1608,8 @@ app.get('/api/w/:token/stream', (req, res) => {
 app.get('/api/events', auth, (req, res) => { sse(res); subscribe(req.user.id, res); });
 app.post('/api/w/:token/media/playing', (req, res) => {
   const u = userByToken(req.params.token); if (!u) return res.status(404).end();
-  const id = +req.body.id; if (id) { mediaTitles.set(id, clampStr(req.body.title, 120)); if (mediaTitles.size > 2000) mediaTitles.delete(mediaTitles.keys().next().value); }
+  const id = +req.body.id; if (id) mediaCur.set(u.id, id);
+  if (id && !req.body.start) { mediaTitles.set(id, clampStr(req.body.title, 120)); if (mediaTitles.size > 2000) mediaTitles.delete(mediaTitles.keys().next().value); }
   pushStats(u); res.json({ ok: true });
 });
 app.post('/api/w/:token/media/done', (req, res) => {

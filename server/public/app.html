@@ -670,7 +670,13 @@ aside{display:flex;flex-direction:column}
   <!-- ВИДЖЕТЫ -->
   <section class="page" id="p-widgets">
     <div class="top savebar"><h1 id="wTitle">Все ссылки виджетов</h1><button class="btn btn-primary" id="wSave" hidden>💾 Сохранить</button></div>
-    <div class="card" style="margin-bottom:18px" data-wsec="links"><h3>Как добавить в TikTok LIVE Studio или OBS</h3><p class="hint" style="margin:0"><b>TikTok LIVE Studio:</b> «Добавить источник» → «Ссылка» (Link) → вставьте ссылку виджета → «Добавить».<br><b>OBS Studio:</b> «Источники» → «+» → «Браузер» → вставьте ссылку в поле URL, ширина 1920, высота 1080 → «ОК».<br> Растяните виджет на нужное место кадра. Алерты и рулетку лучше растянуть на весь экран, ТОП и цель сбора поставить сбоку. Перед эфиром отправьте тестовый донат на главной.</p></div>
+    <div class="card" style="margin-bottom:18px" data-wsec="links"><h3>Как добавить в TikTok LIVE Studio или OBS</h3><p class="hint" style="margin:0"><b>TikTok LIVE Studio:</b> «Добавить источник» → «Ссылка» (Link) → вставьте ссылку → «Добавить».<br><b>OBS Studio:</b> «Источники» → «+» → «Браузер» → вставьте ссылку в поле URL, ширина 1920, высота 1080 → «ОК».<br> Растяните виджет на нужное место кадра. Алерты и рулетку лучше растянуть на весь экран, ТОП и цель сбора поставить сбоку. Перед эфиром отправьте тестовый донат на главной.</p></div>
+    <div class="card" style="margin-bottom:18px;border-color:rgba(255,77,94,.55)" data-wsec="links" id="allCard"><h3>Одна ссылка на всё <span class="wb free">Бесплатно</span></h3>
+      <p class="hint">Вставьте её в TikTok LIVE Studio один раз («Добавить источник» → «Ссылка») и растяните на весь экран. Всё, что отмечено, заработает сразу. Отдельные ссылки этих же виджетов тогда уберите, иначе алерты и музыка прозвучат дважды.</p>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px" id="allParts">
+        <label class="check"><input type="checkbox" value="alerts" checked> Алерты и озвучка</label><label class="check"><input type="checkbox" value="media" checked> Музыка с YouTube</label><label class="check"><input type="checkbox" value="roulette"> Рулетка</label><label class="check"><input type="checkbox" value="top"> ТОП дня</label><label class="check"><input type="checkbox" value="goal"> Цель сбора</label></div>
+      <div class="shape2" id="allShape" style="margin-bottom:12px"><button type="button" data-o="" class="on">Телефон (вертикально)</button><button type="button" data-o="wide">Экран (горизонтально)</button></div>
+      <div class="copy-row"><input readonly id="w_all"><button class="btn btn-primary btn-sm" data-copy="w_all">Копировать</button><a class="btn btn-ghost btn-sm" id="allOpen" target="_blank">Открыть ↗</a></div></div>
     <div class="wtabs" id="wtabs" hidden>
       <button data-wt="links">🔗 Все ссылки</button><button data-wt="top">🏆 ТОП донатеров</button><button data-wt="goal">🎯 Цель сбора</button>
       <button data-wt="cards">🏦 Карточки: банки и соцсети</button><button data-wt="info">📰 Info-виджет</button><button data-wt="timer">⏱ Таймер</button><button data-wt="lastdon">💬 Последний донат</button>
@@ -917,6 +923,7 @@ aside{display:flex;flex-direction:column}
             <label class="mx-tile"><span>Минимальная сумма</span><div class="mx-in"><input type="number" id="m_min" min="0"><em>₸</em></div></label>
             <label class="mx-tile"><span>Длина видео до</span><div class="mx-in"><input type="number" id="m_max" min="10"><em>сек</em></div></label>
           </div>
+          <label class="check" style="margin:12px 0"><input type="checkbox" id="m_now"> Новый заказ включается сразу. Песня, которая играла, потом доиграет с того же места</label>
           <div class="mx-vol"><span>🔊 Громкость</span><input type="range" id="m_volume" min="0" max="1" step="0.05"><b id="m_volPct">—</b></div>
           <div class="mx-sep"></div>
           <div class="mx-h sm"><b>Проверить ссылку</b><a class="mx-link" id="mOpen" target="_blank">Открыть плеер ↗</a></div>

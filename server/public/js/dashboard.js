@@ -516,7 +516,7 @@ function render() {
   val('r_enabled', s.roulette.enabled); val('r_sound', s.roulette.sound === true); val('r_min', s.roulette.min); val('r_style', s.roulette.style);
   listEdit('#taskList', s.roulette.tasks.map(v => ({ v })), [['v', 'Задание']]);
   // медиа
-  val('m_enabled', s.media.enabled); val('m_min', s.media.min); val('m_max', s.media.max_sec); val('m_volume', s.media.volume); mVolPct();
+  val('m_enabled', s.media.enabled); val('m_min', s.media.min); val('m_max', s.media.max_sec); val('m_now', s.media.now !== false); allLink(); val('m_volume', s.media.volume); mVolPct();
   // страница
   const pg = s.page;
   shareBlock(); window.dispatchEvent(new Event('kz:me'));
@@ -585,7 +585,7 @@ const collectors = {
   info: () => ({ info: { lines: readList('#infoList').map(r => r.v), interval: 8, label: val('i_label') || 'INFO', dir: val('i_dir'), speed: val('i_speed'), show_last: val('i_show_last'), theme: val('i_theme'), mode: val('i_mode') || 'marquee', hold: +val('i_hold') || 5, tstyle: val('i_tstyle'), font: val('i_font'), align: val('i_align') } }),
   timer: () => ({ timer: { sec_per_100: val('tm_sec'), theme: val('tm_theme') } }),
   roulette: () => ({ roulette: { enabled: val('r_enabled'), sound: val('r_sound'), min: val('r_min'), style: val('r_style'), tasks: readList('#taskList').map(r => r.v) } }),
-  media: () => ({ media: { enabled: val('m_enabled'), min: val('m_min'), max_sec: val('m_max'), volume: +val('m_volume') } }),
+  media: () => ({ media: { enabled: val('m_enabled'), min: val('m_min'), max_sec: val('m_max'), now: val('m_now'), volume: +val('m_volume') } }),
   stats: () => ({ stats: { list: window.cstList() } }),
   page: () => window.pageCollect(),
   hotkeys: () => ({ hotkeys: readList('#hkList') }),
@@ -654,6 +654,21 @@ $('#cardsSave').onclick = async () => { const cards = Object.fromEntries(CARD_DE
 for (const [id, k] of [['#fcStyle', 'style'], ['#fcLayout', 'layout']]) $(id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; FCL[k] = b.dataset.v; fcLook(); };
 $('#fcSave2').onclick = () => $('#fcSave').click();
 $('#fcSave').onclick = async () => { try { const r = await api('/api/settings', { method: 'PUT', body: { faceit: { show: fcShow(), ...FCL } } }); ME.settings = r.settings; toast('Сохранено — виджет обновится сам ✓'); } catch (e) { toast(e.message, true); } };
+// «Одна ссылка на всё»: выбор виджетов хранится в самой ссылке (и запоминается в браузере)
+function allLink(save) {
+  const box = document.getElementById('allParts'); if (!box) return;
+  const all = [...box.querySelectorAll('input')], sh = document.getElementById('allShape');
+  if (!save && !allLink.init) { allLink.init = 1; try { const m = JSON.parse(localStorage.kzAll || 'null'); if (m) { all.forEach(x => x.checked = m.p.includes(x.value)); sh.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.o === m.o)); } } catch { } }
+  const rl = all.find(x => x.value === 'roulette'); if (rl && !ME.plan.roulette) { rl.checked = false; rl.disabled = true; rl.parentNode.title = 'Рулетка доступна с тарифа Lite'; }
+  const p = all.filter(x => x.checked).map(x => x.value), o = sh.querySelector('.on').dataset.o;
+  if (save) try { localStorage.kzAll = JSON.stringify({ p, o }); } catch { }
+  const u = ME.urls.widgets.alerts.replace('/w/alerts.html', '/w/all.html') + (p.join() === 'alerts,media' ? '' : '&p=' + (p.join('.') || 'alerts')) + (o ? '&o=' + o : '');
+  val('w_all', u); document.getElementById('allOpen').href = u;
+}
+if (document.getElementById('allParts')) {
+  document.getElementById('allParts').addEventListener('change', () => allLink(true));
+  document.getElementById('allShape').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#allShape button').forEach(x => x.classList.toggle('on', x === b)); allLink(true); });
+}
 function mVolPct() { const e = document.getElementById('m_volPct'); if (e) e.textContent = Math.round(+val('m_volume') * 100) + '%'; }
 if (document.getElementById('m_volume')) $('#m_volume').addEventListener('input', mVolPct);
 if (document.getElementById('a_vmix')) $('#a_vmix').onchange = e => {
@@ -1010,7 +1025,7 @@ load().then(() => { route(); connectEvents(); loadState(); }).catch(e => toast(e
 const SIZES = [50, 75, 100, 125, 150, 200];
 function sizePickers() {
   document.querySelectorAll('input[readonly]').forEach(inp => {
-    if (!/\/w\/[\w-]+\.html\?t=/.test(inp.value) || inp.dataset.sz) return;
+    if (inp.id === 'w_all' || !/\/w\/[\w-]+\.html\?t=/.test(inp.value) || inp.dataset.sz) return;
     inp.dataset.sz = 1;
     let saved = 100; try { saved = +localStorage['kzSz_' + inp.id] || 100; } catch { }
     const sel = document.createElement('select'); sel.className = 'sz-pick'; sel.title = 'Размер виджета';
