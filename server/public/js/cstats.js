@@ -1,10 +1,8 @@
 // Раздел «Кастомная статистика»: до 8 своих виджетов в стилях ТОПа (ссылка /w/top.html?...&c=<id>)
 (() => {
   const el = id => document.getElementById(id), E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const PER = [['day', 'за сегодня'], ['month', 'за месяц'], ['all', 'за всё время']];
-  const KINDS = [['money', 'Сумма, ₸'], ['text', 'Свой текст'], ...[['sum', 'Собрано'], ['cnt', 'Сколько донатов'], ['max', 'Самый большой донат'], ['top', 'Лучший донатер']].flatMap(([k, n]) => PER.map(([p, pn]) => [`${k}_${p}`, `${n} ${pn}`]))];
   const SAMPLE = { sum: '45\u00a0000\u00a0₸', cnt: '37', max: '15\u00a0000\u00a0₸', top: 'Али А.' };
-  const SUG = { auto: ['ТОП ДНЯ', 'ТОП НЕДЕЛИ', 'ТОП МЕСЯЦА', 'ТОП ЗА ВСЁ ВРЕМЯ', 'КОРОЛИ СТРИМА', 'ЛЕГЕНДЫ КАНАЛА'], manual: ['ТОП ДНЯ', 'ТОП МЕСЯЦА', 'ТОП ЗА ВСЁ ВРЕМЯ', 'КОРОЛИ СТРИМА', 'СТАТИСТИКА', 'СЕГОДНЯ НА СТРИМЕ', 'МОИ РЕКОРДЫ', 'СЧЁТ МАТЧЕЙ'] };
+  const SUG = ['ТОП ДОНАТЕРОВ', 'ТОП ДНЯ', 'ТОП МЕСЯЦА', 'ТОП ЗА ВСЁ ВРЕМЯ'];
   let L = [], cur = '', dirty = false;
   const X = () => L.find(x => x.id === cur);
   const own = k => k === 'money' || k === 'text', blank = r => own(r.kind) && !r.name.trim() && !String(r.value).trim();
@@ -19,9 +17,10 @@
   const mark = v => { dirty = v; el('cstDirty').textContent = v ? '● Не сохранено' : '✓ Сохранено'; el('cstDirty').style.color = v ? '#ffc84a' : '#3ee6c4'; };
   const ch = () => { mark(true); post(); };
   const PT = { day: 'ТОП ДНЯ', week: 'ТОП НЕДЕЛИ', month: 'ТОП МЕСЯЦА', all: 'ТОП ЗА ВСЁ ВРЕМЯ' };
-  const name = (x, i) => x.title || (x.mode === 'manual' ? 'СТАТИСТИКА' : PT[x.period]) || `Виджет ${i + 1}`;
-  const tabs = () => { el('cstTabs').innerHTML = L.length ? L.map((x, i) => `<button type="button" data-ct="${x.id}" class="${x.id === cur ? 'on' : ''}">${E(name(x, i))}</button>`).join('') + (L.length < 8 ? [['day', 'ТОП дня'], ['month', 'ТОП месяца'], ['all', 'ТОП за всё время'], ['manual', 'Свои строки']].map(([k, n]) => `<button type="button" class="add" data-cadd="${k}">＋ ${n}</button>`).join('') : '') : ''; };
-  const rows = () => { pad(X()); el('cstRows').innerHTML = X().rows.map((r, i) => `<div class="cst-r ${own(r.kind) ? '' : 'auto'}" data-i="${i}"><input data-f="name" maxlength="40" placeholder="Имя, например: Арсен О." value="${E(r.name)}"><select data-f="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === r.kind ? 'selected' : ''}>${n}</option>`).join('')}</select>${own(r.kind) ? `<input data-f="value" maxlength="30" ${r.kind === 'money' ? 'inputmode="numeric" placeholder="Сумма, например: 1500"' : 'placeholder="Текст, например: 12 побед"'} value="${E(r.value)}">` : ''}<button type="button" class="x" title="Удалить строку" aria-label="Удалить строку">✕</button></div>`).join(''); el('cstRowAdd').hidden = X().rows.length >= 10; };
+  const name = (x, i) => x.title || (x.mode === 'manual' ? 'ТОП ДОНАТЕРОВ' : PT[x.period]) || `Виджет ${i + 1}`;
+  const tabs = () => { el('cstTabs').innerHTML = L.length ? L.map((x, i) => `<button type="button" data-ct="${x.id}" class="${x.id === cur ? 'on' : ''}">${E(name(x, i))}</button>`).join('') + (L.length < 8 ? [['day', 'ТОП дня'], ['month', 'ТОП месяца'], ['all', 'ТОП за всё время'], ['manual', 'ТОП донатеров']].map(([k, n]) => `<button type="button" class="add" data-cadd="${k}">＋ ${n}</button>`).join('') : '') : ''; };
+  // только имя и сумма: число показываем как «1 500 ₸», любой другой текст — как написали
+  const rows = () => { pad(X()); el('cstRows').innerHTML = X().rows.map((r, i) => `<div class="cst-r" data-i="${i}"><input data-f="name" maxlength="40" placeholder="Имя, например: Арсен О." aria-label="Имя" value="${E(r.name)}"><input data-f="value" maxlength="30" placeholder="${own(r.kind) ? 'Сумма, например: 1500' : 'Считается само'}" aria-label="Сумма" value="${E(r.value)}"><button type="button" class="x" title="Удалить строку" aria-label="Удалить строку">✕</button></div>`).join(''); el('cstRowAdd').hidden = X().rows.length >= 10; };
   const looks = () => {
     const x = X(), lock = !KZD.ME.plan.shop;
     el('cstStyles').innerHTML = KZD.TOP_DESIGNS.map(d => { const free = KZD.TOP_FREE_D.includes(d.id); return `<div class="dz ${x.style === d.id ? 'on' : ''} ${lock && !free ? 'locked' : ''}" data-s="${d.id}"><div class="pv pvimg"><img src="/img/top/pv/${d.id}.webp?v=5" alt="" loading="lazy"></div><div class="nm">${d.name} <i class="${free ? 'tfree">Бесплатно' : 'tlite">Lite'}</i></div></div>`; }).join('');
@@ -32,11 +31,11 @@
     el('cstBg').style.background = x.bg ? `center/cover no-repeat url("${x.bg}")` : ''; el('cstBg').querySelector('span').style.display = x.bg ? 'none' : '';
   };
   const mode = () => {
-    const x = X(); el('cstMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === x.mode));
-    el('cstAuto').hidden = x.mode === 'manual'; el('cstManual').hidden = x.mode !== 'manual';
-    el('cstSug').innerHTML = SUG[x.mode].map(t => `<button type="button">${t}</button>`).join(''); rows();
+    const x = X(); el('cstSug').innerHTML = SUG.map(t => `<button type="button">${t}</button>`).join(''); rows();
+    // виджеты, которые раньше считались сами: подставляем настоящих донатеров в строки
+    if (x.mode !== 'manual') real(x.period).then(l => { if (x.mode === 'manual') return; x.mode = 'manual'; x.nums = true; x.rows = l.slice(0, x.count || 5); if (X() === x) { rows(); ch(); } });
   };
-  const FIELDS = ['title', 'period', 'count', 'nums', 'theme', 'size', 'opacity', 'bgall'];
+  const FIELDS = ['title', 'theme', 'size', 'opacity', 'bgall'];
   function fill() {
     const x = X(); el('cstEmpty').hidden = !!L.length; el('cstEd').hidden = !x; tabs(); if (!x) return;
     for (const f of FIELDS) { const i = el('cst_' + f); if (i.type === 'checkbox') i.checked = !!x[f]; else i.value = x[f]; }
@@ -61,9 +60,9 @@
       const k = t.dataset.cadd, kinds = k === 'three' ? ['day', 'month', 'all'] : [k]; let first = '';
       for (const m of kinds) {
         if (L.length >= 8) break;
-        const rl = m === 'manual' ? [] : await real(m), id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''), man = m === 'manual'; first = first || id;
-        L.push({ id, title: man ? 'СТАТИСТИКА' : PT[m], mode: 'manual', period: man ? 'day' : m, count: 5, nums: !man, style: 'classic', font: 'manrope', theme: 'default', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '',
-          rows: man ? [{ name: 'Собрано сегодня', kind: 'sum_day', value: '' }, { name: 'Донатов сегодня', kind: 'cnt_day', value: '' }, { name: 'Побед', kind: 'text', value: '0' }] : rl.slice(0, 5) });
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''), man = m === 'manual'; first = first || id;
+        L.push({ id, title: man ? 'ТОП ДОНАТЕРОВ' : PT[m], mode: 'manual', period: man ? 'all' : m, count: 5, nums: true, style: 'classic', font: 'manrope', theme: 'default', size: 'md', radius: 16, opacity: 0.9, bg: '', bgall: false, row: '', rowtx: '',
+          rows: [] });
       }
       if (!first) return; cur = first;
       await doSave(); return;
@@ -71,8 +70,6 @@
     if (!X()) return;
     if (q('#cstDel')) { if (!confirm(`Удалить виджет «${name(X(), 0)}»? Его ссылка перестанет работать.`)) return; L = L.filter(x => x.id !== cur); cur = L[0] ? L[0].id : ''; await doSave(); return; }
     if ((t = q('#cstSug button'))) { X().title = el('cst_title').value = t.textContent; tabs(); return ch(); }
-    if ((t = q('#cstMode [data-m]'))) { const x = X(); x.mode = t.dataset.m; if (x.mode === 'manual' && x.rows.every(blank)) { x.rows = await real(x.period); x.nums = true; el('cst_nums').checked = true; } mode(); tabs(); return ch(); }
-    if (q('#cstImport')) { const x = X(), r = await real(x.period); if (!r.length) return KZD.toast('За этот период донатов пока нет', true); if (x.rows.some(r => !blank(r)) && !confirm('Заменить строки настоящими донатерами? Потом их можно поправить.')) return; x.rows = r; rows(); return ch(); }
     if (q('#cstSort')) { const n = r => r.kind === 'money' ? parseInt(String(r.value).replace(/\D/g, ''), 10) || 0 : -1; X().rows.sort((a, b) => blank(a) - blank(b) || n(b) - n(a)); rows(); return ch(); }
     if (q('#cstRowAdd')) { X().rows.push({ name: '', kind: 'money', value: '' }); rows(); return ch(); }
     if ((t = q('.cst-r .x'))) { X().rows.splice(+t.parentElement.dataset.i, 1); rows(); return ch(); }
@@ -86,11 +83,10 @@
   const onIn = e => {
     const x = X(), i = e.target; if (!x) return;
     const r = i.closest('.cst-r');
-    if (r) { const o = x.rows[+r.dataset.i]; o[i.dataset.f] = i.value; if (i.dataset.f === 'kind') { if (e.type === 'input') rows(); } return ch(); }
+    if (r) { const o = x.rows[+r.dataset.i]; o[i.dataset.f] = i.value; if (i.dataset.f === 'value') o.kind = /^[\d\s.,]*₸?\s*$/.test(i.value) ? 'money' : 'text'; return ch(); }
     const f = (i.id || '').replace(/^cst_/, ''); if (!FIELDS.includes(f)) return;
-    x[f] = i.type === 'checkbox' ? i.checked : f === 'count' || f === 'opacity' ? +i.value : i.value;
-    if (f === 'period' && Object.values(PT).includes(x.title)) x.title = el('cst_title').value = PT[x.period]; // готовый заголовок меняется вместе с периодом
-    if (f === 'title' || f === 'period') tabs(); ch();
+    x[f] = i.type === 'checkbox' ? i.checked : f === 'opacity' ? +i.value : i.value;
+    if (f === 'title') tabs(); ch();
   };
   el('cstCard').addEventListener('input', onIn);
 })();

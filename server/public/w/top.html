@@ -399,7 +399,7 @@ linear-gradient(180deg,var(--b1),var(--b2));
     list.innerHTML = rows.length
       ? rows.map((t, i) => { const k = kk(t, i), p = prev.get(k), was = old.has(k) && p;
           return `<div class="row ${i === 0 ? 'first' : ''} ${was ? 'keep' : ''} ${was && i < p.pos ? 'up' : ''}" data-k="${esc(k)}" style="animation-delay:${was ? 0 : i * .06}s"><div class="l"><span class="pos">${i + 1}</span><span class="lv">${lvSvg(Math.max(1, 10 - i))}</span><span class="nm">${esc(t.name)}</span></div>${t.val !== undefined ? `<span class="sm tx">${esc(t.val)}</span>` : `<span class="sm">${fmt(was ? p.total : t.total)}</span>`}</div>`; }).join('')
-      : `<div class="empty">${promo ? '<div id="promoBox"></div>' : `<span class="e1">${set.mode === 'manual' ? 'Добавьте строки в кабинете' : 'Пока донатов нет — станьте первым!'}</span>`}</div>`;
+      : `<div class="empty">${promo ? '<div id="promoBox"></div>' : `<span class="e1">${set.mode === 'manual' ? 'Впишите имена и суммы в кабинете' : 'Пока донатов нет — станьте первым!'}</span>`}</div>`;
     rows.forEach((t, i) => shown.set(kk(t, i), { pos: i, total: +t.total || 0 }));
     const moved = [];
     list.querySelectorAll('.row[data-k]').forEach(r => {
@@ -433,7 +433,7 @@ linear-gradient(180deg,var(--b1),var(--b2));
     const bgu = String(set.bg || '');
     root.classList.toggle('cust-bg', !!bgu && !set.bgall); root.classList.toggle('cust-bgall', !!bgu && !!set.bgall);
     root.style.setProperty('--hbg', bgu ? `url("${bgu.replace(/"/g, '')}")` : 'none');
-    document.getElementById('h').textContent = String(set.title || '').trim() || (set.mode === 'manual' ? 'СТАТИСТИКА' : per[set.period]) || per.all;
+    document.getElementById('h').textContent = String(set.title || '').trim() || (set.mode === 'manual' ? 'ТОП ДОНАТЕРОВ' : per[set.period]) || per.all;
     root.classList.toggle('no-pos', set.nums === false);
     const css = v => `url("${String(v).replace(/["\\\n]/g, '')}")`;
     if (set.lb) root.style.setProperty('--lb', css(set.lb)); else root.style.removeProperty('--lb');
