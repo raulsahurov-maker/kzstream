@@ -3,6 +3,7 @@ package kz.kzstream.app;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.InputStream;
@@ -15,6 +16,8 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /** Отправка уведомлений на сервер KZStream + журнал последних событий. */
 public final class Sender {
@@ -106,6 +109,91 @@ public final class Sender {
             log(app, (ok ? "✓ " : "✗ ") + result);
             if (cb != null) cb.done(ok, result);
         });
+    }
+
+    // ===== Очередь донатов: нет интернета или сервер не ответил — донат ждёт на телефоне и уходит позже =====
+    private static final ScheduledExecutorService QUEUE = Executors.newSingleThreadScheduledExecutor();
+    private static final long KEEP_MS = 6 * 3600000L;
+    private static boolean retryPlanned = false;
+
+    private static JSONArray queue(Context c) {
+        try { return new JSONArray(prefs(c).getString("queue", "[]")); } catch (Exception e) { return new JSONArray(); }
+    }
+
+    public static synchronized int queued(Context c) { return queue(c).length(); }
+
+    public static void enqueue(Context ctx, JSONObject body) {
+        final Context app = ctx.getApplicationContext();
+        String link = link(app);
+        if (link.isEmpty()) { log(app, "Пополнение поймано, но вы не вошли в аккаунт"); return; }
+        try {
+            JSONObject it = new JSONObject();
+            it.put("link", link);
+            it.put("at", System.currentTimeMillis());
+            it.put("body", body);
+            synchronized (Sender.class) {
+                JSONArray q = queue(app);
+                q.put(it);
+                prefs(app).edit().putString("queue", q.toString()).commit();
+            }
+        } catch (Exception e) { log(app, "Ошибка очереди: " + e.getMessage()); }
+        flush(app);
+    }
+
+    public static void flush(Context ctx) {
+        final Context app = ctx.getApplicationContext();
+        QUEUE.execute(() -> drain(app));
+    }
+
+    private static synchronized JSONObject first(Context c) { return queue(c).optJSONObject(0); }
+
+    private static synchronized void dropFirst(Context c, JSONObject it) {
+        JSONArray q = queue(c), left = new JSONArray();
+        // очередь могли очистить при выходе из аккаунта — убираем только тот донат, который отправляли
+        int from = q.length() > 0 && String.valueOf(q.opt(0)).equals(it.toString()) ? 1 : 0;
+        for (int i = from; i < q.length(); i++) left.put(q.opt(i));
+        prefs(c).edit().putString("queue", left.toString()).commit();
+    }
+
+    private static void drain(final Context app) {
+        JSONObject it;
+        while ((it = first(app)) != null) {
+            boolean done;
+            String result;
+            if (System.currentTimeMillis() - it.optLong("at") > KEEP_MS) { done = true; result = "✗ Донат не отправлен за 6 часов"; }
+            else {
+                HttpURLConnection con = null;
+                try {
+                    con = (HttpURLConnection) new URL(it.optString("link")).openConnection();
+                    con.setConnectTimeout(10000);
+                    con.setReadTimeout(60000);
+                    con.setRequestMethod("POST");
+                    con.setDoOutput(true);
+                    con.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                    try (OutputStream os = con.getOutputStream()) { os.write(it.optJSONObject("body").toString().getBytes(StandardCharsets.UTF_8)); }
+                    int code = con.getResponseCode();
+                    InputStream is = code < 400 ? con.getInputStream() : con.getErrorStream();
+                    String resp = is == null ? "" : new String(readAll(is), StandardCharsets.UTF_8);
+                    boolean ours = resp.trim().startsWith("{"); // страница-заглушка хостинга — не ответ KZStream
+                    done = ours && (code < 400 || code == 400 || code == 404);
+                    result = code < 400 && ours ? "✓ " + describe(resp) : "✗ Сервер ответил " + code + (done ? "" : " — повторим");
+                } catch (Exception e) {
+                    done = false;
+                    result = "✗ Нет связи — донат сохранён, отправим позже";
+                } finally {
+                    if (con != null) con.disconnect();
+                }
+            }
+            log(app, result);
+            if (!done) {
+                if (!retryPlanned) {
+                    retryPlanned = true;
+                    QUEUE.schedule(() -> { retryPlanned = false; drain(app); }, 10, TimeUnit.SECONDS);
+                }
+                return;
+            }
+            dropFirst(app, it);
+        }
     }
 
     private static String describe(String resp) {

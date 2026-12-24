@@ -1,6 +1,9 @@
 package kz.kzstream.app;
 
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
@@ -13,7 +16,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
-import android.service.notification.NotificationListenerService;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
@@ -44,7 +46,8 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private LinearLayout root;
     private TextView todaySum, todayCount, log, planText;
-    private LinearLayout checks, lastList, updateBox;
+    private LinearLayout checks, lastList, updateBox, catchBox;
+    private boolean connecting;
     private final Runnable refresher = new Runnable() {
         @Override public void run() { refreshMain(); ui.postDelayed(this, 15000); }
     };
@@ -65,7 +68,8 @@ public class MainActivity extends Activity {
         super.onResume();
         if (!Sender.link(this).isEmpty()) {
             KeepAliveService.start(this);
-            try { NotificationListenerService.requestRebind(new ComponentName(this, KaspiListener.class)); } catch (Exception ignored) { }
+            if (KaspiListener.hasAccess(this) && !KaspiListener.connected) KaspiListener.rebind(this);
+            if (connecting) { connecting = false; afterSettings(); }
             ui.removeCallbacks(refresher);
             ui.post(refresher);
         }
@@ -126,6 +130,7 @@ public class MainActivity extends Activity {
                                 .putString("token", j.optString("token"))
                                 .putString("nick", j.optString("nick"))
                                 .putString("plan", j.optString("plan"))
+                                .putLong("since", System.currentTimeMillis())
                                 .apply();
                         Sender.log(this, "Вход выполнен: " + j.optString("nick"));
                         KeepAliveService.start(this);
@@ -175,6 +180,9 @@ public class MainActivity extends Activity {
         root.addView(updateBox);
         checkUpdate();
 
+        catchBox = card();
+        root.addView(catchBox);
+
         LinearLayout st = card();
         st.addView(text("Статус", 16, Color.WHITE, true));
         checks = new LinearLayout(this);
@@ -223,7 +231,7 @@ public class MainActivity extends Activity {
         only.setOnCheckedChangeListener((bt, on) -> Sender.prefs(this).edit().putBoolean("onlyBanks", on).apply());
         act.addView(only);
         act.addView(button("Выйти из аккаунта", false, v -> {
-            Sender.prefs(this).edit().remove("link").remove("token").remove("nick").apply();
+            Sender.prefs(this).edit().remove("link").remove("token").remove("nick").remove("queue").apply();
             KeepAliveService.stop(this);
             show();
         }));
@@ -241,18 +249,112 @@ public class MainActivity extends Activity {
     private void refreshChecks() {
         if (checks == null) return;
         checks.removeAllViews();
-        boolean access = listenerEnabled();
+        refreshCatch();
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         boolean battery = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
         checks.addView(check(true, "Аккаунт подключён", null, null));
-        checks.addView(check(access, access ? "Доступ к уведомлениям есть" : "Нет доступа к уведомлениям", "Дать доступ",
-                v -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))));
         checks.addView(check(battery, battery ? "Работает в фоне без ограничений" : "Экономия батареи может отключать приём", "Отключить",
                 v -> askBattery()));
         if (log != null) {
             String l = Sender.prefs(this).getString("log", "");
             log.setText(l.isEmpty() ? "Пока пусто" : l);
         }
+    }
+
+    // ================= ЛОВЛЯ ПОПОЛНЕНИЙ =================
+    private void refreshCatch() {
+        if (catchBox == null) return;
+        boolean access = KaspiListener.hasAccess(this), on = access && KaspiListener.connected;
+        catchBox.removeAllViews();
+        catchBox.addView(text("Ловля пополнений банков", 18, Color.WHITE, true));
+        catchBox.addView(check(on, on ? "Подключено — пополнения ловятся" : access ? "Доступ есть, но телефон отключил приём" : "Не подключено — алертов не будет", null, null));
+        if (!access) {
+            catchBox.addView(text("Нажмите «Подключить» и включите KZStream в списке. Без этого приложение не видит пополнения Kaspi и других банков.", 13, MUTED, false));
+            catchBox.addView(button("Подключить", true, v -> connectCatch()));
+            if (Build.VERSION.SDK_INT >= 33) catchBox.addView(button("Переключатель серый или не включается?", false, v -> restrictedHelp()));
+        } else if (!on) {
+            catchBox.addView(button("Переподключить", true, v -> reconnect()));
+        } else {
+            long at = Sender.prefs(this).getLong("bankAt", 0);
+            catchBox.addView(text(at == 0 ? "Уведомлений от банков пока не было"
+                    : "Последнее уведомление банка: " + new java.text.SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()).format(new java.util.Date(at)), 13, MUTED, false));
+            catchBox.addView(button("Проверить ловлю", false, v -> checkCatch()));
+        }
+        int q = Sender.queued(this);
+        if (q > 0) catchBox.addView(text("Ждут отправки: " + q + " (нет связи, отправим сами)", 13, WARN, false));
+        catchBox.addView(text("В приложении банка тоже должны быть включены уведомления о пополнениях.", 12, MUTED, false));
+    }
+
+    private void connectCatch() {
+        connecting = true;
+        toast("Включите KZStream и вернитесь назад");
+        ComponentName cn = new ComponentName(this, KaspiListener.class);
+        if (Build.VERSION.SDK_INT >= 30) {
+            try {
+                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, cn.flattenToString()));
+                return;
+            } catch (Exception ignored) { }
+        }
+        try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
+        catch (Exception e) { connecting = false; toast("Откройте настройки телефона → Доступ к уведомлениям → KZStream"); }
+    }
+
+    /** Вернулись из настроек: доступ дали — подключаемся и просим работу в фоне. */
+    private void afterSettings() {
+        if (!KaspiListener.hasAccess(this)) {
+            if (Build.VERSION.SDK_INT >= 33) restrictedHelp(); else toast("Доступ не включён — нажмите «Подключить» ещё раз");
+            return;
+        }
+        KaspiListener.rebind(this);
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) askBattery();
+        ui.postDelayed(this::refreshChecks, 1500);
+        ui.postDelayed(this::refreshChecks, 5000);
+    }
+
+    /** Android 13+ блокирует этот доступ для приложений, скачанных не из Google Play, пока его не разрешат вручную. */
+    private void restrictedHelp() {
+        new android.app.AlertDialog.Builder(this).setTitle("Если переключатель не включается")
+                .setMessage("Телефон блокирует этот доступ приложениям не из Google Play. Разрешите один раз:\n\n"
+                        + "1. Нажмите «Открыть» — откроется страница KZStream\n"
+                        + "2. Нажмите ⋮ в правом верхнем углу\n"
+                        + "3. Выберите «Разрешить ограниченные настройки»\n"
+                        + "4. Вернитесь сюда и нажмите «Подключить»\n\n"
+                        + "Если ⋮ нет — сначала нажмите «Подключить» и попробуйте включить, потом повторите.")
+                .setPositiveButton("Открыть", (d, w) -> {
+                    try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { }
+                }).setNegativeButton("Закрыть", null).show();
+    }
+
+    private void reconnect() {
+        toast("Переподключаем…");
+        KaspiListener.restart(this);
+        ui.postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            refreshChecks();
+            if (KaspiListener.connected) { toast("Готово, пополнения ловятся ✓"); return; }
+            new android.app.AlertDialog.Builder(this).setTitle("Нужно включить заново")
+                    .setMessage("Телефон не вернул приём сам. На следующем экране выключите KZStream и включите снова.")
+                    .setPositiveButton("Открыть", (d, w) -> connectCatch()).setNegativeButton("Позже", null).show();
+        }, 5000);
+    }
+
+    /** Настоящая проверка: показываем уведомление и смотрим, поймала ли его служба. */
+    private void checkCatch() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (!nm.areNotificationsEnabled()) { toast("Разрешите KZStream показывать уведомления, чтобы провести проверку"); return; }
+        final long t0 = System.currentTimeMillis();
+        nm.createNotificationChannel(new NotificationChannel("kz_check", "Проверка ловли", NotificationManager.IMPORTANCE_DEFAULT));
+        nm.notify(KaspiListener.CHECK_TAG, 77, new Notification.Builder(this, "kz_check").setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle("Проверка KZStream").setContentText("Проверяем ловлю уведомлений…").build());
+        ui.postDelayed(() -> {
+            nm.cancel(KaspiListener.CHECK_TAG, 77);
+            if (isFinishing() || isDestroyed()) return;
+            if (Sender.prefs(this).getLong("checkAt", 0) >= t0) toast("Работает: уведомления ловятся ✓");
+            else { KaspiListener.connected = false; refreshChecks(); toast("Уведомление не поймано — нажмите «Переподключить»"); }
+        }, 3000);
     }
 
     private void refreshMain() {
@@ -372,11 +474,6 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
         }
-    }
-
-    private boolean listenerEnabled() {
-        String flat = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
-        return flat != null && flat.contains(getPackageName());
     }
 
     private void open(String url) {

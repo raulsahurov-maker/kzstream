@@ -1495,9 +1495,9 @@ app.get('/api/faceit/check', async (req, res) => { try { const d = await faceit.
 
 // версия программы для Windows — по ней программа предлагает обновиться
 const WIN_APP_VERSION = '2.3.8';
-const ANDROID_APP_VERSION = 4, ANDROID_APP_NAME = '1.3'; // versionCode и versionName в android/app/build.gradle
+const ANDROID_APP_VERSION = 5, ANDROID_APP_NAME = '1.4'; // versionCode и versionName в android/app/build.gradle
 const ANDROID_ANNOUNCE = false; // включить, когда APK подписан постоянным ключом — до этого не зовём обновляться
-const ANDROID_NOTES = ['Кнопка «Пропустить донат»: алерт и озвучка сразу уходят с эфира', 'Кнопка «Пропустить музыку / видео»', 'Сброс ТОПа дня, месяца и за всё время', 'Приложение само предлагает обновиться, и следующие версии ставятся поверх без удаления'];
+const ANDROID_NOTES = ['Кнопка «Подключить» — ловля пополнений банков, с проверкой, что она правда работает', 'Если телефон отключил приём, приложение подключится само или предупредит', 'Нет интернета — донат не теряется, отправится позже'];
 app.get('/api/app/version', (req, res) => res.json({ android: ANDROID_ANNOUNCE ? ANDROID_APP_VERSION : 0, android_version: ANDROID_APP_NAME, android_notes: ANDROID_NOTES, android_url: `${baseUrl(req)}/update/KZStream.apk`, windows: WIN_APP_VERSION, url: `${baseUrl(req)}/update/KZStream-Setup.exe`, setup: `${baseUrl(req)}/update/KZStream-Setup.exe`,
   notes: 'Окно «iPhone по Bluetooth» теперь прокручивается и помещается на любом экране' }));
 
@@ -1526,7 +1526,7 @@ function ingest(req, res) {
   if (!title && !text) return res.status(400).json({ error: 'Пустое уведомление' });
   // защита от повторов (одно уведомление может прийти дважды)
   const hash = crypto.createHash('sha1').update(`${src.key || ''}|${title}|${text}`).digest('hex');
-  if (q('SELECT id FROM ingest_log WHERE user_id=? AND hash=? AND created_at>?').get(u.id, hash, now() - 120e3))
+  if (q('SELECT id FROM ingest_log WHERE user_id=? AND hash=? AND created_at>?').get(u.id, hash, now() - (/\|\d{13}$/.test(String(src.key || '')) ? 864e5 : 120e3)))
     return res.json({ ok: true, duplicate: true });
   const parsed = parseNotification({ title, text });
   let result = 'ignored', event = null;
