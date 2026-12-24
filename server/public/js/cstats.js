@@ -8,7 +8,10 @@
   const own = k => k === 'money' || k === 'text', blank = r => own(r.kind) && !r.name.trim() && !String(r.value).trim();
   const money = v => String(Math.min(1e9, parseInt(String(v).replace(/\D/g, ''), 10) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₸';
   const DEMO = [['Арсен О.', 1500], ['Али А.', 1000], ['Бека Т.', 500]].map(([name, v]) => ({ name, val: money(v) }));
-  const pv = x => { const r = x.rows.filter(r => !blank(r)); return r.length ? r.map(r => ({ name: r.name, val: r.kind === 'text' ? r.value : r.kind === 'money' ? money(r.value) : SAMPLE[r.kind.split('_')[0]] })) : DEMO; };
+  const num = r => parseInt(String(r.value).replace(/\D/g, ''), 10) || 0;
+  // больше сумма — выше строка; пустые строки всегда внизу
+  const sorted = l => { const f = l.filter(r => !blank(r)), e = l.filter(blank); return [...(f.every(r => r.kind === 'money') ? f.sort((a, b) => num(b) - num(a)) : f), ...e]; };
+  const pv = x => { const r = sorted(x.rows).filter(r => !blank(r)); return r.length ? r.map(r => ({ name: r.name, val: r.kind === 'text' ? r.value : r.kind === 'money' ? money(r.value) : SAMPLE[r.kind.split('_')[0]] })) : DEMO; };
   // в редакторе всегда есть пустые строки, куда вписать имя и сумму (пустые не сохраняются и в эфире не видны)
   const pad = x => { while (x.rows.length < 3) x.rows.push({ name: '', kind: 'money', value: '' }); };
   // настоящие донатеры за период — чтобы не вписывать всех с нуля
@@ -20,7 +23,8 @@
   const name = (x, i) => x.title || (x.mode === 'manual' ? 'ТОП ДОНАТЕРОВ' : PT[x.period]) || `Виджет ${i + 1}`;
   const tabs = () => { el('cstTabs').innerHTML = L.length ? L.map((x, i) => `<button type="button" data-ct="${x.id}" class="${x.id === cur ? 'on' : ''}">${E(name(x, i))}</button>`).join('') + (L.length < 8 ? [['day', 'ТОП дня'], ['month', 'ТОП месяца'], ['all', 'ТОП за всё время'], ['manual', 'ТОП донатеров']].map(([k, n]) => `<button type="button" class="add" data-cadd="${k}">＋ ${n}</button>`).join('') : '') : ''; };
   // только имя и сумма: число показываем как «1 500 ₸», любой другой текст — как написали
-  const rows = () => { pad(X()); el('cstRows').innerHTML = X().rows.map((r, i) => `<div class="cst-r" data-i="${i}"><input data-f="name" maxlength="40" placeholder="Имя, например: Арсен О." aria-label="Имя" value="${E(r.name)}"><input data-f="value" maxlength="30" placeholder="${own(r.kind) ? 'Сумма, например: 1500' : 'Считается само'}" aria-label="Сумма" value="${E(r.value)}"><button type="button" class="x" title="Удалить строку" aria-label="Удалить строку">✕</button></div>`).join(''); el('cstRowAdd').hidden = X().rows.length >= 10; };
+  const place = () => { const x = X(); if (!x) return; const s = sorted(x.rows); el('cstRows').querySelectorAll('.cst-r').forEach(n => { n.style.order = s.indexOf(x.rows[+n.dataset.i]); }); };
+  const rows = () => { pad(X()); X().rows = sorted(X().rows); el('cstRows').innerHTML = X().rows.map((r, i) => `<div class="cst-r" data-i="${i}"><input data-f="name" maxlength="40" placeholder="Имя, например: Арсен О." aria-label="Имя" value="${E(r.name)}"><input data-f="value" maxlength="30" placeholder="${own(r.kind) ? 'Сумма, например: 1500' : 'Считается само'}" aria-label="Сумма" value="${E(r.value)}"><button type="button" class="x" title="Удалить строку" aria-label="Удалить строку">✕</button></div>`).join(''); el('cstRowAdd').hidden = X().rows.length >= 10; };
   const looks = () => {
     const x = X(), lock = !KZD.ME.plan.shop;
     el('cstStyles').innerHTML = KZD.TOP_DESIGNS.map(d => { const free = KZD.TOP_FREE_D.includes(d.id); return `<div class="dz ${x.style === d.id ? 'on' : ''} ${lock && !free ? 'locked' : ''}" data-s="${d.id}"><div class="pv pvimg"><img src="/img/top/pv/${d.id}.webp?v=5" alt="" loading="lazy"></div><div class="nm">${d.name} <i class="${free ? 'tfree">Бесплатно' : 'tlite">Lite'}</i></div></div>`; }).join('');
@@ -70,7 +74,6 @@
     if (!X()) return;
     if (q('#cstDel')) { if (!confirm(`Удалить виджет «${name(X(), 0)}»? Его ссылка перестанет работать.`)) return; L = L.filter(x => x.id !== cur); cur = L[0] ? L[0].id : ''; await doSave(); return; }
     if ((t = q('#cstSug button'))) { X().title = el('cst_title').value = t.textContent; tabs(); return ch(); }
-    if (q('#cstSort')) { const n = r => r.kind === 'money' ? parseInt(String(r.value).replace(/\D/g, ''), 10) || 0 : -1; X().rows.sort((a, b) => blank(a) - blank(b) || n(b) - n(a)); rows(); return ch(); }
     if (q('#cstRowAdd')) { X().rows.push({ name: '', kind: 'money', value: '' }); rows(); return ch(); }
     if ((t = q('.cst-r .x'))) { X().rows.splice(+t.parentElement.dataset.i, 1); rows(); return ch(); }
     if ((t = q('#cstStyles .dz'))) { X().style = t.dataset.s; looks(); if (t.classList.contains('locked')) KZD.toast('Это предпросмотр. Стиль доступен с тарифа Lite', true); return ch(); }
@@ -89,4 +92,7 @@
     if (f === 'title') tabs(); ch();
   };
   el('cstCard').addEventListener('input', onIn);
+  // сумму дописали — строка сама встаёт на своё место (курсор не сбивается)
+  el('cstRows').addEventListener('change', e => { if (e.target.dataset.f === 'value') setTimeout(place, 160); });
+  el('cstRows').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 })();

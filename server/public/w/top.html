@@ -393,7 +393,7 @@ linear-gradient(180deg,var(--b1),var(--b2));
   }
   function draw() {
     const rows = demo && demoRows ? demoRows : demo ? DEMO.slice(0, Math.min(10, Math.max(1, +set.count || 5))) : top;
-    const list = document.getElementById('list'), kk = (t, i) => t.val !== undefined ? 'm' + i : key(t.name);
+    const list = document.getElementById('list'), kk = (t, i) => key(t.name) || 'm' + i;
     const old = new Map([...list.querySelectorAll('.row[data-k]')].map(r => [r.dataset.k, r.offsetTop]));
     const prev = shown; shown = new Map();
     list.innerHTML = rows.length

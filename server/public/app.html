@@ -326,7 +326,7 @@ aside{display:flex;flex-direction:column}
 .cst-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}.cst-tabs button{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);font:800 13.5px Onest;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cst-tabs button.on{border-color:var(--accent);color:var(--text);background:rgba(255,59,92,.08)}.cst-tabs button.add{border-style:dashed}
 .cst-empty{display:flex;flex-direction:column;gap:8px;padding:28px 20px;border:1px dashed var(--line);border-radius:16px;align-items:center;text-align:center}.cst-empty span{color:var(--muted);font-size:14px}.cst-empty div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}.cst-empty[hidden],#cstEd[hidden],#cstAuto[hidden],#cstManual[hidden]{display:none}
 .cst-sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cst-sug button{padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);font:700 12px Onest;cursor:pointer}.cst-sug button:hover{color:var(--text)}
-.cst-r{display:grid;grid-template-columns:3fr 2fr 42px;gap:8px;margin-bottom:8px}.cst-r input{min-width:0}.cst-r .x{width:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:15px}
+#cstRows{display:flex;flex-direction:column}.cst-r{display:grid;grid-template-columns:3fr 2fr 42px;gap:8px;margin-bottom:8px}.cst-r input{min-width:0}.cst-r .x{width:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:15px}
 .treset{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 0 18px}.treset span{font-size:13px;color:#9aa0b8;font-weight:700}
 .va-add{display:flex;gap:8px;flex-wrap:wrap}.va-add .btn{white-space:nowrap}
 .mx{display:flex;flex-direction:column;gap:16px}
@@ -746,7 +746,7 @@ aside{display:flex;flex-direction:column}
           </div>
           <div>
             <div class="field"><label>Заголовок</label><input id="cst_title" maxlength="40" placeholder="Например: ТОП ДОНАТЕРОВ"><div class="cst-sug" id="cstSug"></div></div>
-            <div class="field" id="cstManual"><label>Имена и суммы</label><div id="cstRows"></div><button type="button" class="btn btn-ghost btn-sm" id="cstRowAdd">＋ Добавить строку</button> <button type="button" class="btn btn-ghost btn-sm" id="cstSort">Расставить по сумме</button></div>
+            <div class="field" id="cstManual"><label>Имена и суммы</label><div id="cstRows"></div><button type="button" class="btn btn-ghost btn-sm" id="cstRowAdd">＋ Добавить строку</button><p class="muted" style="font-size:12.5px;margin:8px 0 0">Кто больше, тот сам встаёт выше.</p></div>
             <div class="field"><label>Стиль</label><div class="designs" id="cstStyles"></div></div>
             <div class="field" id="cstThemeF"><label>Цвета «Классики» <span class="lock" data-need="shop">Lite</span></label><select id="cst_theme" data-themes></select></div>
             <div class="field"><label>Шрифт <span class="lock" data-need="shop">Lite</span></label><div class="fonts" id="cstFonts"></div></div>
