@@ -1827,12 +1827,18 @@ function logHealth() {
 }
 const listen = () => { logHealth(); hideDupDonations(); return app.listen(PORT, () => console.log(`KZStream запущен: http://localhost:${PORT}`)); };
 
-// Не даём бесплатному серверу Render «засыпать»: каждые 10 минут обращаемся к своему публичному адресу.
+// Не даём бесплатному серверу Render «засыпать», пока открыт хоть один виджет, кабинет или приложение для ПК (и ещё полчаса после).
+// Круглосуточно держать нельзя: 750 бесплатных часов в месяц кончаются, и Render останавливает сайт до 1-го числа.
 // (Render усыпляет сервис после 15 минут без входящих запросов, и первый вход потом грузится ~1 минуту.)
 const SELF_URL = (process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_URL || '').replace(/\/$/, '');
 if (SELF_URL) {
-  setInterval(() => { fetch(SELF_URL + '/healthz', { signal: AbortSignal.timeout(20000) }).catch(() => {}); }, 10 * 60 * 1000);
-  console.log('Защита от сна включена: ' + SELF_URL);
+  let lastOpen = Date.now();
+  setInterval(() => {
+    if ([...channels.values()].some(x => x.size)) lastOpen = Date.now();
+    if (Date.now() - lastOpen > 30 * 60 * 1000) return;
+    fetch(SELF_URL + '/healthz', { signal: AbortSignal.timeout(20000) }).catch(() => {});
+  }, +process.env.PING_MS || 10 * 60 * 1000);
+  console.log('Защита от сна включена, пока кто-то в эфире: ' + SELF_URL);
 }
 // база обязательна: без неё новые донаты и аккаунты пропали бы при обновлении сайта.
 // Пробуем подключиться несколько раз; если не вышло — выходим с ошибкой (Render оставит работать прошлую версию и перезапустит).
