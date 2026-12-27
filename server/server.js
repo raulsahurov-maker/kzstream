@@ -1832,7 +1832,7 @@ const listen = () => { logHealth(); hideDupDonations(); return app.listen(PORT, 
 // (Render усыпляет сервис после 15 минут без входящих запросов, и первый вход потом грузится ~1 минуту.)
 const SELF_URL = (process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_URL || '').replace(/\/$/, '');
 if (SELF_URL) {
-  let lastOpen = Date.now();
+  let lastOpen = 0; // будильник (.github/workflows/wake.yml) не должен держать сервер дольше 15 минут
   setInterval(() => {
     if ([...channels.values()].some(x => x.size)) lastOpen = Date.now();
     if (Date.now() - lastOpen > 30 * 60 * 1000) return;
