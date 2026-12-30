@@ -81,9 +81,23 @@ function parseMessage(title, text, sender) {
   return { message: msg, media_url: yt ? (yt[0].startsWith('http') ? yt[0] : 'https://' + yt[0]) : '' };
 }
 
+// Главный формат Kaspi: «Пополнение: 500 ₸⏎Али А.: сообщение». Имя и сообщение стоят на известных местах,
+// поэтому берём их прямо оттуда: слова зрителя («200 тг держи», «от Марата перевод») не путаются с именем и суммой.
+const KASPI = new RegExp(`^\\s*Пополнение:?\\s*${NUM}\\s*(?:₸|тг\\.?|тенге|KZT)\\s+${NAME}\\s*(?::\\s*([\\s\\S]*))?$`, 'u');
+const TAIL_LINE = /^\s*(доступно|баланс|остаток|қалдық)\s*:?\s*[\d\s\u00a0\u202f.,]+(₸|тг|kzt)/i;
+function parseKaspi(text) {
+  const clean = text.split('\n').filter((l, i) => !i || !(TAIL_LINE.test(l) || SERVICE_LINE.test(l.trim()))).join('\n').trim();
+  const m = clean.match(KASPI);
+  if (!m || NOT_NAME.test(m[2])) return null;
+  const amount = parseAmount(clean); if (!amount) return null;
+  const message = (m[3] || '').replace(/\s+/g, ' ').trim().slice(0, 300), yt = message.match(YT);
+  return { amount, sender: m[2].trim(), message, media_url: yt ? (yt[0].startsWith('http') ? yt[0] : 'https://' + yt[0]) : '' };
+}
+
 function parseNotification({ title = '', text = '' }) {
   const full = `${title}\n${text}`.trim();
   if (!full) return null;
+  const k = parseKaspi(text); if (k) return k;
   // банк прямо пишет «Пополнение: …» / «Вам перевели …» — это приход, даже если зритель написал в сообщении «оплата», «покупка» и т. п.
   const head = text.trim() || title;
   const sureIn = /^\s*(\+\s*\d|пополнение|поступление|зачисление|зачислен|входящий\s+перевод|вам\s+(перевели|отправил)|толықтыру|сізге)/i.test(head) || /вам\s+перевели|вам\s+отправил|перевел\(а\)\s+вам|перев[её]ла?\s+вам/i.test(full);

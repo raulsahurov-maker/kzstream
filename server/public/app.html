@@ -20,6 +20,7 @@
   .top h1{font-size:24px}
   .savebar{position:sticky;top:0;z-index:30;margin:-10px -12px 20px;padding:10px 12px;background:linear-gradient(180deg,var(--bg) 70%,transparent);backdrop-filter:blur(6px)}
   .grid{display:grid;gap:18px}
+  main,.grid>*,.ov-g>*{min-width:0} .file .muted{overflow:hidden;text-overflow:ellipsis} /* длинные имена файлов и график не растягивают страницу */
   .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
   .stat b{font-family:Montserrat Alternates;font-size:22px;display:block}.stat span{color:var(--muted);font-size:13px}
   .page{display:none}.page.on{display:block}
@@ -35,7 +36,7 @@
   .list-edit{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
   .list-edit .li{display:flex;gap:8px}
   .file{display:flex;align-items:center;gap:12px;padding:10px;border-radius:11px;background:var(--bg2);border:1px solid var(--line)}
-  .file img,.file .ph{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#1b1e2d;display:grid;place-items:center;flex-shrink:0}
+  .file img,.file .ph{width:46px;height:46px;min-height:0;box-sizing:border-box;padding:0;border-radius:8px;object-fit:cover;background:#1b1e2d;display:grid;place-items:center;flex-shrink:0}
   .file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
   .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin:10px 0 6px}
   .bar i{display:block;height:100%;background:var(--grad)}

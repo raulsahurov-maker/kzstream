@@ -13,7 +13,7 @@ jobs:
       - name: Скачать зашифрованную копию
         run: |
           for i in 1 2 3; do
-            code=$(curl -s -o kzstream-db.kzb -w "%{http_code}" --max-time 120 https://kzstream.onrender.com/api/backup) && [ "$code" = "200" ] && break
+            code=$(curl -s -o kzstream-db.kzb -w "%{http_code}" --retry 0 --max-time 150 https://kzstream.online/api/backup) && [ "$code" = "200" ] && break
             echo "Попытка $i: $code"; sleep 40
           done
           [ "$code" = "200" ] || exit 1
