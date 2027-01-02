@@ -2,7 +2,7 @@
 const PLANS = {
   free: {
     id: 'free', name: 'Free', price: 0,
-    storageMB: 10, maxDuration: 8, tts: true, voicesAll: false, ttsAdvanced: false, voice: false,
+    storageMB: 10, maxDuration: 8, tts: false, voicesAll: false, ttsAdvanced: false, voice: false,
     nicks: false, ads: true, info: true, timer: true, shop: false, roulette: false,
     tiktok: false, media: 100, hotkeys: false, webhooks: false, memes: false, freezeDays: 0, ttHours: 1,
   },
