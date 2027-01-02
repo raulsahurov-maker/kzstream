@@ -186,8 +186,8 @@ const VOICES = {
   giant_kk: ['kk-KZ-DauletNeural', 'Алып (қаз)', '-38%', '-12%', 'kk'],
   kid_kk: ['kk-KZ-DauletNeural', 'Бала (қаз)', '+38%', '+6%', 'kk'],
 };
-// голоса до Брайана/Эммы включительно (первые 8) — бесплатно, дальше (Хёнсу и смешные) — с Lite
-const FREE_VOICES = ['dmitry', 'svetlana', 'daulet', 'aigul', 'andrew', 'emma', 'ava', 'brian'];
+// бесплатно только один голос (Дәулет), все остальные — с Lite
+const FREE_VOICES = ['daulet'];
 // 🎲 «разные голоса» (Lite+): у каждого доната случайный голос из выбранных
 const rndVoice = (s, p) => { const L = (s.alerts.tts_voices || []).filter(v => VOICES[v] && voiceOk(v, p)); return p.voicesAll && L.length > 1 ? L[crypto.randomInt(L.length)] : ''; };
 const voiceOk = (id, p) => !!(p && p.voicesAll) || FREE_VOICES.includes(id);
@@ -386,7 +386,7 @@ function widgetState(u) {
   const p = effectivePlan(u);
   const lastDon = lastDonation(u, s);
   return {
-    nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, tts_voice: voiceOk(s.alerts.tts_voice || 'dmitry', p) ? (s.alerts.tts_voice || 'dmitry') : 'dmitry', layout: ['money', 'coin'].includes(s.alerts.layout) ? 'classic' : p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: TOP_FREE.includes(s.top.style) ? s.top.style : 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
+    nick: u.nick, plan: publicPlan(u), settings: { alerts: { ...s.alerts, tts_voice: voiceOk(s.alerts.tts_voice || 'dmitry', p) ? (s.alerts.tts_voice || 'dmitry') : FREE_VOICES[0], layout: ['money', 'coin'].includes(s.alerts.layout) ? 'classic' : p.shop || ALERT_FREE.includes(s.alerts.layout || 'classic') ? (s.alerts.layout || 'classic') : 'classic' }, goal: { ...s.goal, style: p.shop || GOAL_FREE.includes(s.goal.style || 'classic') ? (s.goal.style || 'classic') : 'classic' }, top: p.shop ? s.top : { ...s.top, style: TOP_FREE.includes(s.top.style) ? s.top.style : 'classic', font: 'manrope', theme: 'default' }, roulette: s.roulette, media: s.media, info: s.info, timer: s.timer, faceit: s.faceit, cards: s.cards, hotkeys: p.hotkeys ? s.hotkeys : [] },
     top: topList(u, s), tops: topsAll(u, s), cstats: customStats(u, s), goal: { sum: goalSum(u, s), target: s.goal.target, title: s.goal.title },
     timer: timerState(s), last: p.shop ? (lastDon || null) : null, last_locked: !p.shop, media: mediaQueue(u),
     // реклама KZStream с промокодом стримера в ТОПе и цели: на Free всегда, на Lite/Pro — по желанию
@@ -763,7 +763,7 @@ app.get('/api/me', auth, (req, res) => {
     plan: publicPlan(u), plan_raw: u.plan, plan_until: u.plan_until, vip: u.paid_months >= 10, paid_months: u.paid_months,
     freeze_available: effectivePlan(u).freezeDays > 0 && now() - u.freeze_used_at > 30 * 864e5,
     storage: { used: storageUsed(u.id), limit: effectivePlan(u).storageMB * 1048576 },
-    settings: s, themes: THEMES, goal_styles: GOAL_STYLES, goal_free: GOAL_FREE, goal_max: GOAL_MAX, voices: Object.keys(VOICES), plans: Object.values(PLANS).map(p => ({ ...p, media: p.media === Infinity ? -1 : p.media, ttHours: p.ttHours === Infinity ? -1 : p.ttHours })),
+    settings: voiceOk(s.alerts.tts_voice || 'dmitry', effectivePlan(u)) ? s : { ...s, alerts: { ...s.alerts, tts_voice: FREE_VOICES[0] } }, themes: THEMES, goal_styles: GOAL_STYLES, goal_free: GOAL_FREE, goal_max: GOAL_MAX, voices: Object.keys(VOICES), plans: Object.values(PLANS).map(p => ({ ...p, media: p.media === Infinity ? -1 : p.media, ttHours: p.ttHours === Infinity ? -1 : p.ttHours })),
     stats: { ...stats, today, month, year, tests: tests.c, tests_sum: tests.s },
     urls: {
       page: `${b}/d/${u.nick}`, ingest: `${b}/api/ingest/${u.token}`,
@@ -845,7 +845,7 @@ app.put('/api/settings', auth, (req, res) => {
     if (a.typing !== undefined) A.typing = !!a.typing;
     if (a.theme !== undefined) { if (!p.shop && a.theme !== 'default') errors.push('Магазин тем доступен с тарифа Lite'); else if (THEMES.includes(a.theme)) A.theme = a.theme; }
     if (a.tts !== undefined) A.tts = !!a.tts;
-    if (a.tts_voice !== undefined) { if (!VOICES[a.tts_voice]) errors.push('Неизвестный голос'); else if (!voiceOk(a.tts_voice, p)) errors.push('Голос «' + VOICES[a.tts_voice][1] + '» — с тарифа Lite. Бесплатно: первые 8 голосов'); else { A.tts_voice = a.tts_voice; A.tts_lang = VOICES[a.tts_voice][4]; } }
+    if (a.tts_voice !== undefined) { if (!VOICES[a.tts_voice]) errors.push('Неизвестный голос'); else if (!voiceOk(a.tts_voice, p)) errors.push('Голос «' + VOICES[a.tts_voice][1] + '» — с тарифа Lite. Бесплатно: только Дәулет'); else { A.tts_voice = a.tts_voice; A.tts_lang = VOICES[a.tts_voice][4]; } }
     if (a.tts_voices !== undefined) { const L = [...new Set((Array.isArray(a.tts_voices) ? a.tts_voices : []).filter(v => VOICES[v]))].slice(0, 30);
       if (L.length > 1 && !p.voicesAll) errors.push('Разные голоса — с тарифа Lite'); else A.tts_voices = L; }
     if (a.tts_lang !== undefined && a.tts_voice === undefined) { if (!p.ttsAdvanced && a.tts_lang !== 'ru') errors.push('Выбор языка озвучки — тариф Pro'); else if (['ru', 'kk', 'en', 'tr', 'uk'].includes(a.tts_lang)) A.tts_lang = a.tts_lang; }
@@ -1722,7 +1722,7 @@ app.get('/api/tts', async (req, res) => {
   const text = clampStr(req.query.text, 300);
   const s = getSettings(u);
   let voice = VOICES[req.query.voice] ? req.query.voice : (s.alerts.tts_voice || 'dmitry');
-  if (!voiceOk(voice, effectivePlan(u))) voice = 'dmitry';
+  if (!voiceOk(voice, effectivePlan(u))) voice = FREE_VOICES[0];
   const rate = Math.min(2, Math.max(0.5, +req.query.rate || 1));
   if (!text) return res.status(400).end();
   try { res.set('Content-Type', 'audio/mpeg').send(await ttsAudio(text, voice, rate)); } catch { res.status(502).end(); }
@@ -1796,7 +1796,7 @@ for (const prefix of ['/update', '/downloads']) {
 app.use(express.static(PUB, { extensions: ['html'], setHeaders: (res, f) => { if (/\.(html|js|css)$/.test(f)) res.setHeader('Cache-Control', 'no-cache'); } }));
 // TikTok LIVE: подписки, подарки, репосты → звуки (вкладка «TikTok» в кабинете)
 require('./tgbot')(app, { q, admin, siteUrl: () => SITE_URL, owner: process.env.ADMIN_TELEGRAM || PAY_TELEGRAM });
-require('./tiktok')(app, { auth, q, getSettings, saveSettings, userById, userByToken, emit, emitSpeaker, baseUrl, censor, canTts: u => !!effectivePlan(u).tts, isLite: u => !!effectivePlan(u).shop, ttHours: u => effectivePlan(u).ttHours ?? 1, watched: uid => [...(channels.get(uid) || [])].length > 0, onWatch: f => { watchHooks.push(f); }, admin});
+require('./tiktok')(app, { auth, q, getSettings, saveSettings, userById, userByToken, emit, emitSpeaker, baseUrl, censor, canTts: u => !!effectivePlan(u).voicesAll, isLite: u => !!effectivePlan(u).shop, ttHours: u => effectivePlan(u).ttHours ?? 1, watched: uid => [...(channels.get(uid) || [])].length > 0, onWatch: f => { watchHooks.push(f); }, admin});
 app.use((req, res) => res.status(404).sendFile(path.join(PUB, '404.html')));
 
 // разово: прячем уже пришедшие дубли донатов (тот же отправитель, сумма и сообщение за 90 с) — они удваивали ТОП
